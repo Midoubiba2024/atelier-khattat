@@ -147,6 +147,8 @@
     { font: 'amiri-bold', fill: LIN(GOLD), bg: SOL('#0B4F4A'), frame: { type: 'star8', width: 2, double: true, pad: 26 }, pattern: { type: 'stars8', color: '#e3c06a', opacity: 0.1, scale: 10 }, format: 'square' });
   M('medaillon', 'couronne', 'Couronne de louanges', 'Une longue formule qui fait tout le tour du cercle, bordée d’un filet.', 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
     { font: 'amiri', shape: { type: 'circle', cover: 100, ring: 'single', ringW: 5 }, fill: SOL('#1B1712'), bg: SOL('#FFFFFF'), format: 'square' });
+  M('medaillon', 'medaillon-nom', 'Médaillon de nom', 'Le genre des grands médaillons de noms des mosquées : le nom en grand au centre, le titre et la formule en petit et en jaune, sur un disque vert éclairé au centre et cerclé de blanc. Écrivez le titre, le nom puis la formule, une ligne chacun.', 'الشَّيْخُ\nعَبْدُ اللَّهِ\nبْنُ مُحَمَّدٍ\nحَفِظَهُ اللَّهُ',
+    { font: 'amiri-bold', shape: { type: 'roundel', rpal: 'green', rborder: 'ring', rpat: 'on', ringW: 5, grow: 80, stretch: 30, lead: -14 }, fill: SOL('#FFFFFF'), bg: NONE, fx: { marks: { on: true, color: '#F6CB2C' } }, harakat: true, format: 'square' });
   M('medaillon', 'alhambra', 'Hexagone de l’Alhambra', '« Il n’y a de vainqueur que Dieu », la devise des Nasrides gravée partout à l’Alhambra, en kufi sur un hexagone.', 'لا غالب إلا الله',
     { font: 'reem-kufi-bold', shape: { type: 'polygon', sides: 6, round: 25, cover: 85, ring: 'single', ringW: 6 }, fill: SOL('#1E3A8A'), bg: SOL('#F6F1E7'), format: 'square' });
   M('medaillon', 'ovale', 'Cartouche ovale', 'Une invocation qui fait le tour d’un ovale à double bordure, blanc sur lapis.', 'الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين',

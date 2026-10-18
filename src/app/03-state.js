@@ -29,7 +29,7 @@
     bg: { type: 'solid', color: '#0e1a3a', stops: stopsOf(PARCH), angle: 90, gk: 'linear', veil: 0.3, veilColor: 'dark' },
     format: { id: 'auto', margin: 56, w: 1200, h: 800 },
     shape: { type: 'straight', bend: 90, cover: 60, side: 'top', spin: 0, ring: 'none', ringW: 8, height: 50, ratio: 60, amp: 30, waves: 1.5, intensity: 40, gap: 130, sides: 6, round: 35, sep: 'star', free: null, flip: false, width: 100, rotate: 0, repeat: 'none', copies: 6, spread: 110, mgap: 8,
-      fillShape: 'oval', face: 'right', decor: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
+      fillShape: 'oval', face: 'right', decor: 'on', rpal: 'green', rborder: 'ring', rpat: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
     phys: { on: false, value: 60, unit: 'cm' },
     // réglages d'interface (hors historique)
     scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine',
@@ -127,6 +127,9 @@
     sh.fillShape = oneOf(sh.fillShape, FILL_OPTS.concat(FIG_OPTS).map(x => x[0]), 'oval');
     sh.face = oneOf(sh.face, ['right', 'left'], 'right');
     sh.decor = oneOf(sh.decor, ['on', 'off'], 'on');
+    sh.rpal = oneOf(sh.rpal, ROUNDEL_OPTS.map(x => x[0]), 'green');
+    sh.rborder = oneOf(sh.rborder, ['ring', 'saw'], 'ring');
+    sh.rpat = oneOf(sh.rpat, ['on', 'off'], 'on');
     sh.wrap = oneOf(sh.wrap, ['auto', 'off'], 'auto');
     sh.rfill = oneOf(sh.rfill, ['on', 'off'], 'on');
     sh.swash = oneOf(sh.swash, ['on', 'off'], 'on');
@@ -137,7 +140,7 @@
     sh.cols = Math.round(clampN(sh.cols, 0, 12, 0));
     sh.center = Math.round(clampN(sh.center, 1, 4, 1));
     sh.fratio = clampN(sh.fratio, 40, 250, 100);
-    for (const [k, a, b, d] of [['grow', 0, 100, 40], ['stretch', 0, 60, 10], ['lead', 0, 80, 18], ['rgap', 0, 60, 14], ['tgap', 0, 40, 10]]) sh[k] = clampN(sh[k], a, b, d);
+    for (const [k, a, b, d] of [['grow', 0, 100, 40], ['stretch', 0, 60, 10], ['lead', -30, 80, 18], ['rgap', 0, 60, 14], ['tgap', 0, 40, 10]]) sh[k] = clampN(sh[k], a, b, d);
     sh.free = Array.isArray(sh.free) && sh.free.length >= 4 && sh.free.length <= 4000 && sh.free.every(v => typeof v === 'number' && isFinite(v)) ? sh.free : null;
     s.format.id = oneOf(s.format.id, FORMATS.map(f => f.id), 'auto');
     s.format.w = clampN(s.format.w, 50, 12000, 1200);

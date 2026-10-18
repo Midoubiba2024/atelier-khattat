@@ -2719,6 +2719,58 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     figCache.set(key, f);
     return f;
   }
+  // médaillon de nom : couleurs du disque (centre, milieu, bord), du bord dentelé et des petites lignes (titre, formule)
+  const ROUNDEL = {
+    green: { c0: '#4DAE73', c1: '#18803F', c2: '#0A5A2B', edge: '#06371A', accent: '#F6CB2C' },
+    blue: { c0: '#4C86E8', c1: '#1C4FC0', c2: '#0B2D80', edge: '#071A4D', accent: '#F6CB2C' },
+    purple: { c0: '#8A60D6', c1: '#5430A6', c2: '#2F146B', edge: '#1C0B42', accent: '#F6CB2C' },
+    red: { c0: '#EB6A50', c1: '#C42A1C', c2: '#7E0F09', edge: '#4A0805', accent: '#F6CB2C' },
+    black: { c0: '#9A9A9A', c1: '#454545', c2: '#141414', edge: '#0B0B0B', accent: '#F7E03A' },
+    teal: { c0: '#4FC3B6', c1: '#13877D', c2: '#0A5550', edge: '#05332F', accent: '#F6CB2C' },
+    brown: { c0: '#B58457', c1: '#7A4A22', c2: '#472810', edge: '#2B1708', accent: '#F6CB2C' },
+    gold: { c0: '#FFF0A8', c1: '#E9BE45', c2: '#B98613', edge: '#7A520A', accent: '#7A1F1F' }
+  };
+  // entrelacs d'étoiles à huit branches (deux carrés par case), en traits fins, gardé dans un disque de rayon r
+  function roundelLattice(r, cell, lw) {
+    const out = [], h = cell / 2, d = cell / Math.SQRT2;
+    const seg = (ax, ay, bx, by) => {
+      // partie du segment intérieure au disque
+      const dx = bx - ax, dy = by - ay, A = dx * dx + dy * dy, B = 2 * (ax * dx + ay * dy), C = ax * ax + ay * ay - r * r, D = B * B - 4 * A * C;
+      if (D <= 0 || A < 1e-12) return;
+      const q = Math.sqrt(D), t0 = Math.max(0, (-B - q) / (2 * A)), t1 = Math.min(1, (-B + q) / (2 * A));
+      if (t1 - t0 < 1e-6) return;
+      const x0 = ax + dx * t0, y0 = ay + dy * t0, x1 = ax + dx * t1, y1 = ay + dy * t1, l = Math.hypot(x1 - x0, y1 - y0);
+      const nx = -(y1 - y0) / l * lw / 2, ny = (x1 - x0) / l * lw / 2;
+      out.push(0, x0 + nx, y0 + ny, 1, x1 + nx, y1 + ny, 1, x1 - nx, y1 - ny, 1, x0 - nx, y0 - ny, 4);
+    };
+    const m = Math.ceil(r / cell) + 1;
+    for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) {
+      const cx = i * cell, cy = j * cell;
+      if (Math.hypot(cx, cy) > r + cell) continue;
+      const sq = [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]], dm = [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]];
+      for (const P of [sq, dm]) for (let k = 0; k < 4; k++) { const a = P[k], b = P[(k + 1) % 4]; seg(a[0], a[1], b[0], b[1]); }
+    }
+    // chaque bande garde le sens horaire (remplissage non nul : les croisements restent pleins)
+    for (let i = 0; i < out.length;) {
+      const st = i;
+      let area = 0;
+      const pts = [];
+      i++;
+      pts.push(out[i], out[i + 1]); i += 2;
+      while (out[i] === 1) { pts.push(out[i + 1], out[i + 2]); i += 3; }
+      i++;
+      for (let k = 0; k < pts.length; k += 2) { const j = (k + 2) % pts.length; area += pts[k] * pts[j + 1] - pts[j] * pts[k + 1]; }
+      if (area < 0) { const r2 = []; for (let k = pts.length - 2; k >= 0; k -= 2) r2.push(pts[k], pts[k + 1]); let w = st + 1; out[w] = r2[0]; out[w + 1] = r2[1]; w += 2; for (let k = 2; k < r2.length; k += 2) { out[w + 1] = r2[k]; out[w + 2] = r2[k + 1]; w += 3; } }
+    }
+    return out;
+  }
+  // bord dentelé : n dents entre les rayons r0 (creux) et r1 (pointe), sens horaire
+  function sawEdge(r0, r1, n) {
+    const p = [];
+    for (let k = 0; k < 2 * n; k++) { const a = Math.PI * k / n, q = k % 2 ? r0 : r1; p.push(q * Math.cos(a), q * Math.sin(a)); }
+    return loopToCmds(p, false);
+  }
+
   // contours à remplir : hauteur 2, centrés, sens horaire à l'écran ; ratio > 100 : plus haut (plus étroit)
   const FILL_KINDS = ['tri', 'oval', 'egg', 'circle', 'capsule', 'drop', 'arch', 'diamond', 'hexagon', 'octagon', 'heart', 'rect', 'round'].concat(FIG_KINDS);
   function fillLoop(kind, ratio) {
@@ -2814,6 +2866,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     };
   }
   // place des lignes (boîtes w × h) dans un contour : chaque ligne remplit la largeur disponible à sa hauteur.
+  // rows[i].fix : cette ligne ne grandit pas ; rows[i].max : échelle maximale de la ligne ; rows[i].gap : écart sous la ligne
+  // (titre et formule d'un médaillon de nom)
   // o = { lead : écart entre lignes, grow : 0..1 (une ligne courte peut grandir jusqu'à ×4), stretch : 0..1 (étirement
   // horizontal permis), pad : marge intérieure } ; écarts et marges en fraction de la hauteur moyenne des lignes.
   // Renvoie { rows : [{ y (haut), s (échelle), sx (étirement), cx (centre) }], scale : échelle moyenne } en unités du contour
@@ -2831,7 +2885,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const place = s => {
       let hs = 0;
       for (let i = 0; i < n; i++) hs += s[i] * rows[i].h;
-      const hm = hs / n, G = lead * hm, m = padK * hm, H = H0 - 2 * m, tot = hs + G * (n - 1);
+      // écart après chaque ligne : l'interligne commun, ou celui de la ligne (rows[i].gap)
+      const hm = hs / n, m = padK * hm, H = H0 - 2 * m, gap = i => (rows[i].gap == null ? lead : rows[i].gap) * hm;
+      let tot = hs;
+      for (let i = 0; i + 1 < n; i++) tot += gap(i);
       let y = T.y0 + m + (H - tot) * al;
       const out = [];
       let ok = tot <= H + 1e-9;
@@ -2839,7 +2896,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         const hh = s[i] * rows[i].h, ch = T.band(y, y + hh, m);
         out.push({ y, hh, ch });
         if (!ch) ok = false;
-        y += hh + G;
+        y += hh + (i + 1 < n ? gap(i) : 0);
       }
       return { out, ok };
     };
@@ -2850,7 +2907,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         let diff = 0;
         for (let i = 0; i < n; i++) {
           const ch = out[i].ch, cw = ch ? ch[1] - ch[0] : 0;
-          const ns = ch ? Math.min(sig * grow, cw / (rows[i].w * sxMin)) : s[i] * 0.8;
+          const ns = ch ? Math.min(sig * (rows[i].fix ? 1 : grow), cw / (rows[i].w * sxMin), rows[i].max || Infinity) : s[i] * 0.8;
           diff = Math.max(diff, Math.abs(ns - s[i]) / sig);
           s[i] = it < 3 ? ns : 0.5 * (s[i] + ns);
         }
@@ -3099,6 +3156,45 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         }
         // pièces de la figure (mât, queue, minarets…), à l'encre du texte
         if (FG && sh.decor !== 'off') for (const d of FG.decor) extra.push(loopToCmds(d.map(v => v * Q), false));
+      }
+    } else if (type === 'roundel') {
+      // médaillon de nom : le titre (1re ligne) en haut et la formule (dernière ligne) en bas, en petit, dans la couleur
+      // d'accent ; le nom au milieu, en grand ; disque éclairé au centre, entrelacs discret, anneau, bord uni ou dentelé
+      const G = lineGroups(c, sp, tinfo).filter(Boolean), n = G.length;
+      const small = new Set(n >= 3 ? [0, n - 1] : n === 2 ? [1] : []), rho = 0.34, CP = fillLoop('circle', 100);
+      const fo = { lead: (sh.lead == null ? -14 : sh.lead) / 100, grow: (sh.grow == null ? 80 : sh.grow) / 100, stretch: (sh.stretch == null ? 30 : sh.stretch) / 100, pad: 0.05, align: 0.5 };
+      // les petites lignes valent environ le tiers du nom : leur taille est ajustée en quelques passes
+      let ks = 0.5, R = null, ratio = 0, cap = Infinity;
+      for (let it = 0; it < 6; it++) {
+        // les lignes du nom se chevauchent un peu (voyelles entre les lettres), le titre et la formule restent à l'écart
+        R = fitRows(G.map((g, i) => Object.assign(small.has(i) ? { w: g.w * ks, h: g.h * ks, fix: true, max: cap } : { w: g.w, h: g.h },
+          small.has(i) || small.has(i + 1) ? { gap: 0.1 } : {})), CP, fo);
+        if (!R || !small.size || small.size === n) break;
+        let es = 0, en = 0;
+        R.rows.forEach((r, i) => { if (small.has(i)) es += r.s * ks / small.size; else en += r.s / (n - small.size); });
+        ratio = es / Math.max(1e-9, en);
+        if (Math.abs(ratio / rho - 1) < 0.04) break;
+        // trop grandes : leur échelle est plafonnée ; trop petites : leur taille de départ augmente
+        if (ratio > rho) cap = rho * en / ks; else { ks *= rho / ratio; cap = Infinity; }
+      }
+      info.smallRatio = ratio;
+      if (R) {
+        const Q = 1 / R.scale, fns = new Map();
+        G.forEach((g, i) => {
+          const r = R.rows[i], k = small.has(i) ? ks : 1, xm = (g.x0 + g.x1) / 2, s = r.s * k;
+          const fn = (x, y) => [(r.cx + (x - xm) * s * r.sx) * Q, (r.y + (y - g.y0) * s) * Q];
+          for (const kk of g.idx) fns.set(kk, fn);
+        });
+        perSpan = (part, s, k) => { const fn = fns.get(k); return fn ? eachPoint(part, fn) : part; };
+        const pal = ROUNDEL[sh.rpal] || ROUNDEL.green;
+        const w = Q * Math.max(0.01, (sh.ringW == null ? 5 : sh.ringW) / 100), rIn = Q * 1.03, Rd = rIn + w * 2.2;
+        // disque : dégradé circulaire calculé sur sa boîte (le bord du disque est à 71 % du rayon du dégradé)
+        panels.push({ path: circle(0, 0, Rd, false), fill: { type: 'radial', stops: [{ c: pal.c0, p: 0 }, { c: pal.c1, p: 0.38 }, { c: pal.c2, p: 0.72 }], angle: 90 }, box: { x: -Rd, y: -Rd, w: 2 * Rd, h: 2 * Rd } });
+        if (sh.rpat !== 'off') panels.push({ path: roundelLattice(rIn * 0.995, Q * 0.36, Q * 0.006), color: '#ffffff', opacity: 0.09 });
+        if (sh.rborder === 'saw') panels.unshift({ path: sawEdge(Rd * 0.985, Rd * 1.075, 56), color: pal.edge });
+        extra.push(ring(0, 0, rIn, w));
+        info.accent = { color: pal.accent, lines: Array.from(small).map(i => G[i].line) };
+        info.rows = n;
       }
     } else if (type === 'rings') {
       // médaillon : les premières lignes au centre, les suivantes en anneaux concentriques
@@ -3601,7 +3697,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       const R = (x, y) => { const dx = x - cx, dy = y - cy; return [cx + dx * cr - dy * sr, cy + dx * sr + dy * cr]; };
       const LR = new Map();
       for (const [k, v] of lineRings) LR.set(k, eachPoint(v, R));
-      return { cmds: eachPoint(out, R), ranges, rings: eachPoint(rings, R), panels: panels.map(p => ({ path: eachPoint(p.path, R), color: p.color })), lineRings: LR, info };
+      return { cmds: eachPoint(out, R), ranges, rings: eachPoint(rings, R), panels: panels.map(p => { const q = Object.assign({}, p, { path: eachPoint(p.path, R) }); if (p.box) q.box = root.Khatt.pathBBox(q.path); return q; }), lineRings: LR, info };
     }
     return { cmds: out, ranges, rings, panels, lineRings, info };
   }
@@ -3639,7 +3735,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   function compose(parts, sh) {
     const rep = sh && sh.repeat;
     // anneaux et mosaïque organisent déjà tout le tableau : pas de répétition par-dessus
-    if (!rep || rep === 'none' || ['rings', 'tiles', 'tughra', 'wings', 'hilye'].includes(sh.type)) return parts;
+    if (!rep || rep === 'none' || ['rings', 'tiles', 'tughra', 'wings', 'hilye', 'roundel'].includes(sh.type)) return parts;
     let all = [];
     for (const p of parts) all = all.concat(p);
     if (!all.length) return parts;
@@ -3689,7 +3785,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   }
 
   root.KhattShape = { applyShape, compose, reversePath, normalizeFree, subdivide, follower, eachPoint, DEFAULT_FREE, roundedPolygon, offsetLoop, HEART,
-    fillLoop, fitRows, chordAt, FILL_KINDS, FIG_KINDS, figure, PALETTES };
+    fillLoop, fitRows, chordAt, FILL_KINDS, FIG_KINDS, figure, PALETTES, ROUNDEL };
 })(typeof self !== 'undefined' ? self : globalThis);
 </script>
 <script>/* Effets géométriques sur les contours (bibliothèque Clipper) : épaisseur, liseré, lettres creuses, relief.
@@ -4344,6 +4440,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const wantMarks = !!(fx.marks && fx.marks.on), wantDots = !!(fx.dots && fx.dots.on);
     const base = [], marks = [], dots = [], colors = new Map(), lineParts = new Map();
     const lineInk = Array.isArray(st.lineInk) ? st.lineInk : null;
+    // couleur d'accent de la forme (titre et formule du médaillon de nom), si la ligne n'a pas sa propre couleur
+    const acc = shapeInfo.accent || null;
     t.spans.forEach((s, i) => {
       const r = ranges[i];
       if (!r || r[1] <= r[0]) return;
@@ -4351,7 +4449,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       if (s.color) { if (!colors.has(s.color)) colors.set(s.color, []); pushAll(colors.get(s.color), seg); return; }
       if (s.mark && wantMarks) { pushAll(marks, seg); return; }
       // couleur propre à la ligne
-      const lc = lineInk && lineInk[s.line] ? lineInk[s.line] : null;
+      const lc = lineInk && lineInk[s.line] ? lineInk[s.line] : acc && acc.lines.indexOf(s.line) >= 0 ? acc.color : null;
       let target = base;
       if (lc) { if (!lineParts.has(lc)) lineParts.set(lc, []); target = lineParts.get(lc); }
       if (wantDots && !s.mark) {
@@ -4453,7 +4551,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     lineKeys.forEach((k, i) => { const p = parts[3 + colorKeys.length + i]; if (p && p.length) L.push({ role: 'text', path: body(p), fill: solid(k) }); });
     if (capPart && capPart.length) L.push({ role: 'caption', path: body(capPart), fill: solid(capColor) });
     // tuiles colorées de la forme (mosaïque), sous les effets et le texte
-    const PL = panels.filter(p => p.path && p.path.length).map(p => ({ role: 'tile', path: p.path, fill: solid(p.color) }));
+    const PL = panels.filter(p => p.path && p.path.length).map(p => { const l = { role: 'tile', path: p.path, fill: p.fill || solid(p.color) }; if (p.box) l.box = p.box; if (p.opacity != null) l.opacity = p.opacity; return l; });
     // lettres semées dans les vides autour du texte
     if (fx.scatter && fx.scatter.on && !empty) {
       const sp = scatterLetters(font, text, textAll, size, fx.scatter, features);
@@ -5647,6 +5745,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   const FIG_OPTS = [['boat', 'Barque'], ['fish', 'Poisson'], ['bird', 'Oiseau'], ['butterfly', 'Papillon'], ['mosque', 'Mosquée'], ['lamp', 'Lampe'], ['lantern', 'Lanterne'], ['vase', 'Vase'], ['crescent', 'Croissant'], ['star8', 'Étoile'], ['tree', 'Arbre'], ['tulip', 'Tulipe'], ['pomegranate', 'Grenade']];
   const FIG_FACE = ['boat', 'fish', 'bird', 'crescent', 'pomegranate'];
   const isFig = id => FIG_OPTS.some(x => x[0] === id);
+  // médaillon de nom : couleurs du disque (dessinées par le moteur, KhattShape.ROUNDEL)
+  const ROUNDEL_OPTS = [['green', 'Vert'], ['blue', 'Bleu'], ['purple', 'Violet'], ['red', 'Rouge'], ['black', 'Noir'], ['teal', 'Turquoise'], ['brown', 'Brun'], ['gold', 'Or']];
   const TILE_OPTS = [['capsule', 'Cartouche'], ['arch', 'Arc'], ['round', 'Arrondi'], ['circle', 'Rond'], ['hexagon', 'Hexagone'], ['octagon', 'Octogone'], ['diamond', 'Losange'], ['drop', 'Goutte']];
   const SEP_OPTS = [['none', 'Aucun'], ['star', 'Étoile'], ['dot', 'Point'], ['diamond', 'Losange']];
   const SHAPES = [
@@ -5665,6 +5765,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     { id: 'polygon', g: 'closed', name: 'Polygone', params: [['sides', 'Côtés', 3, 12, 1, ''], ['round', 'Arrondi', 0, 100, 1, ' %'], ['cover', 'Couverture', 20, 100, 1, ' %'], ['ring', 'Bordure', RING_OPTS], ['ringW', 'Épaisseur', 2, 25, 1, ' %', ringW]] },
     { id: 'fill', g: 'compo', name: 'Remplir une forme', params: [['fillShape', 'Forme', FILL_OPTS], ['fillShape', 'Figure', FIG_OPTS, null, sh => { if (sh.ring === 'none') sh.ring = 'single'; }], ['face', 'Sens', [['right', 'Vers la droite'], ['left', 'Vers la gauche']], sh => FIG_FACE.includes(sh.fillShape)], ['decor', 'Détails', [['on', 'Dessinés'], ['off', 'Aucun']], sh => isFig(sh.fillShape)], ['wrap', 'Lignes', [['auto', 'Automatiques'], ['off', 'Comme écrites']]], ['fratio', 'Proportion', 40, 250, 5, ' %'], ['grow', 'Remplissage', 0, 100, 5, ' %'], ['stretch', 'Étirement', 0, 60, 5, ' %'], ['lead', 'Interligne', 0, 80, 1, ' %'], ['ring', 'Bordure', RING_OPTS], ['ringW', 'Épaisseur', 2, 25, 1, ' %', ringW]], hint: 'La phrase remplit la forme ligne par ligne. « Automatiques » coupe une phrase écrite sur une seule ligne ; sinon, vos retours à la ligne sont gardés. Figures : la bordure dessine la silhouette et les détails la complètent (mât, queue, minarets…).' },
     { id: 'rings', g: 'compo', name: 'Anneaux', params: [['center', 'Lignes au centre', 1, 4, 1, ''], ['rgap', 'Écart', 0, 60, 1, ' %'], ['rfill', 'Anneaux', [['on', 'Complétés'], ['off', 'Tels quels']]], ['rlines', 'Filets', [['none', 'Aucun'], ['thin', 'Fins']]], ['sep', 'Séparateurs', SEP_OPTS], ['ring', 'Bordure', RING_OPTS], ['ringW', 'Épaisseur', 2, 25, 1, ' %', ringW]], hint: 'Médaillon : la 1re ligne (ou les premières) au centre, chaque ligne suivante en anneau autour. Un anneau trop court est complété en répétant sa ligne.' },
+    { id: 'roundel', g: 'compo', name: 'Médaillon de nom', params: [['rpal', 'Couleur', ROUNDEL_OPTS, null, () => readableInk(KSH.ROUNDEL[S.shape.rpal].c1)], ['rborder', 'Bord', [['ring', 'Uni'], ['saw', 'Dentelé']]], ['rpat', 'Fond', [['on', 'Entrelacs'], ['off', 'Uni']]], ['ringW', 'Anneau', 2, 12, 1, ' %'], ['grow', 'Remplissage', 0, 100, 5, ' %'], ['stretch', 'Étirement', 0, 60, 5, ' %'], ['lead', 'Interligne', -30, 40, 1, ' %']],
+      init: sh => { if (sh.lead === 18) sh.lead = -14; if (sh.grow === 40) sh.grow = 80; if (sh.stretch === 10) sh.stretch = 30; if (sh.ringW === 8) sh.ringW = 5; },
+      hint: 'Le titre sur la 1re ligne (الشيخ، الإمام…), le nom sur une ou deux lignes, la formule sur la dernière (رحمه الله، حفظه الله…) : le titre et la formule s’écrivent en petit, dans la couleur d’accent. Avec deux lignes, seule la seconde est en petit ; avec une seule, le nom remplit le médaillon.' },
     { id: 'tiles', g: 'compo', name: 'Mosaïque', params: [['tile', 'Tuile', TILE_OPTS], ['title', 'Titre', [['top', 'En haut'], ['center', 'Au centre'], ['none', 'Aucun']]], ['palette', 'Couleurs', [['pastel', 'Pastel'], ['jewel', 'Émaux'], ['earth', 'Terre'], ['gold', 'Or'], ['none', 'Sans']]], ['cols', 'Colonnes', 0, 12, 1, '', null, x => x ? String(x) : 'auto'], ['fratio', 'Proportion', 40, 250, 5, ' %'], ['tgap', 'Écart', 0, 40, 1, ' %'], ['ring', 'Bordure', [['none', 'Aucune'], ['single', 'Filet']]]], hint: 'Chaque ligne devient une tuile ; séparez des paragraphes par une ligne vide pour mettre plusieurs lignes par tuile. La 1re ligne sert de titre.' },
     { id: 'tughra', g: 'compo', name: 'Tughra', params: [['height', 'Hampes', -100, 100, 1, ' %']], hint: 'Le monogramme ottoman : les hampes du nom s’élancent, deux boucles s’ouvrent à gauche et deux traits filent vers la droite. Les lignes suivantes se placent dessous, plus petites.' },
     { id: 'wings', g: 'compo', name: 'Médaillon et ailes', params: [['ring', 'Cercle', RING_OPTS], ['ringW', 'Épaisseur', 2, 25, 1, ' %', ringW], ['swash', 'Trait de liaison', [['on', 'Oui'], ['off', 'Non']]]], init: sh => { if (sh.ring === 'none') sh.ring = 'single'; }, hint: 'Trois lignes : la 1re dans le médaillon, la 2e à droite, la 3e à gauche, reliées par un long trait ; les suivantes se placent dessous. Une couleur par ligne : onglet Couleurs.' },
@@ -5843,6 +5946,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     { font: 'amiri-bold', fill: LIN(GOLD), bg: SOL('#0B4F4A'), frame: { type: 'star8', width: 2, double: true, pad: 26 }, pattern: { type: 'stars8', color: '#e3c06a', opacity: 0.1, scale: 10 }, format: 'square' });
   M('medaillon', 'couronne', 'Couronne de louanges', 'Une longue formule qui fait tout le tour du cercle, bordée d’un filet.', 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
     { font: 'amiri', shape: { type: 'circle', cover: 100, ring: 'single', ringW: 5 }, fill: SOL('#1B1712'), bg: SOL('#FFFFFF'), format: 'square' });
+  M('medaillon', 'medaillon-nom', 'Médaillon de nom', 'Le genre des grands médaillons de noms des mosquées : le nom en grand au centre, le titre et la formule en petit et en jaune, sur un disque vert éclairé au centre et cerclé de blanc. Écrivez le titre, le nom puis la formule, une ligne chacun.', 'الشَّيْخُ\nعَبْدُ اللَّهِ\nبْنُ مُحَمَّدٍ\nحَفِظَهُ اللَّهُ',
+    { font: 'amiri-bold', shape: { type: 'roundel', rpal: 'green', rborder: 'ring', rpat: 'on', ringW: 5, grow: 80, stretch: 30, lead: -14 }, fill: SOL('#FFFFFF'), bg: NONE, fx: { marks: { on: true, color: '#F6CB2C' } }, harakat: true, format: 'square' });
   M('medaillon', 'alhambra', 'Hexagone de l’Alhambra', '« Il n’y a de vainqueur que Dieu », la devise des Nasrides gravée partout à l’Alhambra, en kufi sur un hexagone.', 'لا غالب إلا الله',
     { font: 'reem-kufi-bold', shape: { type: 'polygon', sides: 6, round: 25, cover: 85, ring: 'single', ringW: 6 }, fill: SOL('#1E3A8A'), bg: SOL('#F6F1E7'), format: 'square' });
   M('medaillon', 'ovale', 'Cartouche ovale', 'Une invocation qui fait le tour d’un ovale à double bordure, blanc sur lapis.', 'الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين',
@@ -6056,7 +6161,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     bg: { type: 'solid', color: '#0e1a3a', stops: stopsOf(PARCH), angle: 90, gk: 'linear', veil: 0.3, veilColor: 'dark' },
     format: { id: 'auto', margin: 56, w: 1200, h: 800 },
     shape: { type: 'straight', bend: 90, cover: 60, side: 'top', spin: 0, ring: 'none', ringW: 8, height: 50, ratio: 60, amp: 30, waves: 1.5, intensity: 40, gap: 130, sides: 6, round: 35, sep: 'star', free: null, flip: false, width: 100, rotate: 0, repeat: 'none', copies: 6, spread: 110, mgap: 8,
-      fillShape: 'oval', face: 'right', decor: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
+      fillShape: 'oval', face: 'right', decor: 'on', rpal: 'green', rborder: 'ring', rpat: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
     phys: { on: false, value: 60, unit: 'cm' },
     // réglages d'interface (hors historique)
     scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine',
@@ -6154,6 +6259,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     sh.fillShape = oneOf(sh.fillShape, FILL_OPTS.concat(FIG_OPTS).map(x => x[0]), 'oval');
     sh.face = oneOf(sh.face, ['right', 'left'], 'right');
     sh.decor = oneOf(sh.decor, ['on', 'off'], 'on');
+    sh.rpal = oneOf(sh.rpal, ROUNDEL_OPTS.map(x => x[0]), 'green');
+    sh.rborder = oneOf(sh.rborder, ['ring', 'saw'], 'ring');
+    sh.rpat = oneOf(sh.rpat, ['on', 'off'], 'on');
     sh.wrap = oneOf(sh.wrap, ['auto', 'off'], 'auto');
     sh.rfill = oneOf(sh.rfill, ['on', 'off'], 'on');
     sh.swash = oneOf(sh.swash, ['on', 'off'], 'on');
@@ -6164,7 +6272,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     sh.cols = Math.round(clampN(sh.cols, 0, 12, 0));
     sh.center = Math.round(clampN(sh.center, 1, 4, 1));
     sh.fratio = clampN(sh.fratio, 40, 250, 100);
-    for (const [k, a, b, d] of [['grow', 0, 100, 40], ['stretch', 0, 60, 10], ['lead', 0, 80, 18], ['rgap', 0, 60, 14], ['tgap', 0, 40, 10]]) sh[k] = clampN(sh[k], a, b, d);
+    for (const [k, a, b, d] of [['grow', 0, 100, 40], ['stretch', 0, 60, 10], ['lead', -30, 80, 18], ['rgap', 0, 60, 14], ['tgap', 0, 40, 10]]) sh[k] = clampN(sh[k], a, b, d);
     sh.free = Array.isArray(sh.free) && sh.free.length >= 4 && sh.free.length <= 4000 && sh.free.every(v => typeof v === 'number' && isFinite(v)) ? sh.free : null;
     s.format.id = oneOf(s.format.id, FORMATS.map(f => f.id), 'auto');
     s.format.w = clampN(s.format.w, 50, 12000, 1200);
@@ -7215,7 +7323,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         stopDraw();
         // réglages de départ propres à la forme (le médaillon a besoin de son cercle…)
         if (d.id !== S.shape.type && d.init) d.init(S.shape);
-        if (d.id !== S.shape.type) { requestFit('always'); if (d.id === 'hilye') readableInk('#F1DFA8'); }
+        if (d.id !== S.shape.type) { requestFit('always'); if (d.id === 'hilye') readableInk('#F1DFA8'); if (d.id === 'roundel') readableInk(KSH.ROUNDEL[S.shape.rpal].c1); }
         S.shape.type = d.id;
         syncSeg(g, d.id); buildShapeParams();
         if (d.id !== 'straight' && showTabRef) showTabRef('forme');
@@ -7275,7 +7383,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const wingText = lines.length > 1 ? chkM.text : KX.wrapForShape(hb, chk.text, { size: 40, shape: { type: 'wings' } });
     const B = t => K.buildText(hb, t, { size: 40, lineHeight: 1.05, align: 'center' });
     const multiB = B(multiText);
-    const compo = { fill: B(fillText), rings: B(ringText), tiles: multiB, wings: B(wingText), hilye: multiB };
+    const compo = { fill: B(fillText), rings: B(ringText), tiles: multiB, wings: B(wingText), hilye: multiB, roundel: multiB };
     const shapeOf = (t, type) => {
       if (!t.cmds.length) return [];
       if (type === 'straight' && S.shape.width === 100) return t.cmds;
@@ -7333,7 +7441,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#shapeTitle').textContent = d.id === 'straight' ? 'Écriture droite : choisissez une forme ci-dessus, ou réglez ici la largeur, l’inclinaison et la composition.' : 'Réglages de la forme : ' + d.name;
     paramRows(box, d.params, () => S.shape, buildShapeParams);
     // anneaux et mosaïque : la composition (miroir, rosace…) ne s'applique pas
-    $('#compThumbs').hidden = ['rings', 'tiles', 'tughra', 'wings', 'hilye'].includes(d.id);
+    $('#compThumbs').hidden = ['rings', 'tiles', 'tughra', 'wings', 'hilye', 'roundel'].includes(d.id);
     $('#compParams').hidden = $('#compThumbs').hidden;
     if (d.id === 'free') {
       const wrap = document.createElement('div');
@@ -7676,13 +7784,16 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#capColor').addEventListener('input', () => { C().custom = $('#capColor').value; changed(); });
     reg(sync); sync();
   }
-  // composition à compartiments clairs (hilye) : une encre trop claire (or, blanc) y serait illisible
+  // composition sur un fond qui lui est propre (compartiments clairs du hilye, disque du médaillon de nom) :
+  // une encre trop proche de ce fond y serait illisible ; elle passe au brun foncé ou au blanc, le plus contrasté
   function readableInk(panel) {
-    const a = lum(paintAvg(S.fill)), b = lum(panel), c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (c >= 3) return;
-    S.fill = Object.assign({}, S.fill, { type: 'solid', color: '#1B1712' });
+    const b = lum(panel), cr = a => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (cr(lum(paintAvg(S.fill))) >= 3) return;
+    const dark = cr(lum('#1B1712')) >= cr(lum('#FFFFFF'));
+    S.fill = Object.assign({}, S.fill, { type: 'solid', color: dark ? '#1B1712' : '#FFFFFF' });
     updateColorUI();
-    status('Encre passée en brun foncé : elle reste lisible sur les compartiments clairs (onglet Couleurs pour la changer).');
+    status(dark ? 'Encre passée en brun foncé : elle reste lisible sur ce fond clair (onglet Couleurs pour la changer).'
+      : 'Encre passée en blanc : elle reste lisible sur ce fond foncé (onglet Couleurs pour la changer).');
   }
   function fitToFormat() {
     const f = currentFont();

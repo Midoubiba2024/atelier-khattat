@@ -284,7 +284,7 @@
         stopDraw();
         // réglages de départ propres à la forme (le médaillon a besoin de son cercle…)
         if (d.id !== S.shape.type && d.init) d.init(S.shape);
-        if (d.id !== S.shape.type) { requestFit('always'); if (d.id === 'hilye') readableInk('#F1DFA8'); }
+        if (d.id !== S.shape.type) { requestFit('always'); if (d.id === 'hilye') readableInk('#F1DFA8'); if (d.id === 'roundel') readableInk(KSH.ROUNDEL[S.shape.rpal].c1); }
         S.shape.type = d.id;
         syncSeg(g, d.id); buildShapeParams();
         if (d.id !== 'straight' && showTabRef) showTabRef('forme');
@@ -344,7 +344,7 @@
     const wingText = lines.length > 1 ? chkM.text : KX.wrapForShape(hb, chk.text, { size: 40, shape: { type: 'wings' } });
     const B = t => K.buildText(hb, t, { size: 40, lineHeight: 1.05, align: 'center' });
     const multiB = B(multiText);
-    const compo = { fill: B(fillText), rings: B(ringText), tiles: multiB, wings: B(wingText), hilye: multiB };
+    const compo = { fill: B(fillText), rings: B(ringText), tiles: multiB, wings: B(wingText), hilye: multiB, roundel: multiB };
     const shapeOf = (t, type) => {
       if (!t.cmds.length) return [];
       if (type === 'straight' && S.shape.width === 100) return t.cmds;
@@ -402,7 +402,7 @@
     $('#shapeTitle').textContent = d.id === 'straight' ? 'Écriture droite : choisissez une forme ci-dessus, ou réglez ici la largeur, l’inclinaison et la composition.' : 'Réglages de la forme : ' + d.name;
     paramRows(box, d.params, () => S.shape, buildShapeParams);
     // anneaux et mosaïque : la composition (miroir, rosace…) ne s'applique pas
-    $('#compThumbs').hidden = ['rings', 'tiles', 'tughra', 'wings', 'hilye'].includes(d.id);
+    $('#compThumbs').hidden = ['rings', 'tiles', 'tughra', 'wings', 'hilye', 'roundel'].includes(d.id);
     $('#compParams').hidden = $('#compThumbs').hidden;
     if (d.id === 'free') {
       const wrap = document.createElement('div');
@@ -745,13 +745,16 @@
     $('#capColor').addEventListener('input', () => { C().custom = $('#capColor').value; changed(); });
     reg(sync); sync();
   }
-  // composition à compartiments clairs (hilye) : une encre trop claire (or, blanc) y serait illisible
+  // composition sur un fond qui lui est propre (compartiments clairs du hilye, disque du médaillon de nom) :
+  // une encre trop proche de ce fond y serait illisible ; elle passe au brun foncé ou au blanc, le plus contrasté
   function readableInk(panel) {
-    const a = lum(paintAvg(S.fill)), b = lum(panel), c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (c >= 3) return;
-    S.fill = Object.assign({}, S.fill, { type: 'solid', color: '#1B1712' });
+    const b = lum(panel), cr = a => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (cr(lum(paintAvg(S.fill))) >= 3) return;
+    const dark = cr(lum('#1B1712')) >= cr(lum('#FFFFFF'));
+    S.fill = Object.assign({}, S.fill, { type: 'solid', color: dark ? '#1B1712' : '#FFFFFF' });
     updateColorUI();
-    status('Encre passée en brun foncé : elle reste lisible sur les compartiments clairs (onglet Couleurs pour la changer).');
+    status(dark ? 'Encre passée en brun foncé : elle reste lisible sur ce fond clair (onglet Couleurs pour la changer).'
+      : 'Encre passée en blanc : elle reste lisible sur ce fond foncé (onglet Couleurs pour la changer).');
   }
   function fitToFormat() {
     const f = currentFont();

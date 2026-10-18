@@ -225,6 +225,8 @@
     const wantMarks = !!(fx.marks && fx.marks.on), wantDots = !!(fx.dots && fx.dots.on);
     const base = [], marks = [], dots = [], colors = new Map(), lineParts = new Map();
     const lineInk = Array.isArray(st.lineInk) ? st.lineInk : null;
+    // couleur d'accent de la forme (titre et formule du médaillon de nom), si la ligne n'a pas sa propre couleur
+    const acc = shapeInfo.accent || null;
     t.spans.forEach((s, i) => {
       const r = ranges[i];
       if (!r || r[1] <= r[0]) return;
@@ -232,7 +234,7 @@
       if (s.color) { if (!colors.has(s.color)) colors.set(s.color, []); pushAll(colors.get(s.color), seg); return; }
       if (s.mark && wantMarks) { pushAll(marks, seg); return; }
       // couleur propre à la ligne
-      const lc = lineInk && lineInk[s.line] ? lineInk[s.line] : null;
+      const lc = lineInk && lineInk[s.line] ? lineInk[s.line] : acc && acc.lines.indexOf(s.line) >= 0 ? acc.color : null;
       let target = base;
       if (lc) { if (!lineParts.has(lc)) lineParts.set(lc, []); target = lineParts.get(lc); }
       if (wantDots && !s.mark) {
@@ -334,7 +336,7 @@
     lineKeys.forEach((k, i) => { const p = parts[3 + colorKeys.length + i]; if (p && p.length) L.push({ role: 'text', path: body(p), fill: solid(k) }); });
     if (capPart && capPart.length) L.push({ role: 'caption', path: body(capPart), fill: solid(capColor) });
     // tuiles colorées de la forme (mosaïque), sous les effets et le texte
-    const PL = panels.filter(p => p.path && p.path.length).map(p => ({ role: 'tile', path: p.path, fill: solid(p.color) }));
+    const PL = panels.filter(p => p.path && p.path.length).map(p => { const l = { role: 'tile', path: p.path, fill: p.fill || solid(p.color) }; if (p.box) l.box = p.box; if (p.opacity != null) l.opacity = p.opacity; return l; });
     // lettres semées dans les vides autour du texte
     if (fx.scatter && fx.scatter.on && !empty) {
       const sp = scatterLetters(font, text, textAll, size, fx.scatter, features);

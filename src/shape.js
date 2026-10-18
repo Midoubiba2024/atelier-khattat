@@ -620,6 +620,58 @@
     figCache.set(key, f);
     return f;
   }
+  // médaillon de nom : couleurs du disque (centre, milieu, bord), du bord dentelé et des petites lignes (titre, formule)
+  const ROUNDEL = {
+    green: { c0: '#4DAE73', c1: '#18803F', c2: '#0A5A2B', edge: '#06371A', accent: '#F6CB2C' },
+    blue: { c0: '#4C86E8', c1: '#1C4FC0', c2: '#0B2D80', edge: '#071A4D', accent: '#F6CB2C' },
+    purple: { c0: '#8A60D6', c1: '#5430A6', c2: '#2F146B', edge: '#1C0B42', accent: '#F6CB2C' },
+    red: { c0: '#EB6A50', c1: '#C42A1C', c2: '#7E0F09', edge: '#4A0805', accent: '#F6CB2C' },
+    black: { c0: '#9A9A9A', c1: '#454545', c2: '#141414', edge: '#0B0B0B', accent: '#F7E03A' },
+    teal: { c0: '#4FC3B6', c1: '#13877D', c2: '#0A5550', edge: '#05332F', accent: '#F6CB2C' },
+    brown: { c0: '#B58457', c1: '#7A4A22', c2: '#472810', edge: '#2B1708', accent: '#F6CB2C' },
+    gold: { c0: '#FFF0A8', c1: '#E9BE45', c2: '#B98613', edge: '#7A520A', accent: '#7A1F1F' }
+  };
+  // entrelacs d'étoiles à huit branches (deux carrés par case), en traits fins, gardé dans un disque de rayon r
+  function roundelLattice(r, cell, lw) {
+    const out = [], h = cell / 2, d = cell / Math.SQRT2;
+    const seg = (ax, ay, bx, by) => {
+      // partie du segment intérieure au disque
+      const dx = bx - ax, dy = by - ay, A = dx * dx + dy * dy, B = 2 * (ax * dx + ay * dy), C = ax * ax + ay * ay - r * r, D = B * B - 4 * A * C;
+      if (D <= 0 || A < 1e-12) return;
+      const q = Math.sqrt(D), t0 = Math.max(0, (-B - q) / (2 * A)), t1 = Math.min(1, (-B + q) / (2 * A));
+      if (t1 - t0 < 1e-6) return;
+      const x0 = ax + dx * t0, y0 = ay + dy * t0, x1 = ax + dx * t1, y1 = ay + dy * t1, l = Math.hypot(x1 - x0, y1 - y0);
+      const nx = -(y1 - y0) / l * lw / 2, ny = (x1 - x0) / l * lw / 2;
+      out.push(0, x0 + nx, y0 + ny, 1, x1 + nx, y1 + ny, 1, x1 - nx, y1 - ny, 1, x0 - nx, y0 - ny, 4);
+    };
+    const m = Math.ceil(r / cell) + 1;
+    for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) {
+      const cx = i * cell, cy = j * cell;
+      if (Math.hypot(cx, cy) > r + cell) continue;
+      const sq = [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]], dm = [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]];
+      for (const P of [sq, dm]) for (let k = 0; k < 4; k++) { const a = P[k], b = P[(k + 1) % 4]; seg(a[0], a[1], b[0], b[1]); }
+    }
+    // chaque bande garde le sens horaire (remplissage non nul : les croisements restent pleins)
+    for (let i = 0; i < out.length;) {
+      const st = i;
+      let area = 0;
+      const pts = [];
+      i++;
+      pts.push(out[i], out[i + 1]); i += 2;
+      while (out[i] === 1) { pts.push(out[i + 1], out[i + 2]); i += 3; }
+      i++;
+      for (let k = 0; k < pts.length; k += 2) { const j = (k + 2) % pts.length; area += pts[k] * pts[j + 1] - pts[j] * pts[k + 1]; }
+      if (area < 0) { const r2 = []; for (let k = pts.length - 2; k >= 0; k -= 2) r2.push(pts[k], pts[k + 1]); let w = st + 1; out[w] = r2[0]; out[w + 1] = r2[1]; w += 2; for (let k = 2; k < r2.length; k += 2) { out[w + 1] = r2[k]; out[w + 2] = r2[k + 1]; w += 3; } }
+    }
+    return out;
+  }
+  // bord dentelé : n dents entre les rayons r0 (creux) et r1 (pointe), sens horaire
+  function sawEdge(r0, r1, n) {
+    const p = [];
+    for (let k = 0; k < 2 * n; k++) { const a = Math.PI * k / n, q = k % 2 ? r0 : r1; p.push(q * Math.cos(a), q * Math.sin(a)); }
+    return loopToCmds(p, false);
+  }
+
   // contours à remplir : hauteur 2, centrés, sens horaire à l'écran ; ratio > 100 : plus haut (plus étroit)
   const FILL_KINDS = ['tri', 'oval', 'egg', 'circle', 'capsule', 'drop', 'arch', 'diamond', 'hexagon', 'octagon', 'heart', 'rect', 'round'].concat(FIG_KINDS);
   function fillLoop(kind, ratio) {
@@ -715,6 +767,8 @@
     };
   }
   // place des lignes (boîtes w × h) dans un contour : chaque ligne remplit la largeur disponible à sa hauteur.
+  // rows[i].fix : cette ligne ne grandit pas ; rows[i].max : échelle maximale de la ligne ; rows[i].gap : écart sous la ligne
+  // (titre et formule d'un médaillon de nom)
   // o = { lead : écart entre lignes, grow : 0..1 (une ligne courte peut grandir jusqu'à ×4), stretch : 0..1 (étirement
   // horizontal permis), pad : marge intérieure } ; écarts et marges en fraction de la hauteur moyenne des lignes.
   // Renvoie { rows : [{ y (haut), s (échelle), sx (étirement), cx (centre) }], scale : échelle moyenne } en unités du contour
@@ -732,7 +786,10 @@
     const place = s => {
       let hs = 0;
       for (let i = 0; i < n; i++) hs += s[i] * rows[i].h;
-      const hm = hs / n, G = lead * hm, m = padK * hm, H = H0 - 2 * m, tot = hs + G * (n - 1);
+      // écart après chaque ligne : l'interligne commun, ou celui de la ligne (rows[i].gap)
+      const hm = hs / n, m = padK * hm, H = H0 - 2 * m, gap = i => (rows[i].gap == null ? lead : rows[i].gap) * hm;
+      let tot = hs;
+      for (let i = 0; i + 1 < n; i++) tot += gap(i);
       let y = T.y0 + m + (H - tot) * al;
       const out = [];
       let ok = tot <= H + 1e-9;
@@ -740,7 +797,7 @@
         const hh = s[i] * rows[i].h, ch = T.band(y, y + hh, m);
         out.push({ y, hh, ch });
         if (!ch) ok = false;
-        y += hh + G;
+        y += hh + (i + 1 < n ? gap(i) : 0);
       }
       return { out, ok };
     };
@@ -751,7 +808,7 @@
         let diff = 0;
         for (let i = 0; i < n; i++) {
           const ch = out[i].ch, cw = ch ? ch[1] - ch[0] : 0;
-          const ns = ch ? Math.min(sig * grow, cw / (rows[i].w * sxMin)) : s[i] * 0.8;
+          const ns = ch ? Math.min(sig * (rows[i].fix ? 1 : grow), cw / (rows[i].w * sxMin), rows[i].max || Infinity) : s[i] * 0.8;
           diff = Math.max(diff, Math.abs(ns - s[i]) / sig);
           s[i] = it < 3 ? ns : 0.5 * (s[i] + ns);
         }
@@ -1000,6 +1057,45 @@
         }
         // pièces de la figure (mât, queue, minarets…), à l'encre du texte
         if (FG && sh.decor !== 'off') for (const d of FG.decor) extra.push(loopToCmds(d.map(v => v * Q), false));
+      }
+    } else if (type === 'roundel') {
+      // médaillon de nom : le titre (1re ligne) en haut et la formule (dernière ligne) en bas, en petit, dans la couleur
+      // d'accent ; le nom au milieu, en grand ; disque éclairé au centre, entrelacs discret, anneau, bord uni ou dentelé
+      const G = lineGroups(c, sp, tinfo).filter(Boolean), n = G.length;
+      const small = new Set(n >= 3 ? [0, n - 1] : n === 2 ? [1] : []), rho = 0.34, CP = fillLoop('circle', 100);
+      const fo = { lead: (sh.lead == null ? -14 : sh.lead) / 100, grow: (sh.grow == null ? 80 : sh.grow) / 100, stretch: (sh.stretch == null ? 30 : sh.stretch) / 100, pad: 0.05, align: 0.5 };
+      // les petites lignes valent environ le tiers du nom : leur taille est ajustée en quelques passes
+      let ks = 0.5, R = null, ratio = 0, cap = Infinity;
+      for (let it = 0; it < 6; it++) {
+        // les lignes du nom se chevauchent un peu (voyelles entre les lettres), le titre et la formule restent à l'écart
+        R = fitRows(G.map((g, i) => Object.assign(small.has(i) ? { w: g.w * ks, h: g.h * ks, fix: true, max: cap } : { w: g.w, h: g.h },
+          small.has(i) || small.has(i + 1) ? { gap: 0.1 } : {})), CP, fo);
+        if (!R || !small.size || small.size === n) break;
+        let es = 0, en = 0;
+        R.rows.forEach((r, i) => { if (small.has(i)) es += r.s * ks / small.size; else en += r.s / (n - small.size); });
+        ratio = es / Math.max(1e-9, en);
+        if (Math.abs(ratio / rho - 1) < 0.04) break;
+        // trop grandes : leur échelle est plafonnée ; trop petites : leur taille de départ augmente
+        if (ratio > rho) cap = rho * en / ks; else { ks *= rho / ratio; cap = Infinity; }
+      }
+      info.smallRatio = ratio;
+      if (R) {
+        const Q = 1 / R.scale, fns = new Map();
+        G.forEach((g, i) => {
+          const r = R.rows[i], k = small.has(i) ? ks : 1, xm = (g.x0 + g.x1) / 2, s = r.s * k;
+          const fn = (x, y) => [(r.cx + (x - xm) * s * r.sx) * Q, (r.y + (y - g.y0) * s) * Q];
+          for (const kk of g.idx) fns.set(kk, fn);
+        });
+        perSpan = (part, s, k) => { const fn = fns.get(k); return fn ? eachPoint(part, fn) : part; };
+        const pal = ROUNDEL[sh.rpal] || ROUNDEL.green;
+        const w = Q * Math.max(0.01, (sh.ringW == null ? 5 : sh.ringW) / 100), rIn = Q * 1.03, Rd = rIn + w * 2.2;
+        // disque : dégradé circulaire calculé sur sa boîte (le bord du disque est à 71 % du rayon du dégradé)
+        panels.push({ path: circle(0, 0, Rd, false), fill: { type: 'radial', stops: [{ c: pal.c0, p: 0 }, { c: pal.c1, p: 0.38 }, { c: pal.c2, p: 0.72 }], angle: 90 }, box: { x: -Rd, y: -Rd, w: 2 * Rd, h: 2 * Rd } });
+        if (sh.rpat !== 'off') panels.push({ path: roundelLattice(rIn * 0.995, Q * 0.36, Q * 0.006), color: '#ffffff', opacity: 0.09 });
+        if (sh.rborder === 'saw') panels.unshift({ path: sawEdge(Rd * 0.985, Rd * 1.075, 56), color: pal.edge });
+        extra.push(ring(0, 0, rIn, w));
+        info.accent = { color: pal.accent, lines: Array.from(small).map(i => G[i].line) };
+        info.rows = n;
       }
     } else if (type === 'rings') {
       // médaillon : les premières lignes au centre, les suivantes en anneaux concentriques
@@ -1502,7 +1598,7 @@
       const R = (x, y) => { const dx = x - cx, dy = y - cy; return [cx + dx * cr - dy * sr, cy + dx * sr + dy * cr]; };
       const LR = new Map();
       for (const [k, v] of lineRings) LR.set(k, eachPoint(v, R));
-      return { cmds: eachPoint(out, R), ranges, rings: eachPoint(rings, R), panels: panels.map(p => ({ path: eachPoint(p.path, R), color: p.color })), lineRings: LR, info };
+      return { cmds: eachPoint(out, R), ranges, rings: eachPoint(rings, R), panels: panels.map(p => { const q = Object.assign({}, p, { path: eachPoint(p.path, R) }); if (p.box) q.box = root.Khatt.pathBBox(q.path); return q; }), lineRings: LR, info };
     }
     return { cmds: out, ranges, rings, panels, lineRings, info };
   }
@@ -1540,7 +1636,7 @@
   function compose(parts, sh) {
     const rep = sh && sh.repeat;
     // anneaux et mosaïque organisent déjà tout le tableau : pas de répétition par-dessus
-    if (!rep || rep === 'none' || ['rings', 'tiles', 'tughra', 'wings', 'hilye'].includes(sh.type)) return parts;
+    if (!rep || rep === 'none' || ['rings', 'tiles', 'tughra', 'wings', 'hilye', 'roundel'].includes(sh.type)) return parts;
     let all = [];
     for (const p of parts) all = all.concat(p);
     if (!all.length) return parts;
@@ -1590,5 +1686,5 @@
   }
 
   root.KhattShape = { applyShape, compose, reversePath, normalizeFree, subdivide, follower, eachPoint, DEFAULT_FREE, roundedPolygon, offsetLoop, HEART,
-    fillLoop, fitRows, chordAt, FILL_KINDS, FIG_KINDS, figure, PALETTES };
+    fillLoop, fitRows, chordAt, FILL_KINDS, FIG_KINDS, figure, PALETTES, ROUNDEL };
 })(typeof self !== 'undefined' ? self : globalThis);

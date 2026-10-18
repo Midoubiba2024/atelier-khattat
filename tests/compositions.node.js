@@ -36,6 +36,28 @@ const base = (o) => Object.assign({ size: 100, lineHeight: 1.15, align: 'center'
   ok(rings.shapeInfo.coverage > 0.97 && rings.W > 100 && Math.abs(rings.W - rings.H) < rings.W * 0.15, 'anneaux : couverture ' + Math.round(rings.shapeInfo.coverage * 100) + ' %, médaillon presque carré');
   save('anneaux', rings);
   ok(X.wrapForShape(amiri, 'سبحان الله والحمد لله ولا إله إلا الله', { size: 100, shape: { type: 'rings' } }).split('\n').length >= 3, 'anneaux : une phrase d’une ligne est répartie en centre et anneaux');
+  // 4 bis. médaillon de nom : titre et formule en petit et en couleur d'accent, disque éclairé, anneau, bord dentelé
+  {
+    const tl = (sc, color) => sc.layers.filter(l => (l.role === 'text') && l.fill && l.fill.color === color);
+    const rn = scene('الشيخ\nعبد الله\nبن محمد\nحفظه الله', { fill: { type: 'solid', color: '#ffffff' }, bg: { type: 'none' }, shape: { type: 'roundel', rpal: 'green', ringW: 5, grow: 80, stretch: 30, lead: -14 } });
+    const disk = rn.layers.find(l => l.role === 'tile' && l.fill && l.fill.type === 'radial');
+    const acc = tl(rn, S.ROUNDEL.green.accent)[0], ink = tl(rn, '#ffffff')[0];
+    const ab = acc && K.pathBBox(acc.path), db = disk && K.pathBBox(disk.path);
+    ok(disk && disk.box && acc && ink && rn.shapeInfo.accent.lines.join() === '0,3', 'médaillon de nom : disque en dégradé, titre et formule en couleur d’accent');
+    // titre près du haut, formule près du bas, dans le disque
+    ok(ab && db && ab.x > db.x && ab.x + ab.w < db.x + db.w && ab.y > db.y && ab.y + ab.h < db.y + db.h && ab.h > db.h * 0.55 && rn.layers.every(l => !l.path || inside(rn, l)), 'médaillon de nom : titre en haut, formule en bas, tout dans le disque');
+    // les petites lignes valent environ le tiers du nom
+    const ratio = txt => scene(txt, { fill: { type: 'solid', color: '#ffffff' }, shape: { type: 'roundel', rpal: 'blue' } }).shapeInfo.smallRatio;
+    const r3 = ratio('الإمام\nمالك بن أنس\nرحمه الله'), r2 = ratio('أحمد\nحفظه الله'), r4 = rn.shapeInfo.smallRatio;
+    ok([r2, r3, r4].every(r => Math.abs(r - 0.34) < 0.06), 'médaillon de nom : petites lignes au tiers du nom (' + [r2, r3, r4].map(r => r.toFixed(2)).join(', ') + ')');
+    const one = scene('مريم', { shape: { type: 'roundel' } });
+    ok(one.shapeInfo.accent.lines.length === 0 && one.shapeInfo.rows === 1, 'médaillon de nom : un seul mot remplit le médaillon');
+    const saw = scene('ابن تيمية', { shape: { type: 'roundel', rpal: 'black', rborder: 'saw', rpat: 'off', rotate: 10 } });
+    const tiles = saw.layers.filter(l => l.role === 'tile');
+    ok(tiles.length === 2 && tiles[0].fill.color === S.ROUNDEL.black.edge && tiles[1].box, 'médaillon de nom : bord dentelé sous le disque, sans entrelacs, tourné');
+    save('medaillon-nom', rn);
+  }
+  // 5. mosaïque : titre + tuiles colorées, de droite à gauche
   // 5. mosaïque : titre + tuiles colorées, de droite à gauche
   const tiles = scene('العنوان\nأ\nب\nت\nث\nج', { shape: { type: 'tiles', tile: 'capsule', title: 'top', palette: 'pastel', ring: 'single' } });
   const tl = tiles.layers.filter(l => l.role === 'tile');
