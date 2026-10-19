@@ -60,8 +60,8 @@
     if (words >= 4 || chars > 22) add(1.4, { type: 'fill', fillShape: pickOne(['oval', 'egg', 'circle', 'drop', 'arch']), wrap: 'auto', grow: 55, stretch: 10, lead: 16, ring: 'single', ringW: 5 }, 'portrait');
     // figure : la phrase remplit une silhouette (barque, poisson, mosquée…), au format qui lui convient
     if (words >= 2 && chars <= 160) {
-      const fg = pickOne([['boat', 'square'], ['fish', 'landscape'], ['bird', 'landscape'], ['butterfly', 'square'], ['mosque', 'square'], ['lamp', 'portrait'], ['lantern', 'portrait'], ['vase', 'portrait'], ['crescent', 'square'], ['star8', 'square'], ['tree', 'portrait'], ['tulip', 'portrait'], ['pomegranate', 'square']]);
-      add(1, { type: 'fill', fillShape: fg[0], wrap: 'auto', grow: 45, stretch: 30, lead: 10, ring: 'single', ringW: 5 }, fg[1]);
+      const fg = pickOne([['boat', 'square'], ['fish', 'landscape'], ['bird', 'landscape'], ['horse', 'landscape'], ['butterfly', 'square'], ['mosque', 'square'], ['lamp', 'portrait'], ['lantern', 'portrait'], ['vase', 'portrait'], ['crescent', 'square'], ['star8', 'square'], ['tree', 'portrait'], ['tulip', 'portrait'], ['pomegranate', 'square']]);
+      add(1, { type: 'fill', fillShape: fg[0], wrap: 'auto', grow: 45, stretch: 30, lead: 10, ring: FIG_LINE.includes(fg[0]) ? 'none' : 'single', ringW: 5 }, fg[1]);
     }
     if (words >= 6) add(0.8, { type: 'rings', center: 1, rgap: 14, rlines: 'thin', sep: 'dot', ring: 'single', ringW: 5 }, 'square', true);
     if (lines === 1 && words >= 3 && words <= 6) add(0.6, { type: 'wings', ring: 'single', swash: 'on' }, 'banner');

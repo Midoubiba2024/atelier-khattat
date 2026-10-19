@@ -438,6 +438,51 @@
     const shiftLine = (pts, d) => { const N = normals(pts); return pts.map((v, i) => v + N[i] * d); };
     // trait d'épaisseur w le long d'une ligne ouverte
     const stroke = (pts, w) => cw(shiftLine(pts, w / 2).concat(rev(shiftLine(pts, -w / 2))));
+    // ligne lisse passant par des points [x, y, r…] (Catmull-Rom), n points par intervalle ; les valeurs après x, y
+    // (demi-largeur d'une jambe…) sont interpolées de la même façon. Renvoie { pts : [x, y, …], v : [[r…], …] }
+    function spline(P, n) {
+      n = n || 14;
+      const m = P.length, pts = [P[0][0], P[0][1]], v = [P[0].slice(2)];
+      for (let i = 0; i + 1 < m; i++) {
+        const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(m - 1, i + 2)];
+        for (let k = 1; k <= n; k++) {
+          const t = k / n, u = 1 - t, q = [];
+          for (let d = 0; d < p1.length; d++) {
+            const b1 = p1[d] + (p2[d] - p0[d]) / 6, b2 = p2[d] - (p3[d] - p1[d]) / 6;
+            q.push(u * u * u * p1[d] + 3 * u * u * t * b1 + 3 * u * t * t * b2 + t * t * t * p2[d]);
+          }
+          pts.push(q[0], q[1]); v.push(q.slice(2));
+        }
+      }
+      return { pts, v };
+    }
+    // trait de calame le long d'une ligne ouverte : épais ou fin selon sa direction (bec incliné de ang degrés à l'écran),
+    // effilé aux bouts. o = { ang, k : largeur la plus fine (part de w), a, b : longueur des pointes au début et à la fin
+    // (part de la longueur), e : largeur aux bouts (part de w), point : pointes droites (mèches) plutôt qu'arrondies }
+    function qalam(pts, w, o) {
+      o = o || {};
+      const n = pts.length / 2, th = (o.ang == null ? 70 : o.ang) * D, k = o.k == null ? 0.3 : o.k;
+      const a = o.a == null ? 0.2 : o.a, b = o.b == null ? 0.2 : o.b, e = o.e == null ? 0.1 : o.e;
+      const cum = [0];
+      for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]));
+      const L = cum[n - 1] || 1, N = normals(pts), lt = [], rt = [];
+      const tip = u => u >= 1 ? 1 : u <= 0 ? 0 : o.point ? Math.pow(u, 0.8) : Math.sqrt(u * (2 - u));
+      for (let i = 0; i < n; i++) {
+        const ia = Math.max(0, i - 1), ib = Math.min(n - 1, i + 1), t = cum[i] / L;
+        const phi = Math.atan2(pts[2 * ib + 1] - pts[2 * ia + 1], pts[2 * ib] - pts[2 * ia]);
+        const taper = Math.min(a > 0 ? tip(t / a) : 1, b > 0 ? tip((1 - t) / b) : 1);
+        const h = w / 2 * (k + (1 - k) * Math.abs(Math.sin(phi - th))) * (e + (1 - e) * taper);
+        lt.push(pts[2 * i] + N[2 * i] * h, pts[2 * i + 1] + N[2 * i + 1] * h);
+        rt.push(pts[2 * i] - N[2 * i] * h, pts[2 * i + 1] - N[2 * i + 1] * h);
+      }
+      return cw(lt.concat(rev(rt)));
+    }
+    // superellipse (rectangle aux coins très arrondis quand n > 2)
+    const superEll = (cx, cy, a, b, n) => {
+      const o = [];
+      for (let i = 0; i < 240; i++) { const t = TAU * i / 240, c = Math.cos(t), s = Math.sin(t); o.push(cx + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), cy + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)); }
+      return o;
+    };
     // étoile à n branches, première pointe vers le haut
     const star = (x, y, R, r, n) => { const o = []; for (let j = 0; j < 2 * n; j++) { const a = -Math.PI / 2 + j * Math.PI / n, q = j % 2 ? r : R; o.push(x + q * Math.cos(a), y + q * Math.sin(a)); } return o; };
     // croissant : disque de rayon R moins un disque de rayon r décalé de d vers la droite ; ouverture tournée de deg
@@ -591,6 +636,60 @@
       for (let i = 0; i < 240; i++) { const t = TAU * i / 240; p.push(0.92 * Math.cos(t) * (1 - 0.06 * Math.sin(t)), 0.86 * Math.sin(t)); }
       return { body: cw(p), decor: [cw(sym([0, -0.885, 0.16, -0.885, 0.13, -0.99, 0.27, -1.17, 0.12, -1.07, 0.08, -1.23, 0, -1.10])),
         cw(Pen(0.18, -0.96).C(0.30, -1.12, 0.48, -1.20, 0.70, -1.20).C(0.58, -1.04, 0.40, -0.96, 0.18, -0.96).end())] };
+    };
+    // cheval au galop : le corps est écrit ; encolure, tête, crinière, jambes et queue tracées au calame
+    F.horse = () => {
+      const w = 0.055, line = (P, ww, o) => qalam(spline(P).pts, ww, Object.assign({ k: 0.2 }, o)), decor = [];
+      // mèche au vent (crinière, queue) : effilée, pointe fine
+      const lock = (P, ww) => line(P, ww || w, { a: 0.08, b: 0.7, e: 0, point: true });
+      // dessus : nuque, encolure, garrot, dos, croupe et fesse
+      decor.push(line([[1.06, -1.28], [0.86, -1.21], [0.62, -1.00], [0.44, -0.72], [0.30, -0.53], [0.05, -0.47], [-0.20, -0.48], [-0.45, -0.53], [-0.66, -0.55], [-0.86, -0.46], [-1.00, -0.24], [-1.02, -0.02], [-0.97, 0.16]], w, { a: 0.04, b: 0.1 }));
+      // tête : front, chanfrein creusé, bout du nez, lèvres, menton, ganache
+      decor.push(line([[1.14, -1.31], [1.24, -1.28], [1.38, -1.16], [1.50, -1.06], [1.60, -0.98], [1.66, -0.91], [1.65, -0.85], [1.57, -0.81], [1.46, -0.86], [1.36, -0.91], [1.30, -0.94]], w * 0.9, { a: 0.06, b: 0.04 }));
+      // gorge et poitrail
+      decor.push(line([[1.30, -0.95], [1.24, -0.74], [1.19, -0.52], [1.14, -0.28], [1.08, 0.02], [0.97, 0.24]], w, { a: 0.06, b: 0.14 }));
+      // ventre
+      decor.push(line([[0.62, 0.51], [0.30, 0.565], [0.0, 0.58], [-0.30, 0.55], [-0.58, 0.48]], w, { a: 0.16, b: 0.16 }));
+      // jambe : axe et demi-largeur (cuisse ou avant-bras, genou ou jarret, canon, boulet, paturon), du haut vers le sabot ;
+      // trait devant, trait derrière, sabot plein
+      const leg = C => {
+        const S = spline(C, 10), ax = S.pts, n = ax.length / 2, N = normals(ax), A = [], B = [];
+        for (let i = 0; i < n; i++) { const r = S.v[i][0]; A.push(ax[2 * i] + N[2 * i] * r, ax[2 * i + 1] + N[2 * i + 1] * r); B.push(ax[2 * i] - N[2 * i] * r, ax[2 * i + 1] - N[2 * i + 1] * r); }
+        const out = [qalam(A, w * 0.8, { k: 0.25, a: 0.3, b: 0.02, e: 0.6 }), qalam(B, w * 0.8, { k: 0.25, a: 0.3, b: 0.02, e: 0.6 })];
+        const i = n - 1, tx = ax[2 * i] - ax[2 * i - 2], ty = ax[2 * i + 1] - ax[2 * i - 1], l = Math.hypot(tx, ty), dx = tx / l, dy = ty / l, nx = N[2 * i], ny = N[2 * i + 1];
+        const r = S.v[i][0], x = ax[2 * i] - dx * r * 0.2, y = ax[2 * i + 1] - dy * r * 0.2, hl = r * 1.55;
+        out.push(cw([x + nx * r * 1.12, y + ny * r * 1.12, x + dx * hl + nx * r * 1.45, y + dy * hl + ny * r * 1.45, x + dx * hl * 1.05 - nx * r * 0.2, y + dy * hl * 1.05 - ny * r * 0.2,
+          x + dx * hl * 0.85 - nx * r * 1.15, y + dy * hl * 0.85 - ny * r * 1.15, x - nx * r * 1.12, y - ny * r * 1.12]));
+        return out;
+      };
+      // antérieur tendu vers l'avant, antérieur replié ; postérieur engagé sous le ventre, postérieur tendu en arrière
+      decor.push(...leg([[0.88, 0.44, 0.15], [0.99, 0.60, 0.115], [1.12, 0.76, 0.082], [1.24, 0.86, 0.056], [1.34, 0.95, 0.066], [1.44, 1.00, 0.052]]));
+      decor.push(...leg([[0.62, 0.50, 0.14], [0.70, 0.64, 0.11], [0.84, 0.80, 0.082], [0.79, 0.90, 0.056], [0.71, 0.98, 0.064], [0.63, 1.02, 0.05]]));
+      decor.push(...leg([[-0.40, 0.53, 0.17], [-0.44, 0.67, 0.13], [-0.56, 0.82, 0.082], [-0.46, 0.96, 0.056], [-0.36, 1.08, 0.066], [-0.26, 1.17, 0.052]]));
+      decor.push(...leg([[-0.84, 0.36, 0.18], [-0.94, 0.56, 0.13], [-1.06, 0.76, 0.082], [-1.15, 0.91, 0.056], [-1.24, 1.05, 0.066], [-1.32, 1.15, 0.052]]));
+      // oreilles, œil, naseau, bouche
+      decor.push(cw(Pen(1.10, -1.30).C(1.08, -1.38, 1.10, -1.45, 1.13, -1.51).C(1.17, -1.44, 1.19, -1.37, 1.18, -1.31).end()));
+      decor.push(cw(Pen(1.03, -1.29).C(1.01, -1.36, 1.02, -1.42, 1.05, -1.47).C(1.08, -1.41, 1.09, -1.35, 1.08, -1.29).end()));
+      decor.push(cw(Pen(1.23, -1.19).Q(1.27, -1.23, 1.32, -1.18).Q(1.27, -1.15, 1.23, -1.19).end()));
+      decor.push(line([[1.57, -1.02], [1.605, -0.99], [1.60, -0.95]], 0.026, { a: 0.3, b: 0.3 }));
+      decor.push(line([[1.64, -0.845], [1.59, -0.85], [1.55, -0.855]], 0.02, { a: 0.3, b: 0.4 }));
+      // crinière : mèches au vent, de la nuque au garrot
+      for (const [P, k] of [
+        [[[1.03, -1.27], [0.94, -1.38], [0.80, -1.44], [0.66, -1.43], [0.56, -1.48]], 0.90],
+        [[[0.95, -1.20], [0.80, -1.28], [0.62, -1.29], [0.46, -1.23], [0.32, -1.23], [0.22, -1.19]], 1.15],
+        [[[0.90, -1.15], [0.76, -1.20], [0.60, -1.19], [0.48, -1.14]], 0.55],
+        [[[0.85, -1.11], [0.70, -1.16], [0.52, -1.12], [0.36, -1.04], [0.20, -1.03], [0.10, -0.98]], 1.15],
+        [[[0.75, -0.99], [0.60, -1.01], [0.44, -0.95], [0.30, -0.87], [0.16, -0.85]], 1.05],
+        [[[0.70, -0.92], [0.58, -0.93], [0.46, -0.88]], 0.50],
+        [[[0.65, -0.85], [0.52, -0.85], [0.40, -0.79], [0.28, -0.72], [0.18, -0.70]], 0.95],
+        [[[0.57, -0.73], [0.46, -0.72], [0.36, -0.66], [0.28, -0.61]], 0.80]]) decor.push(lock(P, w * k));
+      // queue portée haut, en mèches qui filent au vent
+      for (const [P, k] of [
+        [[[-0.86, -0.48], [-1.02, -0.60], [-1.22, -0.66], [-1.44, -0.62], [-1.62, -0.50], [-1.76, -0.32], [-1.82, -0.12]], 1.25],
+        [[[-0.88, -0.45], [-1.06, -0.53], [-1.26, -0.54], [-1.44, -0.46], [-1.56, -0.30], [-1.60, -0.10], [-1.56, 0.08]], 1.15],
+        [[[-0.90, -0.42], [-1.06, -0.44], [-1.22, -0.40], [-1.36, -0.28], [-1.44, -0.10], [-1.50, 0.10], [-1.58, 0.24]], 1.1],
+        [[[-0.92, -0.39], [-1.04, -0.36], [-1.14, -0.26], [-1.22, -0.10], [-1.26, 0.08]], 0.9]]) decor.push(lock(P, w * k));
+      return { body: cw(superEll(0.01, 0.035, 0.93, 0.465, 3)), decor };
     };
     return F;
   })();

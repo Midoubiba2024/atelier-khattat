@@ -39,6 +39,16 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
   st = await state();
   ok(st.shape.face === 'left' && st.shape.decor === 'off' && (await svgLen()) < l1, 'barque vers la gauche, sans mât ni vague');
   await page.screenshot({ path: OUT + '/barque-gauche.png' });
+  // le cheval est tracé au calame : la bordure s'éteint ; elle se rallume pour la barque
+  await page.click('#shapeParams .seg button[data-v="horse"]');
+  await settle(1200);
+  st = await state();
+  r = await rows();
+  ok(st.shape.fillShape === 'horse' && st.shape.ring === 'none' && r.includes('Sens') && r.includes('Détails'), 'cheval choisi : sans bordure, avec sens et détails');
+  await page.screenshot({ path: OUT + '/cheval.png' });
+  await page.click('#shapeParams .seg button[data-v="boat"]');
+  await settle();
+  ok((await state()).shape.ring === 'single', 'retour à la barque : la bordure se rallume');
   // une figure symétrique n'a pas de sens ; une forme géométrique n'a pas de détails
   await page.click('#shapeParams .seg button[data-v="mosque"]');
   await settle();
@@ -58,7 +68,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
   for (const c of cards) { await c.scrollIntoViewIfNeeded(); await page.waitForTimeout(60); }
   await page.waitForFunction(n => document.querySelectorAll('#mgrid .mc[data-id] .mc-art svg').length >= n, cards.length, { timeout: 30000 }).catch(() => {});
   const drawn = await page.$$eval('#mgrid .mc[data-id] .mc-art svg', s => s.length);
-  ok(cards.length === 14 && drawn === cards.length, 'thème Figures : ' + cards.length + ' modèles, ' + drawn + ' aperçus');
+  ok(cards.length === 15 && drawn === cards.length, 'thème Figures : ' + cards.length + ' modèles, ' + drawn + ' aperçus');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: OUT + '/galerie.png' });
   await page.evaluate(() => { const c = Array.from(document.querySelectorAll('#mgrid .mc')).find(c => c._m && c._m.id === 'fig-papillon'); c.querySelector('[data-a=ex]').click(); });

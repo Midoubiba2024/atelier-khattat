@@ -29,7 +29,7 @@ const FILL = o => Object.assign({ type: 'fill', wrap: 'auto', grow: 45, stretch:
   const textBox = sc => K.pathBBox(sc.layers.find(l => l.role === 'text').path);
   const inside = (sc, l) => { const b = K.pathBBox(l.path); return b.x >= -0.5 && b.y >= -0.5 && b.x + b.w <= sc.W + 0.5 && b.y + b.h <= sc.H + 0.5; };
 
-  ok(S.FIG_KINDS.length === 13 && S.FIG_KINDS.every(k => S.FILL_KINDS.includes(k)), '13 figures dans les formes à remplir : ' + S.FIG_KINDS.join(', '));
+  ok(S.FIG_KINDS.length === 14 && S.FIG_KINDS.every(k => S.FILL_KINDS.includes(k)), '14 figures dans les formes à remplir : ' + S.FIG_KINDS.join(', '));
   // 1. chaque figure : corps à remplir, pièces pleines et trous bien orientés ; les trous sont dans une pièce ;
   //    les pièces ne mordent pas sur le corps (le texte), dans les deux sens
   for (const k of S.FIG_KINDS) {
@@ -74,6 +74,21 @@ const FILL = o => Object.assign({ type: 'fill', wrap: 'auto', grow: 45, stretch:
   const pair = scene('السلام عليكم', { shape: FILL({ fillShape: 'bird', face: 'left', repeat: 'mirror', mgap: 6 }) });
   ok(pair.W > pair.H * 1.8, 'oiseaux affrontés : deux oiseaux côte à côte (' + Math.round(pair.W) + '×' + Math.round(pair.H) + ')');
   fs.writeFileSync('out/figures/oiseaux.svg', X.sceneToSVG(pair, { title: 'oiseaux' }));
+
+  // cheval : tracé au calame sans bordure ; les traits ont des pleins et des déliés ; la phrase, coupée en lignes,
+  // reste dans le tronc (entre le dos et le ventre), tourné à droite comme à gauche
+  const hadith = 'الْخَيْلُ مَعْقُودٌ فِي نَوَاصِيهَا الْخَيْرُ';
+  const hr = scene(hadith, { shape: FILL({ fillShape: 'horse', ring: 'none' }), harakat: true }), hl = scene(hadith, { shape: FILL({ fillShape: 'horse', ring: 'none', face: 'left' }), harakat: true });
+  const fh = S.figure('horse', 100, false), widths = [];
+  // largeur d'un trait (crinière exclue) : distance entre ses deux bords, mesurée à plusieurs endroits
+  for (const d of fh.decor.slice(0, 4)) { const n = d.length / 2, m = n / 2 | 0; for (let i = 4; i < m - 4; i += 6) widths.push(Math.hypot(d[2 * i] - d[2 * (n - 1 - i)], d[2 * i + 1] - d[2 * (n - 1 - i) + 1])); }
+  const wmin = Math.min(...widths), wmax = Math.max(...widths);
+  ok(wmax > wmin * 2.2, 'cheval : pleins et déliés du calame (de ' + wmin.toFixed(3) + ' à ' + wmax.toFixed(3) + ')');
+  const TB = box(fh.body);
+  ok(hr.shapeInfo.rows >= 2 && hl.shapeInfo.rows === hr.shapeInfo.rows && hr.layers.every(l => !l.path || inside(hr, l)) && Math.abs(hr.W - hl.W) < 1 && TB.x1 - TB.x0 > 1.8 * (TB.y1 - TB.y0),
+    'cheval : la phrase en ' + hr.shapeInfo.rows + ' lignes dans le tronc, à droite comme à gauche (' + Math.round(hr.W) + '×' + Math.round(hr.H) + ')');
+  fs.writeFileSync('out/figures/cheval.svg', X.sceneToSVG(hr, { title: 'cheval' }));
+  fs.writeFileSync('out/figures/cheval-gauche.svg', X.sceneToSVG(hl, { title: 'cheval à gauche' }));
 
   // 6. découpage des lignes : un verset long remplit l'arbre en plusieurs lignes, la barque met sa formule
   //    dans la voile et la coque ; aucune ligne minuscule à côté des autres
