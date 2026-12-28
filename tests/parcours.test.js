@@ -119,6 +119,23 @@ async function shortcut(p, metaKey = false) {
     await p.waitForSelector('#imApply:enabled');
     assert.match(await p.textContent('#imNote'), /Seules ses couleurs/);
     await p.click('#imClose');
+    // Les couleurs d'une image ne changent ni la forme, ni le format, ni les effets.
+    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('khattat:v1')));
+    await p.click('#mgrid .mc[data-id="' + await p.evaluate(() => {
+      const c = [...document.querySelectorAll('#mgrid .mc')].find(e => e._m && e._m.look.shape && e._m.look.shape.type === 'circle');
+      return c.dataset.id;
+    }) + '"] .mc-apply');
+    await p.waitForFunction(() => JSON.parse(localStorage.getItem('khattat:v1')).shape.type === 'circle');
+    await p.waitForTimeout(800);
+    const compo = await saved();
+    await p.setInputFiles('.mc-import input', require('path').join(__dirname, 'fixtures', 'tableau-test.png'));
+    await p.waitForSelector('#imApply:enabled');
+    await p.click('#imApply');
+    await p.waitForFunction(b => JSON.stringify(JSON.parse(localStorage.getItem('khattat:v1')).bg) !== b, JSON.stringify(compo.bg));
+    const colored = await saved();
+    for (const k of ['text', 'fontId', 'size', 'shape', 'format', 'fx', 'frame', 'pattern', 'stroke', 'shadow']) assert.deepEqual(colored[k], compo[k], k);
+    await p.click('#undoBtn');
+    await p.click('#undoBtn');
     console.log('4–7 · style, filtres, options persistantes et import local');
     await p.click('#tool-texte');
     await p.waitForFunction(() => document.querySelector('#workState').textContent === 'Brouillon gardé sur cet appareil');

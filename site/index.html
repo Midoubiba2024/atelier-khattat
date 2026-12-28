@@ -9550,7 +9550,16 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     return { look, script, text: /[؀-ۿ]/.test(text) ? text : '', name: str(a.name).slice(0, 60), note: str(a.description).slice(0, 300) };
   }
   function lookFromPalette(pal) {
-    return { font: S.fontId, fill: pal.gold ? LIN(GOLD2) : SOL(pal.ink), bg: SOL(pal.bg), shape: { type: 'straight' }, format: 'auto' };
+    // seules les couleurs changent : le reste de la composition en cours est gardé
+    return Object.assign(currentLook(), { fill: pal.gold ? LIN(GOLD2) : SOL(pal.ink), bg: SOL(pal.bg), lineInk: null });
+  }
+  function applyPaletteColors(look) {
+    commitHist();
+    const st = clone(S);
+    st.fill = clone(look.fill); st.bg = clone(look.bg); st.lineInk.on = false;
+    replaceState(st);
+    commitHist();
+    status('Couleurs de votre image appliquées. « Annuler » revient en arrière.');
   }
   function imSetBusy(on) {
     $('#imStop').hidden = !on;
@@ -9621,7 +9630,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       im.sendBlob = await scaledJpeg(img, 1600, 0.88);
       const pal = imagePalette(img);
       im.pal = pal;
-      if (pal) { im.look = lookFromPalette(pal); im.name = 'D’après votre image'; im.note = 'Couleurs relevées sur votre image.'; }
+      if (pal) { im.look = im.palLook = lookFromPalette(pal); im.name = 'D’après votre image'; im.note = 'Couleurs relevées sur votre image.'; }
     } catch (e) { console.warn(e); }
     await imRenderPreview();
     // l'analyse par Claude n'est proposée que si cette vue peut lui envoyer une image
@@ -9688,7 +9697,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       const lim = await fn.limits().catch(() => null);
       syncImitateMode(!!(lim && lim.images));
     });
-    $('#imApply').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, false); closeDialog(imDlg); });
+    $('#imApply').addEventListener('click', () => { if (!im || !im.look) return; if (im.look === im.palLook) applyPaletteColors(im.look); else applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, false); closeDialog(imDlg); });
     $('#imApplyText').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, true); closeDialog(imDlg); });
     $('#imSave').addEventListener('click', async () => {
       if (!im || !im.look) return;
