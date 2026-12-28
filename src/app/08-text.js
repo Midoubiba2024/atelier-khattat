@@ -35,7 +35,8 @@
     const box = $('#samples');
     for (const s of SAMPLES) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip chip-ar'; b.lang = 'ar'; b.dir = 'rtl'; b.textContent = s;
+      b.type = 'button'; b.className = 'chip chip-ar'; b.lang = 'ar'; b.dir = 'rtl';
+      b.innerHTML = '<bdi>' + esc(s) + '</bdi>';
       b.addEventListener('click', () => { setText(s, s.length); textChanged(true); });
       box.appendChild(b);
     }

@@ -92,6 +92,9 @@
       if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('code vide');
     } catch (e) { status('Ce code de création est incomplet ou abîmé : recopiez-le en entier.', true); return true; }
     commitHist();
+    // un code ou un lien ne doit pas récupérer la photo du brouillon
+    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
+    bgImage = bgImageState;
     replaceState(o);
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
@@ -151,6 +154,7 @@
     $('#dcodeCopy').addEventListener('click', async () => {
       const code = await creationCode();
       const out = $('#dcodeOut');
+      window.__lastCreationCode = code;
       if (await copyText(code)) { out.hidden = true; status('Code copié : collez-le (Ctrl+V) dans l’atelier ouvert sur l’autre appareil ou dans le navigateur.'); }
       else { out.value = code; out.hidden = false; out.focus(); out.select(); status('Copiez le code affiché (Ctrl+C), puis collez-le dans l’atelier ouvert ailleurs.', true); }
     });

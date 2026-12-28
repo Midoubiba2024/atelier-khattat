@@ -1,5 +1,6 @@
   // ------------------------------------------------------------------ scène (réglages → dessin)
-  let bgImage = null; // { url, img, name, blob }
+  const bgImageState = { url: null, img: null, name: '', blob: null };
+  let bgImage = bgImageState; // { url, img, name, blob }
   let lastScene = null;
   function resolveFormat(fm) {
     fm = fm || S.format;

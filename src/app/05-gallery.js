@@ -8,7 +8,7 @@
         const r = indexedDB.open('khattat', 2);
         r.onupgradeneeded = () => {
           const db = r.result;
-          for (const s of ['fonts', 'designs', 'models']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+          for (const s of ['fonts', 'designs', 'models', 'state']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
@@ -29,7 +29,8 @@
     },
     all(store) { return this.run(store, 'readonly', st => st.getAll()).catch(() => []); },
     put(store, rec) { return this.run(store, 'readwrite', st => st.put(rec)); },
-    del(store, id) { return this.run(store, 'readwrite', st => st.delete(id)).catch(() => null); }
+    del(store, id) { return this.run(store, 'readwrite', st => st.delete(id)).catch(() => null); },
+    get(store, id) { return this.run(store, 'readonly', st => st.get(id)).catch(() => null); }
   };
 
   // ------------------------------------------------------------------ galerie des styles

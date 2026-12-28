@@ -1,5 +1,6 @@
   // ------------------------------------------------------------------ état
   const STORE = 'khattat:v1';
+  const BG_IMAGE_STORE = 'khattat:bg';
   const DEFAULT = {
     text: 'الخط العربي', fontId: 'aref-ruqaa', wght: null,
     size: 160, lineHeight: 1.15, align: 'center', kashida: 0, wordSpace: 1, colorFont: true,
@@ -156,10 +157,32 @@
     if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // la photo n'est pas gardée entre deux visites
     return s;
   }
+
+  // charge l'état ; la photo de fond reste dans IndexedDB et n'est pas perdue au rechargement
+  async function loadBgImage() {
+    try {
+      const rec = await IDB.get('state', BG_IMAGE_STORE);
+      if (rec && rec.blob instanceof Blob) {
+        try { await setBgImage(rec.blob, rec.name || 'photo'); }
+        catch (e) { /* photo illisible : fond transparent */ }
+      }
+    } catch (e) { console.warn('Chargement IndexedDB image de fond :', e); }
+  }
+  function saveBgImage() {
+    if (bgImage && bgImage.blob) {
+      IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+        console.warn('IndexedDB image de fond :', e);
+        status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
+      });
+    } else {
+      IDB.del('state', BG_IMAGE_STORE).catch(() => {});
+    }
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORE);
-      return raw ? sanitize(JSON.parse(raw)) : clone(DEFAULT);
+      return raw ? sanitize(JSON.parse(raw), true) : clone(DEFAULT);
     } catch (e) { return clone(DEFAULT); }
   }
   const S = loadState();

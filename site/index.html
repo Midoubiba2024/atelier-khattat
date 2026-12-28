@@ -8,7 +8,7 @@
   /* Un établi en deux colonnes : à gauche, sur papier, la phrase puis la galerie (styles et modèles) ;
      à droite, l'atelier bleu lapis (aperçu, réglages, export) qui reste à portée de main. Une colonne sur téléphone. */
   --paper:#F7F6F2; --sheet:#FFFFFF; --ink:#1D1B18; --muted:#67635A; --rule:#E2DED4; --field:#F0EDE5;
-  --lapis:#233F8C; --lapis-wash:#E9EEF9; --gold:#94701C; --alert:#A23F2B; --ok:#2F6B3A;
+  --lapis:#233F8C; --lapis-wash:#E9EEF9; --gold:#6B4E10; --alert:#A23F2B; --ok:#2F6B3A;
   --bench:#101B3D; --bench-2:#18264F; --bench-ink:#F1EBDC; --bench-muted:#AFB6CC; --bench-rule:#2D3B6A; --bench-gold:#E3C06A; --bench-alert:#F2A08C;
   --check-a:#DADADA; --check-b:#F4F4F4; --draw-veil:rgba(11,20,49,.42); --skeleton:#ECE8DF; --veil:rgba(12,16,28,.48); --lift:rgba(8,12,24,.22);
   --display:"Alegreya",Georgia,"Times New Roman",serif;
@@ -27,7 +27,7 @@
 }
 :root[data-theme="dark"]{
   --paper:#0F1218; --sheet:#171B23; --ink:#ECE6DA; --muted:#A39D91; --rule:#2B303B; --field:#1E2430;
-  --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#DDB75E; --alert:#EB937D; --ok:#8FD19E;
+  --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#EBCB7D; --alert:#EB937D; --ok:#8FD19E;
   --bench:#0B1431; --bench-2:#13204A; --bench-ink:#F1EBDC; --bench-muted:#A8AFC5; --bench-rule:#293868; --bench-gold:#E3C06A; --bench-alert:#F2A08C;
   --skeleton:#212631; --veil:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45);
   color-scheme:dark;
@@ -55,6 +55,10 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .brand-sub{display:flex;align-items:center;gap:8px;margin:1px 0 0;min-width:0}
 .tagline{color:var(--muted);font-size:.82rem;white-space:nowrap}
 .ver{position:relative;display:inline-flex;align-items:center;gap:5px;flex:none;background:none;border:0;padding:0;font:700 .76rem/1.25 var(--ui);color:var(--gold);letter-spacing:.02em;white-space:nowrap}
+.ver:hover{color:var(--lapis)}
+[data-theme="dark"] .ver:hover,.dark .ver:hover{color:var(--bench-gold)}
+.ver:hover .ver-dot{background:var(--lapis)}
+[data-theme="dark"] .ver:hover .ver-dot{background:var(--bench-gold)}
 .ver:hover{text-decoration:underline;text-underline-offset:2px}
 .ver-dot{width:7px;height:7px;border-radius:50%;background:var(--alert)}
 .tagline::before{content:"·";margin-inline-end:8px;color:var(--rule)}
@@ -76,6 +80,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 @media (max-width:1099px){.space .lg{display:none}.space .sm{display:inline}}
 .space-sel{display:none;height:36px;max-width:48vw;border:1px solid var(--rule);border-radius:999px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238A8578' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/11px 8px;color:var(--ink);font-weight:700;font-size:.92rem;padding:0 32px 0 14px;-webkit-appearance:none;appearance:none}
 .top-acts{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+#topActs.is-learn{display:none}
 .tb{height:38px;min-width:38px;padding:0 11px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:10px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .tb:hover{border-color:var(--gold)}
 .tb:disabled{opacity:.38;cursor:not-allowed}
@@ -127,7 +132,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .share-out{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--bench-rule);border-radius:8px;background:var(--bench-2);color:var(--bench-ink);font:400 .85rem/1.3 var(--ui)}
 .pvfont{min-width:0;flex:1 1 auto}
 .pvf{font:700 .95rem/1.2 var(--display);color:var(--bench-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.pvdl{display:none}
+.pvdl{display:none !important}
 
 /* Saisie */
 .field{position:relative}
@@ -284,11 +289,11 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .sseg button[aria-pressed="true"]{background:var(--bench-gold);color:var(--bench)}
 .sseg i{display:block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.5)}
 
-.preview{position:relative;overflow:hidden;min-height:200px;border-radius:12px;background:var(--bench-2);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.preview{position:relative;overflow:hidden;min-height:200px;border-radius:12px;background:var(--bench-2);touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 .7px var(--rule)}
 .preview.zoomed{cursor:grab;touch-action:none}
 .preview.panning{cursor:grabbing}
 .stage{position:absolute;left:0;top:0;will-change:transform}
-.stage > svg{display:block;width:100%;height:100%;box-shadow:0 6px 22px var(--lift)}
+.stage > svg{display:block;width:100%;height:100%;box-shadow:0 0 0 .7px var(--rule),0 6px 22px var(--lift)}
 .stage > svg.guides{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;box-shadow:none;background:none!important}
 .stage.anim{transition:transform .18s ease,width .18s ease,height .18s ease}
 .pvnav{position:absolute;right:10px;bottom:10px;z-index:3;border:1px solid var(--bench-rule);border-radius:8px;background:var(--bench);box-shadow:0 6px 18px var(--lift);overflow:hidden;touch-action:none;cursor:crosshair}
@@ -339,7 +344,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .tab[aria-selected="true"]{color:var(--bench-ink);border-bottom-color:var(--bench-gold)}
 .tab .dot-on{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bench-gold);margin-inline-start:5px;vertical-align:middle}
 .tp{display:flex;flex-direction:column;gap:12px}
-.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline}
 .row > label,.row > .lbl{color:var(--bench-muted);font-size:.88rem}
 .row.top{align-items:start}
 .row.top > .lbl{padding-top:3px}
@@ -348,7 +353,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .val{min-width:3.6em;text-align:end;font-variant-numeric:tabular-nums;font-size:.86rem;color:var(--bench-muted)}
 .num{width:76px;background:var(--bench-2);color:var(--bench-ink);border:1px solid var(--bench-rule);border-radius:7px;padding:4px 7px;font-variant-numeric:tabular-nums}
 input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--bench-rule);border-radius:7px;background:var(--bench-2)}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--bench-rule);border-radius:9px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;min-width:0;border:1px solid var(--bench-rule);border-radius:9px;overflow:hidden}
 .seg button{background:transparent;border:0;color:var(--bench-ink);padding:6px 11px;font-size:.88rem;font-weight:500}
 .seg button + button{border-inline-start:1px solid var(--bench-rule)}
 .seg button[aria-pressed="true"]{background:var(--bench-gold);color:var(--bench)}
@@ -379,7 +384,7 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--be
 .gsel{font-size:.84rem;color:var(--bench-muted);font-variant-numeric:tabular-nums}
 .bench .mini:disabled{opacity:.4;cursor:not-allowed}
 .bench .mini.add:hover,.bench .mini.rev:hover{border-color:var(--bench-gold);color:var(--bench-gold)}
-.garrow{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--bench-rule);border-radius:50%;font-weight:700;line-height:1;color:var(--bench-gold)}
+.garrow{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--bench-rule);border-radius:50%;font-weight:700;line-height:1;color:var(--bench-ink);background:var(--bench-2)}
 .check{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--bench-ink)}
 .check:has(input:disabled){opacity:.55}
 .check input{accent-color:var(--bench-gold);width:16px;height:16px}
@@ -396,7 +401,7 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--be
 .sthumb .art svg{width:100%;height:100%;fill:currentColor;display:block}
 .sthumb .art .sk{width:70%;height:40%;background:var(--bench-rule)}
 .sthumb:hover{border-color:var(--bench-gold)}
-.sthumb[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:inset 0 0 0 1px var(--bench-gold);color:var(--bench-gold)}
+.sthumb[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:inset 0 0 0 1px var(--bench-gold);color:var(--bench-gold);background:var(--bench-2)}
 .sthumb .ico{height:46px;display:grid;place-items:center}
 .sthumb .ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .comp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -441,6 +446,7 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--be
 .status{min-height:1.4em;font-size:.88rem;color:var(--bench-muted);margin:0}
 .status.err{color:var(--bench-alert)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:20;max-width:min(560px,calc(100vw - 32px));background:var(--bench);color:var(--bench-ink);border:1px solid var(--bench-rule);border-radius:12px;padding:10px 16px;font-size:.92rem;box-shadow:0 10px 30px var(--lift);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toastStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.err{border-color:var(--bench-alert);color:var(--bench-alert)}
 @media (max-width:899px) and (orientation:portrait),(max-width:899px) and (min-height:521px),(max-width:639px){.toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
@@ -548,7 +554,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ln-facts dt{color:var(--muted)}
 .ln-facts dd{margin:0;font-variant-numeric:lining-nums}
 .ln-facts .ar{font:400 1.25rem/1.2 var(--ar)}
-.ln-measure svg{width:100%;height:auto;max-height:380px;display:block}
+.ln-measure{min-height:180px;background:#FFFFFF;border:1px solid var(--rule);border-radius:12px;padding:10px}
+.ln-measure svg{width:100%;height:auto;max-height:380px;display:block;filter:drop-shadow(0 0 .5px var(--paper))}
+.ln-measure svg text{fill:#6B6457}
 .ln-trace-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .ln-trace-head h3{margin-inline-end:auto}
 #lnCanvas{width:100%;height:300px;border-radius:12px;background:#FFFDF7;border:1px solid var(--rule);touch-action:none;cursor:crosshair;display:block}
@@ -647,7 +655,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .rt .dot-on{inset-inline-end:calc(50% - 16px);top:4px}
   .pvfont,.pvview .sseg,#dimsBtn,#guidesBtn,.qdl,.meta{display:none}
   #fullBtn{font-size:0;gap:0}
-  .pvdl{display:inline-flex}
+  .pvbar .pvdl{display:inline-flex !important}
 }
 /* tablette en portrait : un aperçu plus grand */
 @media (min-width:640px) and (max-width:899px) and (orientation:portrait){.stagearea > .preview{height:min(40svh,470px)}.studio.compact .stagearea > .preview{height:min(24svh,250px)}}
@@ -679,7 +687,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .stagearea > .preview{min-height:0}
   .pvfont,.meta,.qdl,.pvview .sseg,#dimsBtn,#guidesBtn{display:none}
   #fullBtn{font-size:0;gap:0}
-  .pvdl{display:inline-flex}
+  .pvbar .pvdl{display:inline-flex !important}
   dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
 }
 @media (max-width:639px){
@@ -694,6 +702,12 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   dialog.viewer{width:100vw;height:100vh;height:100dvh;border-radius:0}
   .comp .sthumb{flex:1 1 0;width:auto}
   .comp > .lbl{flex-basis:100%}
+}
+.row-bg .seg{display:flex;flex-wrap:nowrap;max-width:100%;width:100%}
+.row-bg .seg button{flex:1 1 0;min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){
+  .row-bg .seg{display:inline-flex;max-width:none}
+  .row-bg .seg button{flex:1 0 auto;padding-inline:22px;min-width:90px}
 }
 /* écrans tactiles : cibles plus grandes */
 @media (pointer:coarse){
@@ -727,11 +741,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <option value="designs">Mes créations</option>
       <option value="about">Polices et licences</option>
     </select>
-    <div class="top-acts">
+    <div class="top-acts" id="topActs">
       <button class="tb" id="undoBtn" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
       <button class="tb" id="redoBtn" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
       <button class="tb" id="saveBtn" type="button" title="Enregistrer dans Mes créations"><svg viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
-      <button class="tb primary" id="dlOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>Télécharger</span></button>
+      <button class="tb primary" id="dlOpen" type="button" aria-label="Télécharger"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>Télécharger</span></button>
     </div>
   </header>
 
@@ -761,6 +775,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <span class="label">Exemples :</span>
           <span id="samples" class="tools"></span>
         </div>
+        <p class="tk-status" role="status" aria-live="polite"></p>
         <div id="kbd" class="kbd" hidden></div>
         <div class="tk" role="group" aria-labelledby="tkLbl">
           <span class="label" id="tkLbl">Tashkīl <span lang="ar">التشكيل</span> :</span>
@@ -930,7 +945,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <div class="pn" role="tabpanel" id="pn-fond" aria-labelledby="tool-fond" hidden>
         <div class="pn-head"><h2>Fond et motif</h2></div>
         <div class="tp" id="tp-bg">
-          <div class="row"><span class="lbl" id="lblBg">Fond</span>
+          <div class="row row-bg"><span class="lbl" id="lblBg">Fond</span>
             <div class="ctl"><div class="seg" id="bgType" role="group" aria-labelledby="lblBg"></div></div></div>
           <div class="row top" id="rowBgSolid"><span class="lbl">Couleur</span>
             <div class="ctl" id="bgPick"></div></div>
@@ -1092,6 +1107,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   </section>
 </div>
 
+<div class="status" id="toastStatus" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="toast" id="toast" aria-hidden="true"></div>
 
 <dialog id="verDlg" aria-labelledby="verTitle">
@@ -3055,6 +3071,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         return eachPoint(part, (x, y) => [cx + (x - mcx) * mk, cy + (y - mcy) * mk]);
       };
       const outer = Math.max(up0, dn1), inner = Math.max(dn0, up1);
+      void inner;
       const gapS = lineH * 0.12, ringWS = Math.max(1, lineH * (sh.ringW || 8) / 100);
       if (sh.ring && sh.ring !== 'none') {
         extra.push(ring(cx, cy, R + outer + gapS, ringWS));
@@ -5423,7 +5440,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
  "kawkabmono": "Copyright (c) 2015, Abdullah Arif (abdullah.a@gmail.com), with Reserved Font Name 'Kawkab Mono'."
 };
   // versions de l'atelier (versions.json, la plus récente en premier)
-  const VERSIONS = [{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
+  const VERSIONS = [{"v":"7.64","date":"2026-12-28","level":"minime","notes":["Apprentissage : les boutons d'action de l'atelier (Annuler, Rétablir, Enregistrer, Télécharger) sont maintenant masqués dans l'espace Apprendre pour éviter les actions involontaires."]},{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
   const APP_VERSION = VERSIONS.length ? VERSIONS[0].v : '';
   // licences autres que la SIL Open Font License
   const LICNAME = {
@@ -6027,6 +6044,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   // ===== 03-state.js
   // ------------------------------------------------------------------ état
   const STORE = 'khattat:v1';
+  const BG_IMAGE_STORE = 'khattat:bg';
   const DEFAULT = {
     text: 'الخط العربي', fontId: 'aref-ruqaa', wght: null,
     size: 160, lineHeight: 1.15, align: 'center', kashida: 0, wordSpace: 1, colorFont: true,
@@ -6183,10 +6201,32 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // la photo n'est pas gardée entre deux visites
     return s;
   }
+
+  // charge l'état ; la photo de fond reste dans IndexedDB et n'est pas perdue au rechargement
+  async function loadBgImage() {
+    try {
+      const rec = await IDB.get('state', BG_IMAGE_STORE);
+      if (rec && rec.blob instanceof Blob) {
+        try { await setBgImage(rec.blob, rec.name || 'photo'); }
+        catch (e) { /* photo illisible : fond transparent */ }
+      }
+    } catch (e) { console.warn('Chargement IndexedDB image de fond :', e); }
+  }
+  function saveBgImage() {
+    if (bgImage && bgImage.blob) {
+      IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+        console.warn('IndexedDB image de fond :', e);
+        status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
+      });
+    } else {
+      IDB.del('state', BG_IMAGE_STORE).catch(() => {});
+    }
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORE);
-      return raw ? sanitize(JSON.parse(raw)) : clone(DEFAULT);
+      return raw ? sanitize(JSON.parse(raw), true) : clone(DEFAULT);
     } catch (e) { return clone(DEFAULT); }
   }
   const S = loadState();
@@ -6357,7 +6397,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         const r = indexedDB.open('khattat', 2);
         r.onupgradeneeded = () => {
           const db = r.result;
-          for (const s of ['fonts', 'designs', 'models']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+          for (const s of ['fonts', 'designs', 'models', 'state']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
@@ -6378,7 +6418,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     },
     all(store) { return this.run(store, 'readonly', st => st.getAll()).catch(() => []); },
     put(store, rec) { return this.run(store, 'readwrite', st => st.put(rec)); },
-    del(store, id) { return this.run(store, 'readwrite', st => st.delete(id)).catch(() => null); }
+    del(store, id) { return this.run(store, 'readwrite', st => st.delete(id)).catch(() => null); },
+    get(store, id) { return this.run(store, 'readonly', st => st.get(id)).catch(() => null); }
   };
 
   // ------------------------------------------------------------------ galerie des styles
@@ -6611,7 +6652,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
 
   // ===== 06-scene.js
   // ------------------------------------------------------------------ scène (réglages → dessin)
-  let bgImage = null; // { url, img, name, blob }
+  const bgImageState = { url: null, img: null, name: '', blob: null };
+  let bgImage = bgImageState; // { url, img, name, blob }
   let lastScene = null;
   function resolveFormat(fm) {
     fm = fm || S.format;
@@ -7378,6 +7420,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   function startDraw() {
     if (drawing || !lastScene) return;
     zoomer.fit();
+    const pv = $('#preview');
     const pad = document.createElement('canvas'), tip = document.createElement('div');
     pad.className = 'drawpad'; tip.className = 'drawtip';
     tip.innerHTML = '<span>Tracez la ligne que suivra le texte.</span><button type="button">Annuler</button>';
@@ -7486,7 +7529,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       b.type = 'button'; b.className = 'sthumb'; b.dataset.v = id;
       b.setAttribute('aria-label', 'Cadre : ' + label);
       let icon = ICON('<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>');
-      if (id !== 'none') { const u = ORN.unitShape(id, 1.45); if (u) icon = loopIcon(u); }
+      if (id === 'words') icon = ICON('<path d="M4 17h16M4 13h12M4 9h14"/>');
+      else if (id !== 'none') { const u = ORN.unitShape(id, 1.45); if (u) icon = loopIcon(u); }
       b.innerHTML = '<span class="ico">' + icon + '</span>' + esc(label);
       b.addEventListener('click', () => {
         S.frame.type = id; syncFrameUI();
@@ -7530,7 +7574,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       b.type = 'button'; b.className = 'sthumb'; b.dataset.v = id;
       b.setAttribute('aria-label', 'Motif : ' + label);
       let icon = ICON('<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>');
-      if (id !== 'none') {
+      if (id === 'words') icon = ICON('<path d="M4 17h16M4 13h12M4 9h14"/>');
+      else if (id === 'circles') icon = ICON('<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/>');
+      else if (id !== 'none') {
         const P = ORN.pattern(id, 40, 40, 13);
         if (P) icon = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style="overflow:hidden"><path d="' + K.toSVGPath(P.cmds, 1) + '"' + (P.fill ? ' fill="currentColor" stroke="none"' : ' fill="none" stroke="currentColor" stroke-width="1.4"') + '/></svg>';
       }
@@ -7632,7 +7678,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (bgGrad) bgGrad.sync();
     $('#veil').value = S.bg.veil; $('#veilVal').textContent = Math.round(S.bg.veil * 100) + ' %';
     syncSeg($('#veilColor'), S.bg.veilColor);
-    $('#bgFileName').textContent = bgImage ? bgImage.name + ' · ' + bgImage.img.naturalWidth + ' × ' + bgImage.img.naturalHeight + ' px' : 'Aucune image choisie. La photo remplit le format, recadrée au centre.';
+    $('#bgFileName').textContent = (bgImage && bgImage.img) ? bgImage.name + ' · ' + bgImage.img.naturalWidth + ' × ' + bgImage.img.naturalHeight + ' px' : 'Aucune image choisie. La photo remplit le format, recadrée au centre.';
   }
   function updateFormatUI() {
     const id = S.format.id;
@@ -7836,15 +7882,27 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     buildFrameUI();
 
     // fond
-    seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => { S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v; updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon(); });
+    seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => {
+      const wasImage = S.bg.type === 'image';
+      S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v;
+      if (wasImage && S.bg.type !== 'image' && bgImage && bgImage.url) { URL.revokeObjectURL(bgImage.url); bgImage = bgImageState; saveBgImage(); }
+      updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon();
+    });
     bgPick = colorPicker($('#bgPick'), () => S.bg.color, c => { S.bg.color = c; changed(); if (S.cardColors) renderAllCardsSoon(); }, 'Couleur du fond');
     bgGrad = gradEditor($('#rowBgGrad'), () => S.bg, BG_PRESETS, 'le fond', () => { changed(); if (S.cardColors) renderAllCardsSoon(); });
+    // surveille le curseur de gradation : quand l'utilisateur relâche, sauvegarder le fond image s'il y en a une
+    $('#rowBgGrad').addEventListener('pointerup', () => { if (S.bg.type === 'image' && bgImage) saveBgImage(); });
+    $('#rowBgGrad').addEventListener('keyup', () => { if (S.bg.type === 'image' && bgImage) saveBgImage(); });
     bindRange('veil', () => S.bg.veil, v => { S.bg.veil = v; }, v => Math.round(v * 100) + ' %', 'veilVal');
     seg($('#veilColor'), [['dark', 'Sombre'], ['light', 'Clair']], () => S.bg.veilColor, v => { S.bg.veilColor = v; changed(); });
     $('#bgFile').addEventListener('change', ev => {
       const file = ev.target.files && ev.target.files[0];
       ev.target.value = '';
-      if (file) setBgImage(file, file.name).then(() => { S.bg.type = 'image'; updateBgUI(); changed(); }, () => status('Cette image n’a pas pu être lue.', true));
+      if (!file) return;
+      setBgImage(file, file.name).then(
+        () => { S.bg.type = 'image'; updateBgUI(); changed(); saveBgImage(); },
+        () => status('Cette image n’a pas pu être lue.', true)
+      );
     });
     updateBgUI();
     buildPatternUI();
@@ -7921,7 +7979,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(blob), img = new Image();
       img.onload = () => {
-        if (bgImage) URL.revokeObjectURL(bgImage.url);
+        if (bgImage.url) URL.revokeObjectURL(bgImage.url);
         bgImage = { url, img, name: name || 'photo', blob };
         res(bgImage);
       };
@@ -7968,7 +8026,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const box = $('#samples');
     for (const s of SAMPLES) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip chip-ar'; b.lang = 'ar'; b.dir = 'rtl'; b.textContent = s;
+      b.type = 'button'; b.className = 'chip chip-ar'; b.lang = 'ar'; b.dir = 'rtl';
+      b.innerHTML = '<bdi>' + esc(s) + '</bdi>';
       b.addEventListener('click', () => { setText(s, s.length); textChanged(true); });
       box.appendChild(b);
     }
@@ -8395,7 +8454,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   const statusEl = $('#status'), toastEl = $('#toast');
   let toastT = 0;
   function status(msg, err) {
+    const s = $('#toastStatus');
     statusEl.textContent = msg || ''; statusEl.classList.toggle('err', !!err);
+    if (s) s.textContent = msg || '';
     if (!msg) return;
     toastEl.textContent = msg; toastEl.classList.toggle('err', !!err); toastEl.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), err ? 6000 : 3500);
@@ -9453,6 +9514,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('code vide');
     } catch (e) { status('Ce code de création est incomplet ou abîmé : recopiez-le en entier.', true); return true; }
     commitHist();
+    // un code ou un lien ne doit pas récupérer la photo du brouillon
+    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
+    bgImage = bgImageState;
     replaceState(o);
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
@@ -9512,6 +9576,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#dcodeCopy').addEventListener('click', async () => {
       const code = await creationCode();
       const out = $('#dcodeOut');
+      window.__lastCreationCode = code;
       if (await copyText(code)) { out.hidden = true; status('Code copié : collez-le (Ctrl+V) dans l’atelier ouvert sur l’autre appareil ou dans le navigateur.'); }
       else { out.value = code; out.hidden = false; out.focus(); out.select(); status('Copiez le code affiché (Ctrl+C), puis collez-le dans l’atelier ouvert ailleurs.', true); }
     });
@@ -9606,6 +9671,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const learn = id === 'learn';
     $('#studio').hidden = learn; $('#learn').hidden = !learn;
     $('#spaceSel').value = learn ? 'learn' : 'studio';
+    $('#topActs').classList.toggle('is-learn', learn);
     if (learn) { $('#spLearn').setAttribute('aria-current', 'page'); $('#spStudio').removeAttribute('aria-current'); lnInit(); }
     else { $('#spStudio').setAttribute('aria-current', 'page'); $('#spLearn').removeAttribute('aria-current'); zoomer.layout(); scheduleBench(); }
     window.scrollTo(0, 0);
@@ -9751,7 +9817,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const hy = botLet + d * 1.2;
     const top = Math.min(ab.y, lb.y) - d * 1.4, H = hy + d * 2.6 - top;
     const fs = Ha * 0.085;
-    let s = '<svg viewBox="0 ' + top.toFixed(1) + ' ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img" aria-label="Mesure en points : alif et lettre étudiée">';
+    let s = '<svg viewBox="0 ' + top.toFixed(1) + ' ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img" aria-label="Mesure en points : alif et lettre étudiée" class="ln-measure-svg">';
     const sw = Math.max(0.3, d * 0.06);
     s += '<line x1="0" x2="' + W.toFixed(1) + '" y1="' + base.toFixed(1) + '" y2="' + base.toFixed(1) + '" stroke="#8C7B5E" stroke-width="' + sw.toFixed(2) + '"/>';
     s += '<line x1="0" x2="' + W.toFixed(1) + '" y1="' + ab.y.toFixed(1) + '" y2="' + ab.y.toFixed(1) + '" stroke="#B9AE96" stroke-width="' + sw.toFixed(2) + '" stroke-dasharray="' + (d * 0.4).toFixed(1) + ' ' + (d * 0.3).toFixed(1) + '"/>';
@@ -10168,10 +10234,12 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   renderBrand();
   // effets et cadres : la bibliothèque de géométrie se charge en parallèle des polices
   ensureClipper().then(ok => { syncFxWait(); if (ok) { scheduleBench(); renderModelsSoon(); } });
+  // polices importées, puis photo de fond du brouillon
   IDB.all('fonts').then(async recs => {
     for (const r of recs || []) { try { await addUserFont(r.name, r.buf, false); } catch (e) { /* police illisible ignorée */ } }
     if (recs && recs.length) { setFilter(S.filter); if (savedFontId !== S.fontId && fontById(savedFontId)) selectFont(savedFontId, true); }
   });
+  loadBgImage().then(() => { if (S.bg.type === 'image' && bgImage) { updateBgUI(); changed(); } });
 
 })();
 </script>

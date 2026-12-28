@@ -82,7 +82,9 @@
   renderBrand();
   // effets et cadres : la bibliothèque de géométrie se charge en parallèle des polices
   ensureClipper().then(ok => { syncFxWait(); if (ok) { scheduleBench(); renderModelsSoon(); } });
+  // polices importées, puis photo de fond du brouillon
   IDB.all('fonts').then(async recs => {
     for (const r of recs || []) { try { await addUserFont(r.name, r.buf, false); } catch (e) { /* police illisible ignorée */ } }
     if (recs && recs.length) { setFilter(S.filter); if (savedFontId !== S.fontId && fontById(savedFontId)) selectFont(savedFontId, true); }
   });
+  loadBgImage().then(() => { if (S.bg.type === 'image' && bgImage) { updateBgUI(); changed(); } });

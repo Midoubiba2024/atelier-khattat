@@ -82,6 +82,7 @@
     const learn = id === 'learn';
     $('#studio').hidden = learn; $('#learn').hidden = !learn;
     $('#spaceSel').value = learn ? 'learn' : 'studio';
+    $('#topActs').classList.toggle('is-learn', learn);
     if (learn) { $('#spLearn').setAttribute('aria-current', 'page'); $('#spStudio').removeAttribute('aria-current'); lnInit(); }
     else { $('#spStudio').setAttribute('aria-current', 'page'); $('#spLearn').removeAttribute('aria-current'); zoomer.layout(); scheduleBench(); }
     window.scrollTo(0, 0);
@@ -227,7 +228,7 @@
     const hy = botLet + d * 1.2;
     const top = Math.min(ab.y, lb.y) - d * 1.4, H = hy + d * 2.6 - top;
     const fs = Ha * 0.085;
-    let s = '<svg viewBox="0 ' + top.toFixed(1) + ' ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img" aria-label="Mesure en points : alif et lettre étudiée">';
+    let s = '<svg viewBox="0 ' + top.toFixed(1) + ' ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img" aria-label="Mesure en points : alif et lettre étudiée" class="ln-measure-svg">';
     const sw = Math.max(0.3, d * 0.06);
     s += '<line x1="0" x2="' + W.toFixed(1) + '" y1="' + base.toFixed(1) + '" y2="' + base.toFixed(1) + '" stroke="#8C7B5E" stroke-width="' + sw.toFixed(2) + '"/>';
     s += '<line x1="0" x2="' + W.toFixed(1) + '" y1="' + ab.y.toFixed(1) + '" y2="' + ab.y.toFixed(1) + '" stroke="#B9AE96" stroke-width="' + sw.toFixed(2) + '" stroke-dasharray="' + (d * 0.4).toFixed(1) + ' ' + (d * 0.3).toFixed(1) + '"/>';

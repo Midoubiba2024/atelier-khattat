@@ -1,8 +1,13 @@
-* text=auto eol=lf
-*.cmd text eol=crlf
+* text=auto
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.wasm binary
 *.ttf binary
 *.otf binary
-*.wasm binary
 *.png binary
 *.jpg binary
-site/fonts/licenses/*.txt -text

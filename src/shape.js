@@ -956,6 +956,7 @@
         return eachPoint(part, (x, y) => [cx + (x - mcx) * mk, cy + (y - mcy) * mk]);
       };
       const outer = Math.max(up0, dn1), inner = Math.max(dn0, up1);
+      void inner;
       const gapS = lineH * 0.12, ringWS = Math.max(1, lineH * (sh.ringW || 8) / 100);
       if (sh.ring && sh.ring !== 'none') {
         extra.push(ring(cx, cy, R + outer + gapS, ringWS));

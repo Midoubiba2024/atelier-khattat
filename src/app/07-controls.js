@@ -447,6 +447,7 @@
   function startDraw() {
     if (drawing || !lastScene) return;
     zoomer.fit();
+    const pv = $('#preview');
     const pad = document.createElement('canvas'), tip = document.createElement('div');
     pad.className = 'drawpad'; tip.className = 'drawtip';
     tip.innerHTML = '<span>Tracez la ligne que suivra le texte.</span><button type="button">Annuler</button>';
@@ -555,7 +556,8 @@
       b.type = 'button'; b.className = 'sthumb'; b.dataset.v = id;
       b.setAttribute('aria-label', 'Cadre : ' + label);
       let icon = ICON('<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>');
-      if (id !== 'none') { const u = ORN.unitShape(id, 1.45); if (u) icon = loopIcon(u); }
+      if (id === 'words') icon = ICON('<path d="M4 17h16M4 13h12M4 9h14"/>');
+      else if (id !== 'none') { const u = ORN.unitShape(id, 1.45); if (u) icon = loopIcon(u); }
       b.innerHTML = '<span class="ico">' + icon + '</span>' + esc(label);
       b.addEventListener('click', () => {
         S.frame.type = id; syncFrameUI();
@@ -599,7 +601,9 @@
       b.type = 'button'; b.className = 'sthumb'; b.dataset.v = id;
       b.setAttribute('aria-label', 'Motif : ' + label);
       let icon = ICON('<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>');
-      if (id !== 'none') {
+      if (id === 'words') icon = ICON('<path d="M4 17h16M4 13h12M4 9h14"/>');
+      else if (id === 'circles') icon = ICON('<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/>');
+      else if (id !== 'none') {
         const P = ORN.pattern(id, 40, 40, 13);
         if (P) icon = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style="overflow:hidden"><path d="' + K.toSVGPath(P.cmds, 1) + '"' + (P.fill ? ' fill="currentColor" stroke="none"' : ' fill="none" stroke="currentColor" stroke-width="1.4"') + '/></svg>';
       }
@@ -701,7 +705,7 @@
     if (bgGrad) bgGrad.sync();
     $('#veil').value = S.bg.veil; $('#veilVal').textContent = Math.round(S.bg.veil * 100) + ' %';
     syncSeg($('#veilColor'), S.bg.veilColor);
-    $('#bgFileName').textContent = bgImage ? bgImage.name + ' · ' + bgImage.img.naturalWidth + ' × ' + bgImage.img.naturalHeight + ' px' : 'Aucune image choisie. La photo remplit le format, recadrée au centre.';
+    $('#bgFileName').textContent = (bgImage && bgImage.img) ? bgImage.name + ' · ' + bgImage.img.naturalWidth + ' × ' + bgImage.img.naturalHeight + ' px' : 'Aucune image choisie. La photo remplit le format, recadrée au centre.';
   }
   function updateFormatUI() {
     const id = S.format.id;
@@ -905,15 +909,27 @@
     buildFrameUI();
 
     // fond
-    seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => { S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v; updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon(); });
+    seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => {
+      const wasImage = S.bg.type === 'image';
+      S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v;
+      if (wasImage && S.bg.type !== 'image' && bgImage && bgImage.url) { URL.revokeObjectURL(bgImage.url); bgImage = bgImageState; saveBgImage(); }
+      updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon();
+    });
     bgPick = colorPicker($('#bgPick'), () => S.bg.color, c => { S.bg.color = c; changed(); if (S.cardColors) renderAllCardsSoon(); }, 'Couleur du fond');
     bgGrad = gradEditor($('#rowBgGrad'), () => S.bg, BG_PRESETS, 'le fond', () => { changed(); if (S.cardColors) renderAllCardsSoon(); });
+    // surveille le curseur de gradation : quand l'utilisateur relâche, sauvegarder le fond image s'il y en a une
+    $('#rowBgGrad').addEventListener('pointerup', () => { if (S.bg.type === 'image' && bgImage) saveBgImage(); });
+    $('#rowBgGrad').addEventListener('keyup', () => { if (S.bg.type === 'image' && bgImage) saveBgImage(); });
     bindRange('veil', () => S.bg.veil, v => { S.bg.veil = v; }, v => Math.round(v * 100) + ' %', 'veilVal');
     seg($('#veilColor'), [['dark', 'Sombre'], ['light', 'Clair']], () => S.bg.veilColor, v => { S.bg.veilColor = v; changed(); });
     $('#bgFile').addEventListener('change', ev => {
       const file = ev.target.files && ev.target.files[0];
       ev.target.value = '';
-      if (file) setBgImage(file, file.name).then(() => { S.bg.type = 'image'; updateBgUI(); changed(); }, () => status('Cette image n’a pas pu être lue.', true));
+      if (!file) return;
+      setBgImage(file, file.name).then(
+        () => { S.bg.type = 'image'; updateBgUI(); changed(); saveBgImage(); },
+        () => status('Cette image n’a pas pu être lue.', true)
+      );
     });
     updateBgUI();
     buildPatternUI();
@@ -990,7 +1006,7 @@
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(blob), img = new Image();
       img.onload = () => {
-        if (bgImage) URL.revokeObjectURL(bgImage.url);
+        if (bgImage.url) URL.revokeObjectURL(bgImage.url);
         bgImage = { url, img, name: name || 'photo', blob };
         res(bgImage);
       };

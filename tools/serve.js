@@ -7,6 +7,12 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', 'site');
 const PORT = +(process.argv[2] || process.env.KHATTAT_PORT || 8766);
+
+// Mode développement : --dev lance le serveur avec rechargement automatique
+if (process.argv.includes('--dev')) {
+  require('./dev-serve');
+  return;
+}
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm',
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json',

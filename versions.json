@@ -1,5 +1,11 @@
 [
   {
+    "v": "7.64", "date": "2026-12-28", "level": "minime",
+    "notes": [
+      "Apprentissage : les boutons d'action de l'atelier (Annuler, Rétablir, Enregistrer, Télécharger) sont maintenant masqués dans l'espace Apprendre pour éviter les actions involontaires."
+    ]
+  },
+  {
     "v": "7.63", "date": "2026-10-17", "level": "minime",
     "notes": [
       "Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."

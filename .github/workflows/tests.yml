@@ -1,0 +1,30 @@
+# Exécute les vérifications sur chaque pull request et Push hors main.
+name: Tests et vérifications
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Vérifier que site/index.html est à jour
+        run: git diff --exit-code site/index.html || (echo "Reconstruisez avec npm run build" && exit 1)
+      - name: Tests
+        run: npm test

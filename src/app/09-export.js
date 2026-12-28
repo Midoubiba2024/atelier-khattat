@@ -2,7 +2,9 @@
   const statusEl = $('#status'), toastEl = $('#toast');
   let toastT = 0;
   function status(msg, err) {
+    const s = $('#toastStatus');
     statusEl.textContent = msg || ''; statusEl.classList.toggle('err', !!err);
+    if (s) s.textContent = msg || '';
     if (!msg) return;
     toastEl.textContent = msg; toastEl.classList.toggle('err', !!err); toastEl.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), err ? 6000 : 3500);
