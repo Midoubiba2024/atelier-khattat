@@ -70,6 +70,8 @@ Un double-clic sur `site/index.html` ne suffit pas : l'atelier charge ses police
 | Élément | Rôle |
 | --- | --- |
 | `src/` | Les sources. Le moteur (`engine.js` texte, `shape.js` formes, `fx.js` effets, `ornament.js` cadres et motifs, `export.js` fichiers, `mockup.js` maquettes), puis l'interface (`app.html` et les 14 parties de `app/`). |
+| `src/css/` | Les feuilles de style par thème, assemblées dans l’ordre indiqué dans `build.js`. |
+| `src/moteur.d.ts` | Les structures partagées du moteur, vérifiées avec les annotations JSDoc des fichiers JavaScript. |
 | `lancer-atelier.cmd` | Windows : lance le serveur local et ouvre l'atelier dans le navigateur. |
 | `site/` | Le site prêt à publier : `index.html`, généré par `npm run build`, les polices et leurs licences, HarfBuzz (`harfbuzz.wasm`, avec un repli en JavaScript `hb-fallback.js`) et Clipper (`clipper.js`). |
 | `build.js` | Assemble `src/` en `site/index.html`. Produit aussi `artifact/index.html`, la version à publier dans Claude. |
@@ -90,11 +92,15 @@ Un double-clic sur `site/index.html` ne suffit pas : l'atelier charge ses police
 
 ### Développement, lint et intégration continue
 
-`npm run dev` lance l’atelier avec surveillance des sources : chaque modification reconstruit la page et recharge le navigateur. Une erreur de reconstruction est affichée dans la page sans arrêter le serveur.
+La commande `npm run build` assemble les 14 parties de l’interface dans une portée commune. Elle minifie le JavaScript et le CSS avec esbuild et normalise les fins de ligne.
+
+`npm run dev` lance l’atelier sans minification avec surveillance des sources : chaque modification reconstruit la page et recharge le navigateur. Une erreur de reconstruction est affichée dans la page sans arrêter le serveur.
 
 `npm run lint` vérifie les sources, les outils et les tests avec ESLint. Les 14 parties de l’interface sont contrôlées ensemble, dans leur portée commune, avec les numéros de ligne des fichiers d’origine.
 
-La CI exécute `npm ci`, le lint, la reconstruction et tous les tests sur les branches et les demandes de fusion. Elle vérifie aussi que `site/index.html` correspond bien aux sources ; la publication sur GitHub Pages attend la réussite de ces contrôles.
+La commande `npm run types` vérifie les types de engine, shape, fx, ornament et export avec TypeScript en mode checkJs. Elle ne produit aucun fichier.
+
+La CI exécute `npm ci`, le lint, la vérification des types, la reconstruction et tous les tests sur les branches et les demandes de fusion. Elle vérifie aussi que `site/index.html` correspond bien aux sources ; la publication sur GitHub Pages attend la réussite de ces contrôles.
 
 ## Numéros de version
 
@@ -113,7 +119,7 @@ L'outil calcule le numéro, ajoute la version datée du jour en tête de `versio
 
 ## Tests
 
-`npm test` lance les tests du moteur, puis ceux de l'atelier dans le navigateur. Le serveur local démarre tout seul.
+`npm test` lance les tests du moteur, puis ceux de l'atelier dans le navigateur. Le serveur local démarre tout seul. Les tests s’exécutent par groupes de quatre au maximum. Définissez la variable d’environnement `KHATTAT_JOBS` de 1 à 4 pour régler le nombre de processus. Les résultats restent regroupés par fichier.
 
 - Il faut Google Chrome installé. Sinon, indiquer un Chrome ou un Chromium dans la variable `CHROME_PATH`.
 - Les captures et les fichiers produits vont dans `out/`.

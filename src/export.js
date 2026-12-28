@@ -28,8 +28,14 @@
   // Peintures : uni, dégradé linéaire ou circulaire, de 2 à 8 couleurs
   // pt = { type:'solid'|'linear'|'radial', color, stops:[{c,p}], angle } (l'ancien format c1/c2 reste accepté)
   // ---------------------------------------------------------------------------
+  /**
+   * @param {Peinture} pt
+   */
   function isGrad(pt) { return !!pt && (pt.type === 'linear' || pt.type === 'radial'); }
   // arrêts triés, positions bornées à [0,1] et arrondies au 1/10 000 (positions égales = transition nette)
+  /**
+   * @param {Peinture} pt
+   */
   function gradStops(pt) {
     let s = Array.isArray(pt.stops) && pt.stops.length ? pt.stops
       : [{ c: pt.c1 || pt.color || '#000000', p: 0 }, { c: pt.c2 || pt.color || '#000000', p: 1 }];
@@ -122,6 +128,7 @@
   //   fallback (PDF/EPS, sans flou) : 'sharp' = dessiné net, 'skip' = omis, 'rings' = halo par anneaux
   const FXL = () => root.KhattFX, ORN = () => root.KhattOrn, SHP = () => root.KhattShape;
   function pushAll(a, b) { for (let i = 0; i < b.length; i++) a.push(b[i]); return a; }
+  /** @returns {Peinture} */
   const solid = color => ({ type: 'solid', color });
   function boxUnion(a, b) {
     if (!b || !(b.w || b.h)) return a;
@@ -131,6 +138,9 @@
   }
   function grow(b, d) { return b ? { x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d } : b; }
   // étendue visible d'un calque (contour, flou, décalage compris)
+  /**
+   * @param {Calque} l
+   */
   function layerExtent(l) {
     let b = l._bb || (l._bb = K.pathBBox(l.path));
     if (!(b.w || b.h)) return null;
@@ -139,6 +149,9 @@
     if (l.dx || l.dy) b = boxUnion(b, { x: b.x + (l.dx || 0), y: b.y + (l.dy || 0), w: b.w, h: b.h });
     return b;
   }
+  /**
+   * @param {Calque} l
+   */
   function moveLayer(l, tx, ty) {
     l.path = K.transformPath(l.path, 1, tx, ty);
     if (l.box) l.box = { x: l.box.x + tx, y: l.box.y + ty, w: l.box.w, h: l.box.h };
@@ -176,6 +189,12 @@
     }
     return rows.filter(Boolean);
   }
+  /**
+   * @param {PoliceMoteur} font
+   * @param {string} text
+   * @param {Reglages} st
+   * @param {string[] | null} features
+   */
   function wrapForShape(font, text, st, features) {
     const sh = st.shape, S = SHP();
     if (!sh || !S || !((sh.type === 'fill' && sh.wrap !== 'off') || sh.type === 'rings' || sh.type === 'wings')) return text;
@@ -207,6 +226,14 @@
     return best ? best.rows.map(r => r.words.join(' ')).join('\n') : text;
   }
 
+  /**
+   * @param {PoliceMoteur} font
+   * @param {string} text
+   * @param {Reglages} st
+   * @param {string[] | null} features
+   * @param {{quality?:'preview'|'export'}} [opts]
+   * @returns {Scene}
+   */
   function buildScene(font, text, st, features, opts) {
     opts = opts || {};
     const size = st.size, fx = st.fx || {};
@@ -282,6 +309,7 @@
     const empty = !textAll.length;
     const tb = K.pathBBox(textAll);
     // 5. effets (coordonnées du texte)
+    /** @type {Calque[]} */
     const L = [];
     const sw = st.stroke && st.stroke.on ? st.stroke.width : 0;
     const ink = st.fill || solid('#000000');
@@ -314,6 +342,7 @@
     }
     if (ext && ext.length) {
       const e = fx.extrude, col = e.color || '#6b4f1d';
+      /** @type {Peinture} */
       const paint = e.shade === false ? solid(col) : { type: 'linear', stops: [{ c: col, p: 0 }, { c: mix(col, '#000000', 0.55), p: 1 }], angle: e.angle == null ? 45 : e.angle };
       L.push({ role: 'extrude', path: ext, fill: paint, box: K.pathBBox(ext) });
     }
@@ -371,6 +400,7 @@
       if (F) FL = frameLayers(F, fr, ink);
     }
     // 8. fond et motif
+    /** @type {Calque[]} */
     const layers = [];
     const bg = st.bg || { type: 'none' };
     const rect = [0, 0, 0, 1, W, 0, 1, W, H, 1, 0, H, 4];
@@ -489,6 +519,13 @@
     return out;
   }
   // taille maximale pour faire tenir le contenu dans un format fixe
+  /**
+   * @param {PoliceMoteur} font
+   * @param {string} text
+   * @param {Reglages} st
+   * @param {string[] | null} features
+   * @param {number} ratio
+   */
   function fitSize(font, text, st, features, ratio) {
     const probe = Object.assign({}, st, { size: 100, format: { id: 'auto', margin: 0 } });
     const sc = buildScene(font, text, probe, features);
@@ -501,6 +538,9 @@
   // ---------------------------------------------------------------------------
   // SVG
   // ---------------------------------------------------------------------------
+  /**
+   * @param {Scene} sc
+   */
   function sceneToSVG(sc, opt) {
     opt = opt || {};
     const P = opt.idPrefix || 'kg';
@@ -573,6 +613,9 @@
   // ---------------------------------------------------------------------------
   // Canvas (PNG / JPG / WEBP)
   // ---------------------------------------------------------------------------
+  /**
+   * @param {Scene} sc
+   */
   function drawScene(ctx, sc, scale, img) {
     const W = sc.W, H = sc.H;
     ctx.save();
@@ -727,6 +770,9 @@
     return (d.m ? matStr(d.m) + ' cm ' : '') + res.shading(d.dict) + ' sh';
   }
   // calques d'une scène (repère en px de la scène déjà installé)
+  /**
+   * @param {Pick<Scene, 'W' | 'H' | 'layers'>} sc
+   */
   function pdfLayers(sc, res, opt) {
     const W = sc.W, H = sc.H;
     let cs = '';
@@ -760,6 +806,9 @@
     return cs;
   }
   // image = { jpeg: Uint8Array, w, h } (fond déjà recadré au format du plan de travail)
+  /**
+   * @param {Scene} sc
+   */
   async function sceneToPDF(sc, opt) {
     opt = opt || {};
     const k = (sc.mmPerPx || PX2MM) * 72 / 25.4;
@@ -856,6 +905,9 @@
     return out + '~>';
   }
   // EPS ne connaît pas la transparence : les couleurs translucides sont mélangées à la couleur du fond
+  /**
+   * @param {Scene} sc
+   */
   function sceneToEPS(sc, opt) {
     opt = opt || {};
     const k = (sc.mmPerPx || PX2MM) * 72 / 25.4;
@@ -910,6 +962,9 @@
   // ---------------------------------------------------------------------------
   // Découpe : contours fusionnés (lettres et cadre) ; DXF R12 en mm
   // ---------------------------------------------------------------------------
+  /**
+   * @param {Scene} sc
+   */
   function cutPolygons(sc) {
     const src = sc.cutPath || sc.path;
     const polys = K.flatten(src, 0.08);
@@ -924,6 +979,9 @@
     const out = sol.filter(p => p.length > 2).map(p => { const a = []; for (const pt of p) a.push(pt.X / S, pt.Y / S); return a; });
     return { polys: out, merged: true };
   }
+  /**
+   * @param {Scene} sc
+   */
   function sceneToCutSVG(sc, color) {
     const cp = cutPolygons(sc);
     let d = '';
@@ -935,6 +993,9 @@
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +
       `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(sc.W * (sc.mmPerPx || PX2MM))}mm" height="${f2(sc.H * (sc.mmPerPx || PX2MM))}mm" viewBox="0 0 ${f2(sc.W)} ${f2(sc.H)}"><path d="${d}" fill="${color || '#000000'}" fill-rule="evenodd"/></svg>`;
   }
+  /**
+   * @param {Scene} sc
+   */
   function sceneToDXF(sc) {
     const k = sc.mmPerPx || PX2MM, H = sc.H;
     const polys = cutPolygons(sc).polys;

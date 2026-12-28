@@ -11,7 +11,7 @@ const PORT = +(process.argv[2] || process.env.KHATTAT_PORT || 8766);
 
 function build() {
   return new Promise((res, rej) => {
-    const child = require('child_process').fork(path.join(ROOT, 'build.js'), [], { silent: true });
+    const child = require('child_process').fork(path.join(ROOT, 'build.js'), ['--dev'], { silent: true });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; process.stdout.write(d); });
     child.stderr.on('data', d => { err += d; process.stderr.write(d); });

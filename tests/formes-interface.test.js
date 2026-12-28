@@ -11,7 +11,6 @@ const fs = require('fs');
   await page.waitForSelector('#preview svg');
   await page.fill('#txt', 'بسم الله الرحمن الرحيم');
   await page.click('#tool-forme');
-  const shots = [];
   const grp = { arc: 'line', circle: 'closed', wave: 'line', spiral: 'line', bulge: 'warp', free: 'line' };
   for (const id of ['arc', 'circle', 'wave', 'spiral', 'bulge']) {
     await page.click(`#shapeGroups button[data-v="${grp[id]}"]`);

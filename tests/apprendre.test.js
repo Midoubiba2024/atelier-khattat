@@ -44,9 +44,9 @@ const fs = require('fs');
   await page.click('#lt-exercice');
   await page.waitForSelector('#lnExPrev svg', { timeout: 15000 });
   ok(/calame/.test(await page.textContent('#lnExInfo')), 'feuille : ' + (await page.textContent('#lnExInfo')).slice(0, 70));
-  fs.mkdirSync('out/dl', { recursive: true });
+  fs.mkdirSync('out/exercices', { recursive: true });
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }).catch(() => null), page.click('#lnExPdf')]);
-  if (dl) { const p = 'out/dl/' + dl.suggestedFilename(); await dl.saveAs(p); const b = fs.readFileSync(p); ok(b.length > 3000 && b.slice(0, 5).toString() === '%PDF-', 'feuille PDF : ' + dl.suggestedFilename() + ' (' + b.length + ' o)'); }
+  if (dl) { const p = 'out/exercices/' + dl.suggestedFilename(); await dl.saveAs(p); const b = fs.readFileSync(p); ok(b.length > 3000 && b.slice(0, 5).toString() === '%PDF-', 'feuille PDF : ' + dl.suggestedFilename() + ' (' + b.length + ' o)'); }
   else ok(false, 'feuille PDF téléchargée');
   console.log(errors.length ? '\nERREURS :\n' + errors.join('\n') : '\naucune erreur');
   await browser.close();

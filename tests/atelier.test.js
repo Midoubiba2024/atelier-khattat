@@ -98,10 +98,8 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.screenshot({ path: OUT + '/mood-last.png', clip: PV });
 
   // --- annuler / rétablir
-  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('khattat:v1') || '{}').bg);
   await page.waitForTimeout(500);
   await page.click('#undoBtn'); await settle(400);
-  const bgUndo = await page.evaluate(() => document.querySelector('#stage svg').outerHTML.slice(0, 400));
   await page.click('#redoBtn'); await settle(400);
   ok(!(await page.$eval('#undoBtn', b => b.disabled)), 'annuler disponible');
 
@@ -121,7 +119,6 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.click('#mdSrc button[data-v="ex"]'); await page.waitForTimeout(3500);
   await page.screenshot({ path: OUT + '/models-ex.png', fullPage: false });
   // appliquer « Shamsa dorée »
-  const shamsa = await page.$('#mgrid .mc .mc-apply');
   await page.evaluate(() => { const c = Array.from(document.querySelectorAll('#mgrid .mc')).find(c => c._m && c._m.id === 'shamsa'); c.querySelector('.mc-apply').click(); });
   await page.waitForTimeout(2500);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('khattat:v1')));

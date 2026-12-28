@@ -176,6 +176,11 @@
 
   // Cadre autour d'un contenu (rectangle {x,y,w,h}) ; o = { type, pad, width, double, page:{x,y,w,h} }
   // Renvoie { panel, rings, line, box } en coordonnées de la scène
+  /**
+   * @param {Cadre & {page?:Boite}} o
+   * @param {Boite | null} content
+   * @param {number} tol
+   */
   function frame(o, content, tol) {
     const type = o.type;
     if (!type || type === 'none') return null;
@@ -211,6 +216,12 @@
   // ---------------------------------------------------------------------------
   // Motifs géométriques (traits à tracer, ou points à remplir) couvrant [0,W]×[0,H]
   // ---------------------------------------------------------------------------
+  /**
+   * @param {string} type
+   * @param {number} W
+   * @param {number} H
+   * @param {number} cell
+   */
   function pattern(type, W, H, cell) {
     const s = Math.max(6, cell), c = [];
     const seen = new Set();

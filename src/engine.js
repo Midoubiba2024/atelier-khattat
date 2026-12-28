@@ -104,8 +104,11 @@
     get ready() { return !!ex; }
   };
 
+  /** @implements {PoliceMoteur} */
   class Font {
     constructor(buffer) {
+      /** @type {string[] | undefined} */
+      this.defaultFeatures;
       const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
       const p = ex.malloc(bytes.length); sync();
       U8.set(bytes, p);
@@ -179,6 +182,11 @@
       }
       return ok;
     }
+    /**
+     * @param {string} text
+     * @param {boolean} rtl
+     * @param {string[]} [features]
+     */
     shape(text, rtl, features) {
       // fonctionnalités par défaut de la police (ex. '-liga' quand une ligature est défectueuse)
       if (!features && this.defaultFeatures) features = this.defaultFeatures;
@@ -369,7 +377,9 @@
   // grappes (un caractère et ses signes, avec leur nature), mots et lettres de désinence
   function tkAnalyse(s) {
     s = String(s);
-    const sc = tkScript(s), cl = [];
+    const sc = tkScript(s);
+    /** @type {{b:string, m:string[], k?:string[], silent?:boolean}[]} */
+    const cl = [];
     for (const ch of Array.from(s)) {
       const c = ch.codePointAt(0), last = cl[cl.length - 1], mk = isMark(c) || SPACING[c] !== undefined;
       if (mk && last && !/\s/.test(last.b)) last.m.push(ch);
@@ -382,6 +392,7 @@
       // lettre muette : ۟ ۠, ْ dans l'encodage KFGQPC, alif marqué d'un soukoun (قَالُواْ)
       x.silent = x.m.some(ch => ch === '\u06DF' || ch === '\u06E0' || (ch === '\u0652' && (sc.qpc || x.b === '\u0627')));
     }
+    /** @type {{a:number, b:number, unit?:number[]}[]} */
     const words = [];
     for (let i = 0; i < cl.length;) {
       if (!isWordCl(cl[i])) { i++; continue; }
@@ -536,6 +547,11 @@
   // ---------------------------------------------------------------------------
   // glyphes par pas de GS : [gid, x, y (décalage vertical), x du stylo, chasse, grappe]
   const GS = 6;
+  /**
+   * @param {PoliceMoteur} font
+   * @param {string} text
+   * @param {{features?:string[],wordSpace?:number}} [opt]
+   */
   function layoutText(font, text, opt) {
     opt = opt || {};
     const lines = text.replace(/\r/g, '').split('\n');
@@ -563,6 +579,11 @@
   }
 
   // Assemble les contours de tous les glyphes en coordonnées pixels (y vers le bas)
+  /**
+   * @param {PoliceMoteur} font
+   * @param {string} text
+   * @param {{size?:number,lineHeight?:number,align?:string,color?:boolean,features?:string[],wordSpace?:number}} o
+   */
   function buildText(font, text, o) {
     const size = o.size || 100, lh = o.lineHeight || 1.0, align = o.align || 'center';
     const lines = layoutText(font, text, o);
@@ -572,7 +593,9 @@
     const cmds = [];
     // spans : morceaux de cmds par glyphe, avec sa ligne de base locale (px) ; « raised » = glyphe surélevé (nastaliq),
     // « mark » = signe (haraka), « color » = calque d'une police en couleur (null = couleur de l'encre), « line » = n° de ligne
-    const spans = [], lineBase = [], lineX = [];
+    /** @type {Glyphe[]} */
+    const spans = [];
+    const lineBase = [], lineX = [];
     const useColor = o.color !== false && font.hasColorLayers;
     const pushOutline = (ol, gx, gy, base) => {
       for (let i = 0; i < ol.length;) {
@@ -630,6 +653,10 @@
   // ---------------------------------------------------------------------------
   // 4. Géométrie des chemins
   // ---------------------------------------------------------------------------
+  /**
+   * @param {Trace} c
+   * @returns {Boite}
+   */
   function pathBBox(c) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, px = 0, py = 0;
     function add(x, y) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }

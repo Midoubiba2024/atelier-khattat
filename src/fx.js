@@ -23,6 +23,11 @@
     return v;
   }
 
+  /**
+   * @param {Trace} cmds
+   * @param {number} tol
+   * @returns {{X:number,Y:number}[][]}
+   */
   function toPaths(cmds, tol) {
     return K.flatten(cmds, tol).map(p => {
       const a = new Array(p.length / 2);
@@ -30,6 +35,10 @@
       return a;
     });
   }
+  /**
+   * @param {{X:number,Y:number}[][]} paths
+   * @returns {Trace}
+   */
   function fromPaths(paths) {
     const c = [];
     for (const p of paths) {
@@ -62,11 +71,22 @@
   function base(cmds, tol) { return memo('u' + tol + '|' + hash(cmds), () => union(toPaths(cmds, tol))); }
 
   // épaissit (d > 0) ou amincit (d < 0) les lettres
+  /**
+   * @param {Trace} cmds
+   * @param {number} d
+   * @param {number} tol
+   */
   function grow(cmds, d, tol) {
     if (!ready() || !cmds.length || Math.abs(d) < 0.01) return cmds;
     return memo('g' + d.toFixed(2) + '|' + tol + '|' + hash(cmds), () => fromPaths(offset(base(cmds, tol), d)));
   }
   // bande comprise entre les décalages a et b (a < b) : liseré (a ≥ 0) ou lettres creuses (a < 0, b = 0)
+  /**
+   * @param {Trace} cmds
+   * @param {number} a
+   * @param {number} b
+   * @param {number} tol
+   */
   function band(cmds, a, b, tol) {
     if (!ready() || !cmds.length) return [];
     return memo('b' + a.toFixed(2) + ',' + b.toFixed(2) + '|' + tol + '|' + hash(cmds), () => {
@@ -76,6 +96,12 @@
   }
   // relief : surface balayée par les lettres déplacées de (vx, vy)
   // (union des quadrilatères des arêtes tournées d'un même côté, du texte et du texte déplacé)
+  /**
+   * @param {Trace} cmds
+   * @param {number} vx
+   * @param {number} vy
+   * @param {number} tol
+   */
   function extrude(cmds, vx, vy, tol) {
     if (!ready() || !cmds.length || Math.hypot(vx, vy) < 0.05) return [];
     return memo('e' + vx.toFixed(2) + ',' + vy.toFixed(2) + '|' + tol + '|' + hash(cmds), () => {
@@ -94,11 +120,20 @@
     });
   }
   // fusion simple (découpe)
+  /**
+   * @param {Trace} cmds
+   * @param {number} tol
+   */
   function merge(cmds, tol) {
     if (!ready() || !cmds.length) return null;
     return base(cmds, tol);
   }
   // décalage d'un polygone simple (cadres) ; renvoie des cmds
+  /**
+   * @param {Trace} cmds
+   * @param {number} d
+   * @param {number} tol
+   */
   function offsetPoly(cmds, d, tol) {
     if (!ready()) return null;
     return memo('o' + d.toFixed(2) + '|' + tol + '|' + hash(cmds), () => fromPaths(offset(base(cmds, tol), d)));

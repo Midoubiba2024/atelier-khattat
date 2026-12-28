@@ -10,56 +10,85 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n?/g, '\n');
 
-let html = rd('src/app.html');
-const mods = {
-  '/*@ENGINE@*/': 'src/engine.js', '/*@SHAPE@*/': 'src/shape.js', '/*@FX@*/': 'src/fx.js',
-  '/*@ORNAMENT@*/': 'src/ornament.js', '/*@EXPORT@*/': 'src/export.js', '/*@MOCKUP@*/': 'src/mockup.js'
-};
-const scripts = [];
-for (const [mark, file] of Object.entries(mods)) {
-  if (!html.includes(mark)) throw new Error('emplacement absent dans src/app.html : ' + mark);
-  const js = rd(file);
-  scripts.push([file, js]);
-  html = html.split(mark).join(js);
+const styles = ['jetons', 'structure', 'texte', 'galeries', 'atelier', 'fenetres',
+  'apprendre', 'export-visionneuse', 'telephone', 'parcours'];
+// Chaque script reste indépendant. esbuild ne renomme pas les symboles globaux
+// en mode transform sans format de sortie, ni les propriétés des objets partagés.
+function compact(source, loader) {
+  return require('esbuild').transformSync(source, {
+    loader, minify: true, legalComments: 'inline', charset: 'utf8',
+    // Les espaces terminaux de la table xref PDF doivent rester dans la chaîne,
+    // même si un éditeur nettoie les fins de ligne de la page produite.
+    supported: loader === 'js' ? { 'template-literal': false } : {},
+    target: ['es2018', 'chrome80', 'firefox78', 'safari13']
+  }).code;
 }
 
-// application : parties concaténées dans une seule fonction (variables partagées)
-const parts = fs.readdirSync(path.join(ROOT, 'src/app')).filter(f => /\.js$/.test(f)).sort();
-let app = "(function () {\n  'use strict';\n";
-for (const f of parts) app += '\n  // ===== ' + f + '\n' + rd(path.join('src/app', f));
-app += '\n})();\n';
-if (!html.includes('/*@APP@*/')) throw new Error('emplacement absent dans src/app.html : /*@APP@*/');
-if (!app.includes('/*@COPYRIGHTS@*/{}')) throw new Error('emplacement des copyrights absent');
-app = app.split('/*@COPYRIGHTS@*/{}').join(rd('copyrights.json').trim());
-
-// versions : la plus récente en premier ; le numéro avance de 0,01 (minime), 0,1 (moyenne) ou 1 (grande) — tools/versions.js
-const V = require('./tools/versions.js');
-const versions = V.check(JSON.parse(rd('versions.json')));
-const pkg = JSON.parse(rd('package.json'));
-if (pkg.version !== V.semver(versions[0].v)) throw new Error('package.json : version ' + pkg.version + ', attendue ' + V.semver(versions[0].v) + ' (versions.json : ' + versions[0].v + ')');
-if (!app.includes('/*@VERSIONS@*/[]')) throw new Error('emplacement des versions absent');
-app = app.split('/*@VERSIONS@*/[]').join(JSON.stringify(versions));
-scripts.push(['src/app/*.js', app]);
-html = html.split('/*@APP@*/').join(app);
-
-// contrôles : syntaxe de chaque script (compilé sans être exécuté) et aucune balise </script> dans le code
-for (const [name, js] of scripts) {
+function check(name, js) {
   try { new vm.Script(js, { filename: name }); }
   catch (e) { throw new Error('erreur de syntaxe dans ' + name + ' : ' + e.message); }
   if (/<\/script>/i.test(js)) throw new Error('balise </script> dans ' + name);
 }
 
-// page complète (même enveloppe que celle ajoutée par Claude autour d'un artefact, plus la langue et une icône)
-const icon = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#101b3d'/>" +
-  "<text x='32' y='45' font-size='38' text-anchor='middle' fill='#e3c06a' font-family='serif'>خ</text></svg>";
-const head = '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-  '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(icon) + '">' +
-  '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
-  'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
-fs.writeFileSync(path.join(ROOT, 'site/index.html'), head + html + '</body></html>\n');
-fs.mkdirSync(path.join(ROOT, 'artifact'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'artifact/index.html'), html);
-console.log('version ' + versions[0].v + ' — site/index.html et artifact/index.html : ' + Math.round(html.length / 1024) + ' Ko');
+function assemble(dev = false) {
+  function script(name, source) {
+    check(name, source);
+    if (dev) return source;
+    const code = compact(source, 'js');
+    check(name, code);
+    return code;
+  }
+  const css = styles.map(name => rd('src/css/' + name + '.css')).join('');
+  let html = rd('src/app.html');
+  if (!html.includes('/*@CSS@*/')) throw new Error('emplacement CSS absent');
+  html = html.replace('/*@CSS@*/', () => dev ? css : compact(css, 'css'));
+  const mods = {
+    '/*@ENGINE@*/': 'src/engine.js', '/*@SHAPE@*/': 'src/shape.js', '/*@FX@*/': 'src/fx.js',
+    '/*@ORNAMENT@*/': 'src/ornament.js', '/*@EXPORT@*/': 'src/export.js', '/*@MOCKUP@*/': 'src/mockup.js'
+  };
+  for (const [mark, file] of Object.entries(mods)) {
+    if (!html.includes(mark)) throw new Error('emplacement absent dans src/app.html : ' + mark);
+    const js = script(file, rd(file));
+    html = html.split(mark).join(js);
+  }
+
+  // application : parties concaténées dans une seule fonction (variables partagées)
+  const parts = fs.readdirSync(path.join(ROOT, 'src/app')).filter(f => /\.js$/.test(f)).sort();
+  let app = "(function () {\n  'use strict';\n";
+  for (const f of parts) app += '\n  // ===== ' + f + '\n' + rd(path.join('src/app', f));
+  app += '\n})();\n';
+  if (!html.includes('/*@APP@*/')) throw new Error('emplacement absent dans src/app.html : /*@APP@*/');
+  if (!app.includes('/*@COPYRIGHTS@*/{}')) throw new Error('emplacement des copyrights absent');
+  app = app.split('/*@COPYRIGHTS@*/{}').join(rd('copyrights.json').trim());
+
+  // versions : la plus récente en premier ; le numéro avance de 0,01 (minime), 0,1 (moyenne) ou 1 (grande) — tools/versions.js
+  const V = require('./tools/versions.js');
+  const versions = V.check(JSON.parse(rd('versions.json')));
+  const pkg = JSON.parse(rd('package.json'));
+  if (pkg.version !== V.semver(versions[0].v)) throw new Error('package.json : version ' + pkg.version + ', attendue ' + V.semver(versions[0].v) + ' (versions.json : ' + versions[0].v + ')');
+  if (!app.includes('/*@VERSIONS@*/[]')) throw new Error('emplacement des versions absent');
+  app = app.split('/*@VERSIONS@*/[]').join(JSON.stringify(versions));
+  html = html.split('/*@APP@*/').join(script('src/app/*.js', app));
+
+  // page complète (même enveloppe que celle ajoutée par Claude autour d'un artefact, plus la langue et une icône)
+  const icon = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#101b3d'/>" +
+    "<text x='32' y='45' font-size='38' text-anchor='middle' fill='#e3c06a' font-family='serif'>خ</text></svg>";
+  const head = '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+    '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(icon) + '">' +
+    '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
+    'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
+  return { site: head + html + '</body></html>\n', artifact: html, version: versions[0].v };
+}
+
+module.exports = { assemble, styles };
+if (require.main === module) {
+  const { site, artifact, version } = assemble(process.argv.includes('--dev'));
+  fs.writeFileSync(path.join(ROOT, 'site/index.html'), site);
+  fs.mkdirSync(path.join(ROOT, 'artifact'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'artifact/index.html'), artifact);
+  console.log('version ' + version + ' — site/index.html : ' + Buffer.byteLength(site) +
+    ' octets, artifact/index.html : ' + Buffer.byteLength(artifact) + ' octets');
+}

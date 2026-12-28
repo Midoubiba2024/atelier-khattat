@@ -81,7 +81,7 @@ const FILL = o => Object.assign({ type: 'fill', wrap: 'auto', grow: 45, stretch:
   const rowsOf = (t, k) => X.wrapForShape(amiri, K.checkSupport(amiri, t).text, { size: 100, shape: FILL({ fillShape: k }) }).split('\n');
   ok(rowsOf(tree, 'tree').length >= 4, 'arbre : le verset en ' + rowsOf(tree, 'tree').length + ' lignes');
   ok(rowsOf('بسم الله مجراها ومرساها', 'boat').length >= 3, 'barque : ' + rowsOf('بسم الله مجراها ومرساها', 'boat').join(' / '));
-  const sh = FILL({ fillShape: 'star8' }), P = S.fillLoop('star8', 100), h = (amiri.ascender - amiri.descender);
+  const P = S.fillLoop('star8', 100), h = (amiri.ascender - amiri.descender);
   for (const t of ['ما شاء الله', 'الله أكبر', 'سبحان الله وبحمده']) {
     const R = rowsOf(t, 'star8').map(r => ({ w: K.layoutText(amiri, r, {})[0].width, h }));
     const f = S.fitRows(R, P, { lead: 0.1, grow: 0.45, stretch: 0.3, score: 'area' }), s = f.rows.map(r => r.s);

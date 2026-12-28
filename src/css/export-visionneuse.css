@@ -1,0 +1,32 @@
+
+/* Tiroir « Télécharger » */
+dialog.xdlg{background:var(--bench);color:var(--bench-ink);border-color:var(--bench-rule);width:min(640px,calc(100vw - 24px))}
+.xdlg .dlg{gap:14px}
+.xhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xdlg .close{align-self:auto;background:var(--bench-2);color:var(--bench-ink);border-color:var(--bench-rule)}
+.xdlg .close:hover{border-color:var(--bench-gold)}
+
+/* Plein écran */
+dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max-height:none;max-width:none;background:var(--bench);color:var(--bench-ink);border-color:var(--bench-rule)}
+.vw{display:flex;flex-direction:column;height:100%;padding:12px 14px;gap:10px}
+.vw-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between}
+.vw-head h2{margin:0;font:700 1.1rem/1.2 var(--display)}
+.vw .tabs{flex:1 1 auto;min-width:0}
+.vw-acts{display:flex;gap:6px;flex-wrap:wrap}
+.vw-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.vw-pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+.vw-pane[hidden]{display:none!important}
+.vw .preview{flex:1 1 auto;min-height:0}
+.mockchips{display:flex;flex-wrap:wrap;gap:6px}
+.mockbox{flex:1 1 auto;min-height:0;display:grid;place-items:center;border-radius:12px;overflow:hidden}
+.mockbox > svg{width:100%;height:100%;display:block}
+.cmpgrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:min-content;gap:10px;overflow:auto;padding:2px}
+.cmpcell{display:flex;flex-direction:column;gap:6px;border:1px solid var(--bench-rule);background:var(--bench-2);color:var(--bench-ink);border-radius:12px;padding:8px;text-align:start}
+.cmpcell:hover{border-color:var(--bench-gold)}
+.cmpcell[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:inset 0 0 0 1px var(--bench-gold)}
+.cmpcell .art{aspect-ratio:4/3;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(var(--check-a) 0 25%,var(--check-b) 0 50%) 0 0/12px 12px}
+.cmpcell .art svg{width:100%;height:100%}
+.cmpcell .art .sk{width:60%;height:40%;background:var(--bench-rule)}
+.cmpcell b{font-size:.88rem}
+.cmpcell small{color:var(--bench-muted);font-size:.78rem}
+.vw .hint{color:var(--bench-muted)}

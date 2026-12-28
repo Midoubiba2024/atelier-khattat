@@ -1,5 +1,11 @@
 [
   {
+    "v": "8.65", "date": "2026-12-28", "level": "minime",
+    "notes": [
+      "La page de l’atelier est plus légère à télécharger."
+    ]
+  },
+  {
     "v": "8.64", "date": "2026-12-28", "level": "grande",
     "notes": [
       "Essayez six modèles avec votre phrase directement dans Texte. Annuler vous ramène à votre composition.",

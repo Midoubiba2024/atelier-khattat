@@ -23,6 +23,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Types
+        run: npm run types
       - name: Build
         run: npm run build
       - name: Vérifier que site/index.html est à jour

@@ -2,7 +2,7 @@
 // Usage : node tests/rendu-moteurs.node.js [filtre] (Linux : poppler-utils, ghostscript, python3 avec Pillow et numpy)
 const { launch, BASE } = require('./env');
 globalThis.self = globalThis;
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), { execFileSync } = require('child_process');
 require('../src/engine.js'); require('../src/shape.js'); require('../src/fx.js'); require('../src/ornament.js'); require('../src/export.js');
 globalThis.ClipperLib = require('clipper-lib');
 const K = globalThis.Khatt, X = globalThis.KhattExport;

@@ -842,6 +842,14 @@
   // spans (fourni par buildText) : un morceau de cmds par glyphe ; tinfo = { lineBase, lineX } (sceau)
   // Renvoie { cmds (glyphes déformés, dans l'ordre des spans), ranges (position de chaque span dans cmds),
   //           rings (bordures et ornements), info }
+  /**
+   * @param {Trace} cmds
+   * @param {Forme} sh
+   * @param {number} size
+   * @param {number} baseRef
+   * @param {Glyphe[]} spans
+   * @param {{lines:number,lineBase:number[],lineX:number[][]}} tinfo
+   */
   function applyShape(cmds, sh, size, baseRef, spans, tinfo) {
     const allSpan = [{ i0: 0, i1: cmds.length, lb: baseRef, raised: false, line: 0 }];
     if (!cmds.length || !sh) return { cmds, ranges: (spans || allSpan).map(s => [s.i0, s.i1]), rings: [], info: {} };
@@ -1538,6 +1546,10 @@
     return out;
   }
   // parts : tableaux de cmds (lettres, signes, calques…) transformés ensemble
+  /**
+   * @param {Trace[]} parts
+   * @param {Forme} sh
+   */
   function compose(parts, sh) {
     const rep = sh && sh.repeat;
     // anneaux et mosaïque organisent déjà tout le tableau : pas de répétition par-dessus

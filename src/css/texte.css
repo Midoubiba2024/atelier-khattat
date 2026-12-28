@@ -1,0 +1,64 @@
+
+/* Saisie */
+.field{position:relative}
+#txt{display:block;width:100%;min-height:92px;resize:vertical;padding:10px 18px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);font:400 2rem/1.75 var(--ar)}
+#txt:focus-visible{outline-offset:1px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:500;font-size:.9rem;line-height:1.5;white-space:nowrap}
+.chip:hover{border-color:var(--lapis)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.65;font-size:.8rem}
+.chip-ar{font:400 1.1rem/1.35 var(--ar);padding-block:2px}
+.chip.ai{border-color:var(--lapis);color:var(--lapis)}
+.chip.prim{background:var(--gold);border-color:var(--gold);color:var(--sheet);font-weight:600}
+.chip.prim:hover{border-color:var(--ink)}
+.chip.ai:hover{background:var(--lapis-wash)}
+.chip[aria-busy="true"]{opacity:.65;cursor:progress}
+.tools .label{color:var(--muted);font-size:.88rem;margin-inline-end:2px}
+.kbd-toggle[aria-expanded="true"],#tkEdit[aria-expanded="true"]{background:var(--lapis-wash);border-color:var(--lapis)}
+
+.kbd{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet)}
+.krow{display:flex;gap:5px;justify-content:center;direction:rtl}
+.key{flex:0 1 44px;min-width:0;height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:400 1.35rem/1 var(--ar)}
+.key:hover{border-color:var(--lapis)}
+.key:active{background:var(--lapis-wash)}
+.key.mark{color:var(--lapis)}
+.key.orn{color:var(--gold)}
+.key.wide{flex:0 1 120px;font:500 .9rem/1 var(--ui)}
+.key.space{flex:0 1 260px}
+@media (max-width:560px){.key{height:40px;font-size:1.12rem}.krow{gap:3px}.key.wide{flex-basis:84px}}
+
+/* Tashkil */
+.tk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tk .label{color:var(--muted);font-size:.88rem}
+.tk .label span{font-size:1.05rem;color:var(--ink)}
+.tk-status{min-height:1.3em;font-size:.88rem;color:var(--muted);margin:-4px 0 0}
+.tk-status:empty{min-height:0;margin:-6px 0 0}
+.tk-lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tk-lv .label{color:var(--muted);font-size:.88rem;margin-inline-end:2px}
+.tk-lv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tk-lv .chip{font-size:.84rem;padding:3px 10px}
+.tk-lv-note{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);font-size:.86rem;color:var(--muted)}
+.tk-lv-note p{margin:0}
+.tk-lv-note b{color:var(--ink)}
+.tk-lv-note [lang="ar"]{font-family:var(--ar);color:var(--ink);font-size:1.08em}
+.tk-ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.tk-lv-note .tk-sample{font-size:1.55rem;line-height:1.9;overflow-wrap:anywhere}
+.tk-warn{color:var(--alert)}
+.tk-status.err{color:var(--alert)}
+.tk-status.ok{color:var(--ok)}
+.tkpanel{display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet)}
+.tk-letters{display:flex;flex-wrap:wrap;gap:4px;direction:rtl;max-height:236px;overflow:auto;padding:2px}
+.tkl{min-width:42px;height:58px;padding:0 4px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:400 1.55rem/1 var(--ar)}
+.tkl:hover{border-color:var(--lapis)}
+.tkl[aria-selected="true"]{border-color:var(--lapis);box-shadow:inset 0 0 0 1px var(--lapis);background:var(--lapis-wash)}
+.tk-gap{width:16px;flex:none}
+.tk-br{flex-basis:100%;height:0}
+.tk-other{display:inline-grid;place-items:center;min-width:24px;height:58px;color:var(--muted);font:400 1.3rem/1 var(--ar)}
+.tk-marks{display:flex;flex-wrap:wrap;gap:5px}
+.tkm{min-width:46px;height:46px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--lapis);font:400 1.5rem/1 var(--ar);padding:0 6px}
+.tkm:hover{border-color:var(--lapis)}
+.tkm[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tkm.txt{font:500 .85rem/1 var(--ui);color:var(--ink);padding:0 10px}
+.tkm:disabled{opacity:.4;cursor:not-allowed}

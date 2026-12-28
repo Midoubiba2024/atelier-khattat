@@ -49,7 +49,6 @@ const URL = BASE + 'index.html';
   await page.waitForTimeout(200);
   const visible = await page.isVisible('#rowInkGrad');
   console.log('ink gradient editor visible:', visible);
-  const gradOf = (s, layer) => { const p = s.querySelector('[data-layer="' + layer + '"]'); const m = p && /url\(#([^)]+)\)/.exec(p.getAttribute('fill') || ''); return m ? s.querySelector('#' + CSS.escape(m[1])) : null; };
   const inkDefs = async () => page.$eval('#preview svg', s => { const p = s.querySelector('[data-layer="texte"]'); const m = p && /url\(#([^)]+)\)/.exec(p.getAttribute('fill') || ''); const g = m ? s.querySelector('#' + CSS.escape(m[1])) : null; return g ? g.tagName + ':' + g.querySelectorAll('stop').length : 'none'; });
   console.log('default ink:', await inkDefs());
   await page.click('#rowInkGrad .gp[title^="Arc-en-ciel"]');

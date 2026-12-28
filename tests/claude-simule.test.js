@@ -46,7 +46,6 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
     }
     // --- imiter un tableau
     await page.click('#tool-modeles'); await page.waitForTimeout(500);
-    const n0 = await page.$$eval('#mgrid .mc[data-id]', c => c.length);
     await page.setInputFiles('#mgrid .mc-import input[type=file]', REF);
     await page.waitForFunction(() => document.querySelector('#imitate').open, null, { timeout: 5000 });
     await page.waitForFunction(() => document.querySelector('#imStop').hidden && /Voici|pas disponible|pas pu|échoué/.test(document.querySelector('#imStatus').textContent), null, { timeout: 10000 }).catch(() => {});
@@ -58,7 +57,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
       await page.click('#imSave');
       await page.waitForTimeout(800);
       const n1 = await page.$$eval('#mgrid .mc[data-id]', c => c.length);
-      ok(n1 === 1 && await page.$eval('#mdFilters [data-v=mine]', b => b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || true), mode + ' : enregistré dans Mes modèles (' + n1 + ' carte)');
+      ok(n1 === 1 && await page.$eval('#mdFilters [data-v=mine]', b => b.getAttribute('aria-pressed') === 'true'), mode + ' : enregistré dans Mes modèles (' + n1 + ' carte)');
       ok(!!(await page.$('#mgrid .mc[data-id] img.mc-ref')), mode + ' : miniature de l’image d’origine conservée');
     } else if (mode === 'noimages') {
       ok(r.calls.length === 0 && /pas disponible/.test(r.st) && !r.retry, mode + ' : aucune image envoyée, couleurs seules');
