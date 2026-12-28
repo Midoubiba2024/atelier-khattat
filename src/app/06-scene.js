@@ -1,6 +1,5 @@
   // ------------------------------------------------------------------ scène (réglages → dessin)
-  const bgImageState = { url: null, img: null, name: '', blob: null };
-  let bgImage = bgImageState; // { url, img, name, blob }
+  let bgImage = null; // { url, img, name, blob }
   let lastScene = null;
   function resolveFormat(fm) {
     fm = fm || S.format;
@@ -10,7 +9,6 @@
     return F.id === 'auto' ? { id: 'auto', margin: fm.margin } : { id: F.id, w: F.w, h: F.h };
   }
   const UNIT_MM = { mm: 1, cm: 10, m: 1000 };
-  const physMm = () => Math.max(0.1, +S.phys.value || 0) * (UNIT_MM[S.phys.unit] || 10);
   const isA4 = () => S.format.id === 'a4p' || S.format.id === 'a4l';
   // légende en lettres latines : polices au latin complet (accents compris), chargées à la demande
   const CAP_FONTS = { serif: 'scheherazade', sans: 'plex', thin: 'plex-thin', bold: 'plex-bold' };

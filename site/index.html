@@ -8,7 +8,7 @@
   /* Un établi en deux colonnes : à gauche, sur papier, la phrase puis la galerie (styles et modèles) ;
      à droite, l'atelier bleu lapis (aperçu, réglages, export) qui reste à portée de main. Une colonne sur téléphone. */
   --paper:#F7F6F2; --sheet:#FFFFFF; --ink:#1D1B18; --muted:#67635A; --rule:#E2DED4; --field:#F0EDE5;
-  --lapis:#233F8C; --lapis-wash:#E9EEF9; --gold:#6B4E10; --alert:#A23F2B; --ok:#2F6B3A;
+  --lapis:#233F8C; --lapis-wash:#E9EEF9; --gold:#94701C; --gold-text:#6B4E10; --alert:#A23F2B; --ok:#2F6B3A;
   --bench:#101B3D; --bench-2:#18264F; --bench-ink:#F1EBDC; --bench-muted:#AFB6CC; --bench-rule:#2D3B6A; --bench-gold:#E3C06A; --bench-alert:#F2A08C;
   --check-a:#DADADA; --check-b:#F4F4F4; --draw-veil:rgba(11,20,49,.42); --skeleton:#ECE8DF; --veil:rgba(12,16,28,.48); --lift:rgba(8,12,24,.22);
   --display:"Alegreya",Georgia,"Times New Roman",serif;
@@ -19,7 +19,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#0F1218; --sheet:#171B23; --ink:#ECE6DA; --muted:#A39D91; --rule:#2B303B; --field:#1E2430;
-    --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#DDB75E; --alert:#EB937D; --ok:#8FD19E;
+    --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#DDB75E; --gold-text:#DDB75E; --alert:#EB937D; --ok:#8FD19E;
     --bench:#0B1431; --bench-2:#13204A; --bench-ink:#F1EBDC; --bench-muted:#A8AFC5; --bench-rule:#293868; --bench-gold:#E3C06A; --bench-alert:#F2A08C;
     --skeleton:#212631; --veil:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45);
     color-scheme:dark;
@@ -27,7 +27,7 @@
 }
 :root[data-theme="dark"]{
   --paper:#0F1218; --sheet:#171B23; --ink:#ECE6DA; --muted:#A39D91; --rule:#2B303B; --field:#1E2430;
-  --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#EBCB7D; --alert:#EB937D; --ok:#8FD19E;
+  --lapis:#A9BBF3; --lapis-wash:#1B2440; --gold:#DDB75E; --gold-text:#DDB75E; --alert:#EB937D; --ok:#8FD19E;
   --bench:#0B1431; --bench-2:#13204A; --bench-ink:#F1EBDC; --bench-muted:#A8AFC5; --bench-rule:#293868; --bench-gold:#E3C06A; --bench-alert:#F2A08C;
   --skeleton:#212631; --veil:rgba(0,0,0,.6); --lift:rgba(0,0,0,.45);
   color-scheme:dark;
@@ -54,7 +54,7 @@ button{cursor:pointer}
 h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-space:nowrap}
 .brand-sub{display:flex;align-items:center;gap:8px;margin:1px 0 0;min-width:0}
 .tagline{color:var(--muted);font-size:.82rem;white-space:nowrap}
-.ver{position:relative;display:inline-flex;align-items:center;gap:5px;flex:none;background:none;border:0;padding:0;font:700 .76rem/1.25 var(--ui);color:var(--gold);letter-spacing:.02em;white-space:nowrap}
+.ver{position:relative;display:inline-flex;align-items:center;gap:5px;flex:none;background:none;border:0;padding:0;font:700 .76rem/1.25 var(--ui);color:var(--gold-text);letter-spacing:.02em;white-space:nowrap}
 .ver:hover{color:var(--lapis)}
 [data-theme="dark"] .ver:hover,.dark .ver:hover{color:var(--bench-gold)}
 .ver:hover .ver-dot{background:var(--lapis)}
@@ -132,7 +132,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .share-out{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--bench-rule);border-radius:8px;background:var(--bench-2);color:var(--bench-ink);font:400 .85rem/1.3 var(--ui)}
 .pvfont{min-width:0;flex:1 1 auto}
 .pvf{font:700 .95rem/1.2 var(--display);color:var(--bench-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.pvdl{display:none !important}
+.ib.pvdl{display:none}
 
 /* Saisie */
 .field{position:relative}
@@ -289,7 +289,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .sseg button[aria-pressed="true"]{background:var(--bench-gold);color:var(--bench)}
 .sseg i{display:block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.5)}
 
-.preview{position:relative;overflow:hidden;min-height:200px;border-radius:12px;background:var(--bench-2);touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 .7px var(--rule)}
+.preview{position:relative;overflow:hidden;min-height:200px;border-radius:12px;background:var(--bench-2);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .preview.zoomed{cursor:grab;touch-action:none}
 .preview.panning{cursor:grabbing}
 .stage{position:absolute;left:0;top:0;will-change:transform}
@@ -344,7 +344,7 @@ h1{font:700 1.28rem/1.1 var(--display);margin:0;letter-spacing:.005em;white-spac
 .tab[aria-selected="true"]{color:var(--bench-ink);border-bottom-color:var(--bench-gold)}
 .tab .dot-on{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bench-gold);margin-inline-start:5px;vertical-align:middle}
 .tp{display:flex;flex-direction:column;gap:12px}
-.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
 .row > label,.row > .lbl{color:var(--bench-muted);font-size:.88rem}
 .row.top{align-items:start}
 .row.top > .lbl{padding-top:3px}
@@ -363,8 +363,9 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--be
 .sw[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:inset 0 0 0 2px var(--bench)}
 .msw{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .msw .sw{width:22px;height:22px}
-.gp{height:26px;min-width:64px;border-radius:999px;border:2px solid var(--bench-rule);color:#14110C;font-size:.78rem;font-weight:700;padding:0 10px;text-shadow:0 0 4px rgba(255,255,255,.85),0 0 8px rgba(255,255,255,.6)}
-.gp.dark{color:#FFFFFF;text-shadow:0 0 4px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)}
+.gp{display:inline-flex;align-items:center;gap:6px;min-width:64px;border-radius:999px;border:2px solid var(--bench-rule);background:var(--bench-2);color:var(--bench-ink);font-size:.78rem;font-weight:700;padding:3px 9px 3px 3px}
+.gp-swatch{display:block;width:34px;height:20px;flex:none;border:1px solid var(--bench-rule);border-radius:999px;background:var(--gp-fill)}
+.gp-name{color:var(--bench-ink)}
 .gp[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:0 0 0 1px var(--bench-gold)}
 .cpick{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;container-type:inline-size}
 .pal{display:grid;grid-template-columns:repeat(8,24px);gap:6px}
@@ -402,6 +403,7 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--be
 .sthumb .art .sk{width:70%;height:40%;background:var(--bench-rule)}
 .sthumb:hover{border-color:var(--bench-gold)}
 .sthumb[aria-pressed="true"]{border-color:var(--bench-gold);box-shadow:inset 0 0 0 1px var(--bench-gold);color:var(--bench-gold);background:var(--bench-2)}
+.panels .sthumb[aria-pressed="true"]{color:var(--gold-text)}
 .sthumb .ico{height:46px;display:grid;place-items:center}
 .sthumb .ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .comp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -655,7 +657,6 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .rt .dot-on{inset-inline-end:calc(50% - 16px);top:4px}
   .pvfont,.pvview .sseg,#dimsBtn,#guidesBtn,.qdl,.meta{display:none}
   #fullBtn{font-size:0;gap:0}
-  .pvbar .pvdl{display:inline-flex !important}
 }
 /* tablette en portrait : un aperçu plus grand */
 @media (min-width:640px) and (max-width:899px) and (orientation:portrait){.stagearea > .preview{height:min(40svh,470px)}.studio.compact .stagearea > .preview{height:min(24svh,250px)}}
@@ -687,7 +688,6 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .stagearea > .preview{min-height:0}
   .pvfont,.meta,.qdl,.pvview .sseg,#dimsBtn,#guidesBtn{display:none}
   #fullBtn{font-size:0;gap:0}
-  .pvbar .pvdl{display:inline-flex !important}
   dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
 }
 @media (max-width:639px){
@@ -703,12 +703,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .comp .sthumb{flex:1 1 0;width:auto}
   .comp > .lbl{flex-basis:100%}
 }
-.row-bg .seg{display:flex;flex-wrap:nowrap;max-width:100%;width:100%}
-.row-bg .seg button{flex:1 1 0;min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:900px){
-  .row-bg .seg{display:inline-flex;max-width:none}
-  .row-bg .seg button{flex:1 0 auto;padding-inline:22px;min-width:90px}
-}
+.row-bg{grid-template-columns:minmax(0,1fr);gap:6px}
+.row-bg .ctl{flex-wrap:nowrap}
+.row-bg .seg{display:flex;flex-wrap:nowrap;width:100%;min-width:0}
+.row-bg .seg button{flex:1 1 0;min-width:0;padding-inline:6px;white-space:nowrap}
 /* écrans tactiles : cibles plus grandes */
 @media (pointer:coarse){
   .chip{min-height:34px}
@@ -775,10 +773,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <span class="label">Exemples :</span>
           <span id="samples" class="tools"></span>
         </div>
-        <p class="tk-status" role="status" aria-live="polite"></p>
         <div id="kbd" class="kbd" hidden></div>
         <div class="tk" role="group" aria-labelledby="tkLbl">
-          <span class="label" id="tkLbl">Tashkīl <span lang="ar">التشكيل</span> :</span>
+          <span class="label" id="tkLbl">Tashkīl <bdi lang="ar">التشكيل</bdi> :</span>
           <button class="chip" id="tkToggle" type="button" hidden>Ajouter le tashkīl</button>
           <button class="chip ai" id="tkAuto" type="button" hidden>✦ Vocaliser automatiquement</button>
           <button class="chip" id="tkStop" type="button" hidden>Arrêter</button>
@@ -5338,7 +5335,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   'use strict';
 
   // ===== 01-base.js
-  const K = window.Khatt, KX = window.KhattExport, KSH = window.KhattShape, ORN = window.KhattOrn, KFX = window.KhattFX, KM = window.KhattMockup;
+  const K = window.Khatt, KX = window.KhattExport, KSH = window.KhattShape, ORN = window.KhattOrn, KM = window.KhattMockup;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -5440,7 +5437,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
  "kawkabmono": "Copyright (c) 2015, Abdullah Arif (abdullah.a@gmail.com), with Reserved Font Name 'Kawkab Mono'."
 };
   // versions de l'atelier (versions.json, la plus récente en premier)
-  const VERSIONS = [{"v":"7.64","date":"2026-12-28","level":"minime","notes":["Apprentissage : les boutons d'action de l'atelier (Annuler, Rétablir, Enregistrer, Télécharger) sont maintenant masqués dans l'espace Apprendre pour éviter les actions involontaires."]},{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
+  const VERSIONS = [{"v":"7.64","date":"2026-12-28","level":"minime","notes":["Votre photo de fond est conservée dans le brouillon et restaurée quand vous rouvrez l’atelier.","Les réglages, les vignettes choisies et les noms des dégradés sont plus lisibles dans les thèmes clair et sombre.","Dans Apprendre, les figures restent lisibles en thème sombre et les actions de l’atelier sont masquées.","Sur téléphone, le sélecteur de fond tient sur une ligne et une seule icône de téléchargement est affichée."]},{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
   const APP_VERSION = VERSIONS.length ? VERSIONS[0].v : '';
   // licences autres que la SIL Open Font License
   const LICNAME = {
@@ -5645,7 +5642,6 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   ];
 
   // ------------------------------------------------------------------ formes, compositions, cadres, motifs
-  const SPIRAL_ICON = (() => { let d = ''; for (let i = 0; i <= 60; i++) { const t = i / 60 * Math.PI * 5, r = 1 + 1.6 * t / Math.PI; d += (i ? 'L' : 'M') + (12 + r * Math.cos(t)).toFixed(1) + ' ' + (12 + r * Math.sin(t)).toFixed(1); } return '<path d="' + d + '"/>'; })();
   const RING_OPTS = [['none', 'Aucune'], ['single', 'Simple'], ['double', 'Double']];
   const ringW = st => st.ring !== 'none';
   // mise en page empilée (téléphone, tablette en portrait) : même condition que dans la feuille de style
@@ -6198,7 +6194,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     s.mdTheme = oneOf(s.mdTheme, MTHEMES.map(t => t[0]), 'all');
     s.mdSrc = oneOf(s.mdSrc, ['mine', 'ex'], 'mine');
     s.favs = Array.isArray(s.favs) ? s.favs.filter(x => typeof x === 'string').slice(0, 400) : [];
-    if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // la photo n'est pas gardée entre deux visites
+    if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // sans photo en mémoire, l'état ne doit pas en annoncer une
     return s;
   }
 
@@ -6214,13 +6210,12 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   }
   function saveBgImage() {
     if (bgImage && bgImage.blob) {
-      IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
         console.warn('IndexedDB image de fond :', e);
         status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
       });
-    } else {
-      IDB.del('state', BG_IMAGE_STORE).catch(() => {});
     }
+    return IDB.del('state', BG_IMAGE_STORE);
   }
 
   function loadState() {
@@ -6394,12 +6389,17 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       if (this.p) return this.p;
       this.p = new Promise((res, rej) => {
         if (!window.indexedDB) return rej(new Error('IndexedDB absent'));
-        const r = indexedDB.open('khattat', 2);
+        const DB_VERSION = 3;
+        const r = indexedDB.open('khattat', DB_VERSION);
         r.onupgradeneeded = () => {
           const db = r.result;
           for (const s of ['fonts', 'designs', 'models', 'state']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
         };
-        r.onsuccess = () => res(r.result);
+        r.onsuccess = () => {
+          const db = r.result;
+          db.onversionchange = () => { db.close(); IDB.p = null; };
+          res(db);
+        };
         r.onerror = () => rej(r.error);
         r.onblocked = () => rej(new Error('base bloquée'));
       });
@@ -6446,7 +6446,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       if ((fm.id === 'mine') && !n) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.fam = fm.id;
-      b.innerHTML = esc(fm.fr) + (fm.ar ? ' <span lang="ar">' + fm.ar + '</span>' : '') + ' <span class="n">' + n + '</span>';
+      b.innerHTML = esc(fm.fr) + (fm.ar ? ' <bdi lang="ar">' + fm.ar + '</bdi>' : '') + ' <span class="n">' + n + '</span>';
       b.setAttribute('aria-pressed', String(S.filter === fm.id));
       b.addEventListener('click', () => setFilter(fm.id));
       box.appendChild(b);
@@ -6652,8 +6652,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
 
   // ===== 06-scene.js
   // ------------------------------------------------------------------ scène (réglages → dessin)
-  const bgImageState = { url: null, img: null, name: '', blob: null };
-  let bgImage = bgImageState; // { url, img, name, blob }
+  let bgImage = null; // { url, img, name, blob }
   let lastScene = null;
   function resolveFormat(fm) {
     fm = fm || S.format;
@@ -6663,7 +6662,6 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     return F.id === 'auto' ? { id: 'auto', margin: fm.margin } : { id: F.id, w: F.w, h: F.h };
   }
   const UNIT_MM = { mm: 1, cm: 10, m: 1000 };
-  const physMm = () => Math.max(0.1, +S.phys.value || 0) * (UNIT_MM[S.phys.unit] || 10);
   const isA4 = () => S.format.id === 'a4p' || S.format.id === 'a4l';
   // légende en lettres latines : polices au latin complet (accents compris), chargées à la demande
   const CAP_FONTS = { serif: 'scheherazade', sans: 'plex', thin: 'plex-thin', bold: 'plex-bold' };
@@ -7070,10 +7068,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     function emit() { onChange(); }
     for (const [name, cols, type] of presets) {
       const b = document.createElement('button'), st = stopsOf(cols);
-      b.type = 'button'; b.className = 'gp'; b.textContent = name; b.title = name + (type === 'radial' ? ' (circulaire)' : '');
+      b.type = 'button'; b.className = 'gp'; b.title = name + (type === 'radial' ? ' (circulaire)' : '');
+      b.innerHTML = '<span class="gp-swatch" aria-hidden="true"></span><span class="gp-name">' + esc(name) + '</span>';
       b.dataset.v = stopsKey(st) + (type ? '|' + type : '');
-      b.style.background = cssGrad({ type: 'linear', stops: st }, 90);
-      if (lum(KX.sampleStops(st, 0.5)) < 0.18) b.classList.add('dark');
+      b.style.setProperty('--gp-fill', cssGrad({ type: 'linear', stops: st }, 90));
       b.addEventListener('click', () => {
         const p = P();
         p.stops = clone(st);
@@ -7885,7 +7883,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => {
       const wasImage = S.bg.type === 'image';
       S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v;
-      if (wasImage && S.bg.type !== 'image' && bgImage && bgImage.url) { URL.revokeObjectURL(bgImage.url); bgImage = bgImageState; saveBgImage(); }
+      if (wasImage && S.bg.type !== 'image') { clearBgImage(); saveBgImage(); }
       updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon();
     });
     bgPick = colorPicker($('#bgPick'), () => S.bg.color, c => { S.bg.color = c; changed(); if (S.cardColors) renderAllCardsSoon(); }, 'Couleur du fond');
@@ -7975,11 +7973,15 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#exportClose').addEventListener('click', () => closeDialog(xdlg));
   }
   // photo de fond (fichier ou Blob enregistré)
+  function clearBgImage() {
+    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
+    bgImage = null;
+  }
   function setBgImage(blob, name) {
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(blob), img = new Image();
       img.onload = () => {
-        if (bgImage.url) URL.revokeObjectURL(bgImage.url);
+        if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
         bgImage = { url, img, name: name || 'photo', blob };
         res(bgImage);
       };
@@ -8456,7 +8458,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   function status(msg, err) {
     const s = $('#toastStatus');
     statusEl.textContent = msg || ''; statusEl.classList.toggle('err', !!err);
-    if (s) s.textContent = msg || '';
+    if (s && !$('#exportDlg').open) s.textContent = msg || '';
     if (!msg) return;
     toastEl.textContent = msg; toastEl.classList.toggle('err', !!err); toastEl.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), err ? 6000 : 3500);
@@ -9473,9 +9475,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   async function openDesign(d) {
     let o;
     try { o = JSON.parse(d.state); } catch (e) { return status('Cette création est illisible.', true); }
-    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { /* photo illisible : fond transparent */ } }
+    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { clearBgImage(); } }
+    else clearBgImage();
     commitHist();
     replaceState(o);
+    await saveBgImage();
     commitHist();
     if (o.fontId && !fontById(o.fontId)) status('La police de cette création n’est plus dans la galerie : un autre style est utilisé.', true);
     else status('« ' + d.name + ' » ouverte. « Annuler » revient à la création précédente.');
@@ -9515,8 +9519,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     } catch (e) { status('Ce code de création est incomplet ou abîmé : recopiez-le en entier.', true); return true; }
     commitHist();
     // un code ou un lien ne doit pas récupérer la photo du brouillon
-    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
-    bgImage = bgImageState;
+    clearBgImage();
+    await saveBgImage();
     replaceState(o);
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
@@ -9561,8 +9565,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   function importFromHash() {
     let h = '';
     try { h = decodeURIComponent(location.hash || ''); } catch (e) { h = location.hash || ''; }
-    if (!isCode(h)) return;
-    importCreation(h.slice(1)).then(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse inchangée */ } });
+    if (!isCode(h)) return Promise.resolve(false);
+    return importCreation(h.slice(1)).then(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse inchangée */ } });
   }
   function buildDesigns() {
     $('#designsBtn').addEventListener('click', () => { renderDesigns(); openDialog(dDlg); $('#dname').focus(); });
@@ -9576,7 +9580,6 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#dcodeCopy').addEventListener('click', async () => {
       const code = await creationCode();
       const out = $('#dcodeOut');
-      window.__lastCreationCode = code;
       if (await copyText(code)) { out.hidden = true; status('Code copié : collez-le (Ctrl+V) dans l’atelier ouvert sur l’autre appareil ou dans le navigateur.'); }
       else { out.value = code; out.hidden = false; out.focus(); out.select(); status('Copiez le code affiché (Ctrl+C), puis collez-le dans l’atelier ouvert ailleurs.', true); }
     });
@@ -10230,7 +10233,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   if (!currentFont()) S.fontId = DEFAULT.fontId;
   selectFont(S.fontId, true);
   histInit();
-  importFromHash();
+  const imported = importFromHash();
   renderBrand();
   // effets et cadres : la bibliothèque de géométrie se charge en parallèle des polices
   ensureClipper().then(ok => { syncFxWait(); if (ok) { scheduleBench(); renderModelsSoon(); } });
@@ -10239,7 +10242,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     for (const r of recs || []) { try { await addUserFont(r.name, r.buf, false); } catch (e) { /* police illisible ignorée */ } }
     if (recs && recs.length) { setFilter(S.filter); if (savedFontId !== S.fontId && fontById(savedFontId)) selectFont(savedFontId, true); }
   });
-  loadBgImage().then(() => { if (S.bg.type === 'image' && bgImage) { updateBgUI(); changed(); } });
+  Promise.resolve(imported).then(loadBgImage).then(() => {
+    if (S.bg.type !== 'image') return;
+    if (!bgImage) S.bg.type = 'none';
+    updateBgUI(); changed();
+  });
 
 })();
 </script>

@@ -71,7 +71,7 @@ const FONTFILE = { 'cairo-play': 'site/fonts/cairo-play.ttf' };
     const s = scenes[id];
     const png = await page.evaluate(async (s) => {
       const cv = document.createElement('canvas'); cv.width = Math.ceil(s.W); cv.height = Math.ceil(s.H);
-      KhattExport.drawScene(cv.getContext('2d'), s, 1, null);
+      window.KhattExport.drawScene(cv.getContext('2d'), s, 1, null);
       return cv.toDataURL('image/png');
     }, s);
     fs.writeFileSync(`${OUT}/${id}-canvas.png`, Buffer.from(png.split(',')[1], 'base64'));

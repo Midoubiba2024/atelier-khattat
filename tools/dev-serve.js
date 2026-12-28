@@ -48,7 +48,6 @@ async function serve(req, res) {
   catch (e) { res.writeHead(400); return res.end('Requête invalide'); }
   if (rel === '/__dev') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' });
-    res.write('data: connected\n\n');
     clients.push(res);
     req.on('close', () => { clients = clients.filter(c => c !== res); });
     return;
@@ -58,7 +57,9 @@ async function serve(req, res) {
     const file = path.join(SITE, 'index.html');
     try {
       const html = fs.readFileSync(file, 'utf8');
-      const inject = '\n<script>(()=>{const e=new EventSource("/__dev");e.onmessage=()=>location.reload();})()</script>\n';
+      const error = buildError ? '\n<pre id="devBuildError" style="position:fixed;inset:0;z-index:99999;margin:0;padding:24px;overflow:auto;background:#fff;color:#a23f2b;white-space:pre-wrap">Erreur de build : ' +
+        buildError.message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>\n' : '';
+      const inject = error + '\n<script>(()=>{const e=new EventSource("/__dev");e.addEventListener("reload",()=>location.reload());})()</script>\n';
       const body = html.includes('</body>') ? html.replace('</body>', inject + '</body>') : html + inject;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache' });
       return res.end(body);
@@ -79,13 +80,11 @@ server.on('close', () => v6.close());
 
 async function rebuild(reason) {
   console.log('\n[dev] ' + reason + ' → rebuild…');
-  try {
-    await build();
-    buildError = null;
-    const dead = [];
-    clients.forEach(c => { try { c.write('data: reload\n\n'); } catch (e) { dead.push(c); } });
-    clients = clients.filter(c => !dead.includes(c));
-  } catch (e) { buildError = e; console.error('[dev] Échec du build :', e.message); }
+  try { await build(); buildError = null; }
+  catch (e) { buildError = e; console.error('[dev] Échec du build :', e.message); }
+  const dead = [];
+  clients.forEach(c => { try { c.write('event: reload\ndata: reload\n\n'); } catch (e) { dead.push(c); } });
+  clients = clients.filter(c => !dead.includes(c));
 }
 
 let debounceT = null;
@@ -100,7 +99,8 @@ function watch(dir) {
 }
 
 (async () => {
-  await build();
+  try { await build(); }
+  catch (e) { buildError = e; console.error('[dev] Échec du build initial :', e.message); }
   watch(path.join(ROOT, 'src'));
   watch(path.join(ROOT, 'versions.json'));
   watch(path.join(ROOT, 'copyrights.json'));

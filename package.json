@@ -6,10 +6,10 @@
   "scripts": {
     "build": "node build.js",
     "start": "node tools/serve.js",
-    "dev": "node tools/serve.js --dev",
+    "dev": "node tools/dev-serve.js",
     "test": "node tests/run.js",
     "test:tout": "node tests/run.js --tout",
-    "lint": "eslint src build.js tools/versions.js",
+    "lint": "node tools/lint.js",
     "nouvelle-version": "node tools/versions.js"
   },
   "devDependencies": {

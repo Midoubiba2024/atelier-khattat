@@ -2,7 +2,10 @@
   {
     "v": "7.64", "date": "2026-12-28", "level": "minime",
     "notes": [
-      "Apprentissage : les boutons d'action de l'atelier (Annuler, Rétablir, Enregistrer, Télécharger) sont maintenant masqués dans l'espace Apprendre pour éviter les actions involontaires."
+      "Votre photo de fond est conservée dans le brouillon et restaurée quand vous rouvrez l’atelier.",
+      "Les réglages, les vignettes choisies et les noms des dégradés sont plus lisibles dans les thèmes clair et sombre.",
+      "Dans Apprendre, les figures restent lisibles en thème sombre et les actions de l’atelier sont masquées.",
+      "Sur téléphone, le sélecteur de fond tient sur une ligne et une seule icône de téléchargement est affichée."
     ]
   },
   {

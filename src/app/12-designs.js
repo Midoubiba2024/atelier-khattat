@@ -51,9 +51,11 @@
   async function openDesign(d) {
     let o;
     try { o = JSON.parse(d.state); } catch (e) { return status('Cette création est illisible.', true); }
-    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { /* photo illisible : fond transparent */ } }
+    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { clearBgImage(); } }
+    else clearBgImage();
     commitHist();
     replaceState(o);
+    await saveBgImage();
     commitHist();
     if (o.fontId && !fontById(o.fontId)) status('La police de cette création n’est plus dans la galerie : un autre style est utilisé.', true);
     else status('« ' + d.name + ' » ouverte. « Annuler » revient à la création précédente.');
@@ -93,8 +95,8 @@
     } catch (e) { status('Ce code de création est incomplet ou abîmé : recopiez-le en entier.', true); return true; }
     commitHist();
     // un code ou un lien ne doit pas récupérer la photo du brouillon
-    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
-    bgImage = bgImageState;
+    clearBgImage();
+    await saveBgImage();
     replaceState(o);
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
@@ -139,8 +141,8 @@
   function importFromHash() {
     let h = '';
     try { h = decodeURIComponent(location.hash || ''); } catch (e) { h = location.hash || ''; }
-    if (!isCode(h)) return;
-    importCreation(h.slice(1)).then(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse inchangée */ } });
+    if (!isCode(h)) return Promise.resolve(false);
+    return importCreation(h.slice(1)).then(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse inchangée */ } });
   }
   function buildDesigns() {
     $('#designsBtn').addEventListener('click', () => { renderDesigns(); openDialog(dDlg); $('#dname').focus(); });
@@ -154,7 +156,6 @@
     $('#dcodeCopy').addEventListener('click', async () => {
       const code = await creationCode();
       const out = $('#dcodeOut');
-      window.__lastCreationCode = code;
       if (await copyText(code)) { out.hidden = true; status('Code copié : collez-le (Ctrl+V) dans l’atelier ouvert sur l’autre appareil ou dans le navigateur.'); }
       else { out.value = code; out.hidden = false; out.focus(); out.select(); status('Copiez le code affiché (Ctrl+C), puis collez-le dans l’atelier ouvert ailleurs.', true); }
     });

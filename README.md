@@ -1,6 +1,6 @@
 # Atelier Khattat
 
-Une phrase en arabe, près de 200 styles calligraphiques, 86 modèles de tableaux, le tashkīl, et des fichiers nets à toutes les tailles : SVG, PDF, EPS et DXF en vectoriel, PNG, JPG et WEBP en image.
+Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tableaux, le tashkīl, et des fichiers nets à toutes les tailles : SVG, PDF, EPS et DXF en vectoriel, PNG, JPG et WEBP en image.
 
 ## Ce que fait l'atelier
 
@@ -83,6 +83,14 @@ Un double-clic sur `site/index.html` ne suffit pas : l'atelier charge ses police
 2. Donner un numéro à la mise à jour (voir « Numéros de version »).
 3. Lancer `npm run build`.
 4. Vérifier avec `npm start`, puis avec `npm test`.
+
+### Développement, lint et intégration continue
+
+`npm run dev` lance l’atelier avec surveillance des sources : chaque modification reconstruit la page et recharge le navigateur. Une erreur de reconstruction est affichée dans la page sans arrêter le serveur.
+
+`npm run lint` vérifie les sources, les outils et les tests avec ESLint. Les 14 parties de l’interface sont contrôlées ensemble, dans leur portée commune, avec les numéros de ligne des fichiers d’origine.
+
+La CI exécute `npm ci`, le lint, la reconstruction et tous les tests sur les branches et les demandes de fusion. Elle vérifie aussi que `site/index.html` correspond bien aux sources ; la publication sur GitHub Pages attend la réussite de ces contrôles.
 
 ## Numéros de version
 

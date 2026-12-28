@@ -1,4 +1,4 @@
-  const K = window.Khatt, KX = window.KhattExport, KSH = window.KhattShape, ORN = window.KhattOrn, KFX = window.KhattFX, KM = window.KhattMockup;
+  const K = window.Khatt, KX = window.KhattExport, KSH = window.KhattShape, ORN = window.KhattOrn, KM = window.KhattMockup;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -218,7 +218,6 @@
   ];
 
   // ------------------------------------------------------------------ formes, compositions, cadres, motifs
-  const SPIRAL_ICON = (() => { let d = ''; for (let i = 0; i <= 60; i++) { const t = i / 60 * Math.PI * 5, r = 1 + 1.6 * t / Math.PI; d += (i ? 'L' : 'M') + (12 + r * Math.cos(t)).toFixed(1) + ' ' + (12 + r * Math.sin(t)).toFixed(1); } return '<path d="' + d + '"/>'; })();
   const RING_OPTS = [['none', 'Aucune'], ['single', 'Simple'], ['double', 'Double']];
   const ringW = st => st.ring !== 'none';
   // mise en page empilée (téléphone, tablette en portrait) : même condition que dans la feuille de style

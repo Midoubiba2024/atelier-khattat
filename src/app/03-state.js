@@ -154,7 +154,7 @@
     s.mdTheme = oneOf(s.mdTheme, MTHEMES.map(t => t[0]), 'all');
     s.mdSrc = oneOf(s.mdSrc, ['mine', 'ex'], 'mine');
     s.favs = Array.isArray(s.favs) ? s.favs.filter(x => typeof x === 'string').slice(0, 400) : [];
-    if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // la photo n'est pas gardée entre deux visites
+    if (s.bg.type === 'image' && !keepImage) s.bg.type = 'none'; // sans photo en mémoire, l'état ne doit pas en annoncer une
     return s;
   }
 
@@ -170,13 +170,12 @@
   }
   function saveBgImage() {
     if (bgImage && bgImage.blob) {
-      IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
         console.warn('IndexedDB image de fond :', e);
         status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
       });
-    } else {
-      IDB.del('state', BG_IMAGE_STORE).catch(() => {});
     }
+    return IDB.del('state', BG_IMAGE_STORE);
   }
 
   function loadState() {

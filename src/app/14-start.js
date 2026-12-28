@@ -78,7 +78,7 @@
   if (!currentFont()) S.fontId = DEFAULT.fontId;
   selectFont(S.fontId, true);
   histInit();
-  importFromHash();
+  const imported = importFromHash();
   renderBrand();
   // effets et cadres : la bibliothèque de géométrie se charge en parallèle des polices
   ensureClipper().then(ok => { syncFxWait(); if (ok) { scheduleBench(); renderModelsSoon(); } });
@@ -87,4 +87,8 @@
     for (const r of recs || []) { try { await addUserFont(r.name, r.buf, false); } catch (e) { /* police illisible ignorée */ } }
     if (recs && recs.length) { setFilter(S.filter); if (savedFontId !== S.fontId && fontById(savedFontId)) selectFont(savedFontId, true); }
   });
-  loadBgImage().then(() => { if (S.bg.type === 'image' && bgImage) { updateBgUI(); changed(); } });
+  Promise.resolve(imported).then(loadBgImage).then(() => {
+    if (S.bg.type !== 'image') return;
+    if (!bgImage) S.bg.type = 'none';
+    updateBgUI(); changed();
+  });

@@ -97,10 +97,10 @@
     function emit() { onChange(); }
     for (const [name, cols, type] of presets) {
       const b = document.createElement('button'), st = stopsOf(cols);
-      b.type = 'button'; b.className = 'gp'; b.textContent = name; b.title = name + (type === 'radial' ? ' (circulaire)' : '');
+      b.type = 'button'; b.className = 'gp'; b.title = name + (type === 'radial' ? ' (circulaire)' : '');
+      b.innerHTML = '<span class="gp-swatch" aria-hidden="true"></span><span class="gp-name">' + esc(name) + '</span>';
       b.dataset.v = stopsKey(st) + (type ? '|' + type : '');
-      b.style.background = cssGrad({ type: 'linear', stops: st }, 90);
-      if (lum(KX.sampleStops(st, 0.5)) < 0.18) b.classList.add('dark');
+      b.style.setProperty('--gp-fill', cssGrad({ type: 'linear', stops: st }, 90));
       b.addEventListener('click', () => {
         const p = P();
         p.stops = clone(st);
@@ -912,7 +912,7 @@
     seg($('#bgType'), [['none', 'Transparent'], ['solid', 'Uni'], ['grad', 'Dégradé'], ['image', 'Photo']], () => isGradT(S.bg.type) ? 'grad' : S.bg.type, v => {
       const wasImage = S.bg.type === 'image';
       S.bg.type = v === 'grad' ? S.bg.gk || 'linear' : v;
-      if (wasImage && S.bg.type !== 'image' && bgImage && bgImage.url) { URL.revokeObjectURL(bgImage.url); bgImage = bgImageState; saveBgImage(); }
+      if (wasImage && S.bg.type !== 'image') { clearBgImage(); saveBgImage(); }
       updateBgUI(); changed(); if (S.cardColors) renderAllCardsSoon();
     });
     bgPick = colorPicker($('#bgPick'), () => S.bg.color, c => { S.bg.color = c; changed(); if (S.cardColors) renderAllCardsSoon(); }, 'Couleur du fond');
@@ -1002,11 +1002,15 @@
     $('#exportClose').addEventListener('click', () => closeDialog(xdlg));
   }
   // photo de fond (fichier ou Blob enregistré)
+  function clearBgImage() {
+    if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
+    bgImage = null;
+  }
   function setBgImage(blob, name) {
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(blob), img = new Image();
       img.onload = () => {
-        if (bgImage.url) URL.revokeObjectURL(bgImage.url);
+        if (bgImage && bgImage.url) URL.revokeObjectURL(bgImage.url);
         bgImage = { url, img, name: name || 'photo', blob };
         res(bgImage);
       };

@@ -5,12 +5,17 @@
       if (this.p) return this.p;
       this.p = new Promise((res, rej) => {
         if (!window.indexedDB) return rej(new Error('IndexedDB absent'));
-        const r = indexedDB.open('khattat', 2);
+        const DB_VERSION = 3;
+        const r = indexedDB.open('khattat', DB_VERSION);
         r.onupgradeneeded = () => {
           const db = r.result;
           for (const s of ['fonts', 'designs', 'models', 'state']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
         };
-        r.onsuccess = () => res(r.result);
+        r.onsuccess = () => {
+          const db = r.result;
+          db.onversionchange = () => { db.close(); IDB.p = null; };
+          res(db);
+        };
         r.onerror = () => rej(r.error);
         r.onblocked = () => rej(new Error('base bloquée'));
       });
@@ -57,7 +62,7 @@
       if ((fm.id === 'mine') && !n) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.fam = fm.id;
-      b.innerHTML = esc(fm.fr) + (fm.ar ? ' <span lang="ar">' + fm.ar + '</span>' : '') + ' <span class="n">' + n + '</span>';
+      b.innerHTML = esc(fm.fr) + (fm.ar ? ' <bdi lang="ar">' + fm.ar + '</bdi>' : '') + ' <span class="n">' + n + '</span>';
       b.setAttribute('aria-pressed', String(S.filter === fm.id));
       b.addEventListener('click', () => setFilter(fm.id));
       box.appendChild(b);
