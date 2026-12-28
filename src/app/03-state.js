@@ -33,11 +33,11 @@
       fillShape: 'oval', face: 'right', decor: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
     phys: { on: false, value: 60, unit: 'cm' },
     // réglages d'interface (hors historique)
-    scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine',
+    scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine', mdOptionsOpen: false,
     // dernier texte vocalisé dont le tashkīl a été retiré par une version précédente (pour « Remettre le tashkīl »)
     tkBackup: ''
   };
-  const UI_KEYS = ['scale', 'filter', 'tab', 'tool', 'favs', 'cardColors', 'pvBg', 'dims', 'guides', 'gtab', 'mdTheme', 'mdSrc', 'tkBackup'];
+  const UI_KEYS = ['scale', 'filter', 'tab', 'tool', 'favs', 'cardColors', 'pvBg', 'dims', 'guides', 'gtab', 'mdTheme', 'mdSrc', 'mdOptionsOpen', 'tkBackup'];
   const FX_OFF = clone(DEFAULT.fx);
 
   function normHex(v) {
@@ -170,7 +170,8 @@
   }
   function saveBgImage() {
     if (bgImage && bgImage.blob) {
-      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).then(() => { photoFailed = false; syncWorkState(); }).catch((e) => {
+        photoFailed = true; syncWorkState();
         console.warn('IndexedDB image de fond :', e);
         status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
       });
@@ -185,8 +186,25 @@
     } catch (e) { return clone(DEFAULT); }
   }
   const S = loadState();
-  let saveT = 0;
-  function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } }, 300); }
+  let saveT = 0, draftStored = null, savedDesign = null, photoFailed = false;
+  function syncWorkState() {
+    const failed = draftStored === false || (S.bg.type === 'image' && photoFailed);
+    let msg = failed ? 'Brouillon non gardé sur cet appareil' : draftStored ? 'Brouillon gardé sur cet appareil' : 'Brouillon';
+    if (savedDesign) {
+      const same = snapshot() === savedDesign.state && (S.bg.type !== 'image' || bgImage?.blob === savedDesign.bg);
+      msg = same ? 'Enregistrée' : 'Modifiée depuis l’enregistrement' + (failed ? ' · brouillon non gardé' : '');
+    }
+    for (const el of [$('#workState'), $('#workStateMobile')]) if (el.textContent !== msg) el.textContent = msg;
+  }
+  function saveSoon() {
+    if (savedDesign) syncWorkState();
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try { localStorage.setItem(STORE, JSON.stringify(S)); draftStored = true; }
+      catch (e) { draftStored = false; }
+      syncWorkState();
+    }, 300);
+  }
 
   // ------------------------------------------------------------------ historique (annuler / rétablir)
   function snapshot() { const o = {}; for (const k of Object.keys(S)) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.stringify(o); }

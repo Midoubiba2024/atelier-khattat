@@ -50,6 +50,8 @@ const { launch, BASE, out } = require('./env');
 
   // 3. sans tashkīl : un exemple montre le niveau, le texte reste tel quel
   await page.fill('#txt', 'قلم أزرق'); await settle(400);
+  ok(await page.isHidden('#tkLevels'), 'sans signes, les niveaux sont repliés');
+  await page.click('#tkLevelsToggle');
   await page.click('#tkLevels .chip[data-v="shaddatanwin"]'); await settle(300);
   ok((await page.$eval('#tkLvNote .tk-sample', e => e.textContent)) === 'الكتاب مفيدٌ جدًّا' && (await page.$eval('#txt', t => t.value)) === 'قلم أزرق', 'sans tashkīl : exemple du niveau');
 

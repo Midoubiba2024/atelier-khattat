@@ -265,6 +265,7 @@
     if (drawing) return;
     const f = currentFont();
     $('#benchFont').textContent = f ? f.name : '';
+    $('#mobileFont').textContent = f ? f.name : '';
     $('#removeFontBtn').hidden = !(f && f.user);
     if (!f || f.state !== 'ready') {
       lastScene = null;
@@ -277,6 +278,7 @@
     if (!prepared.trim() || sc.empty) {
       showMsg('Écrivez une phrase en arabe à gauche pour la voir ici.');
       $('#meta').innerHTML = '';
+      $('#mobileDims').textContent = '';
       $('#overflow').hidden = true; $('#missing').hidden = true;
       return;
     }
@@ -302,6 +304,7 @@
     const W = sc.W, H = sc.H, k = S.scale, mpp = sc.mmPerPx, dpi = Math.round(25.4 * k / mpp);
     $('#meta').innerHTML = '<span><b>' + fmtDims(W * mpp, H * mpp) + '</b> · ' + nf0.format(W) + ' × ' + nf0.format(H) + ' px</span>' +
       '<span>Image ×' + k + ' : ' + nf0.format(Math.round(W * k)) + ' × ' + nf0.format(Math.round(H * k)) + ' px · ' + nf0.format(dpi) + ' ppp</span>';
+    $('#mobileDims').textContent = nf0.format(W) + ' × ' + nf0.format(H) + ' px';
     $('#scaleVal').textContent = nf0.format(Math.round(W * k)) + ' × ' + nf0.format(Math.round(H * k)) + ' px';
     updateShapeHint(sc);
     renderShapeThumbs();

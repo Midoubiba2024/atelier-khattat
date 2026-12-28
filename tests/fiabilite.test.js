@@ -97,6 +97,7 @@ function checkContrasts(samples, theme) {
 }
 async function checkStudioLayout(page, width) {
   await page.setViewportSize({ width, height: 900 });
+  if (width <= 639) await page.click('#tool-plus');
   await page.click('#tool-fond');
   const info = await page.evaluate(() => {
     const seg = document.getElementById('bgType');

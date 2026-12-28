@@ -43,7 +43,7 @@ const mockCap = mode => {
     const page = await ctx.newPage(); watch(page, 'ok');
     let dlEvents = 0; page.on('download', () => dlEvents++);
     await page.goto(URL0 + 'index.html'); await ready(page);
-    await page.click('#qdl button[data-x="svg"]');
+    await page.click('#qdlMore'); await page.click('#exportBox button[data-x="svg"]');
     await page.waitForFunction(() => /enregistré/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
     const st = await statusOf(page), saves = await page.evaluate(() => window.__saves);
     ok(saves.length === 1 && saves[0].isBlob && /\.svg$/.test(saves[0].filename) && saves[0].size > 1000, 'ok : SVG remis à Claude en Blob (' + JSON.stringify(saves[0]) + ')');
@@ -85,7 +85,7 @@ const mockCap = mode => {
     const f = page.frame({ url: /index\.html/ });
     await ready(f);
     ok(!(await f.$eval('#dlHint', n => n.hidden)), 'cadre : avertissement visible sous la barre vectorielle');
-    await f.click('#qdl button[data-x="svg"]');
+    await f.click('#qdlMore'); await f.click('#exportBox button[data-x="svg"]');
     await f.waitForFunction(() => document.querySelector('#dlfb').open, null, { timeout: 15000 });
     const d = await f.evaluate(() => ({ name: document.querySelector('#dlfbName').textContent, tech: document.querySelector('#dlfbTech').textContent, btn: document.querySelector('#dlfbCopy').textContent }));
     ok(/\.svg$/.test(d.name) && /intégrée|ne propose pas/.test(d.tech) && /SVG/.test(d.btn), 'cadre : fenêtre de secours pour ' + d.name + ' (' + d.tech + ')');
@@ -94,7 +94,7 @@ const mockCap = mode => {
     const clip = await f.evaluate(async () => { try { return (await navigator.clipboard.readText()).slice(0, 60); } catch (e) { return 'ERR ' + e.message; } });
     ok(/<svg|<\?xml/.test(clip), 'cadre : le code SVG est copié (' + clip.slice(0, 30) + '…)');
     await f.click('#dlfbClose');
-    await f.click('#qdl button[data-x="pdf"]');
+    await f.click('#exportBox .dl-vec button[data-x="pdf"]');
     await f.waitForFunction(() => document.querySelector('#dlfb').open, null, { timeout: 15000 });
     ok(await f.$eval('#dlfbCopyWay', s => s.hidden), 'cadre : PDF sans option de copie (navigateur proposé)');
     ok(dlEvents === 0, 'cadre : aucun téléchargement lancé en douce');
@@ -106,10 +106,10 @@ const mockCap = mode => {
     await ctx.addInitScript(mockCap, 'pending');
     const page = await ctx.newPage(); watch(page, 'pending');
     await page.goto(URL0 + 'index.html'); await ready(page);
-    await page.click('#qdl button[data-x="svg"]');
+    await page.click('#qdlMore'); await page.click('#exportBox button[data-x="svg"]');
     await page.waitForFunction(() => window.__saves.length === 1, null, { timeout: 15000 });
     await page.waitForTimeout(300);
-    await page.click('#qdl button[data-x="pdf"]');
+    await page.click('#exportBox .dl-vec button[data-x="pdf"]');
     await page.waitForFunction(() => window.__saves.length === 2, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(300);
     const st = await statusOf(page);

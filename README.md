@@ -6,8 +6,10 @@ Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tablea
 
 - **195 styles d'écriture** en 12 familles : naskh, thuluth, diwani, ruqʿa, kufi, maghribi, nastaʿlīq, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
 - **100 modèles de tableaux** en 11 thèmes : shamsa, levha, musanna, mihrab, sceaux, compositions (pyramide, œuf, goutte, médaillon en anneaux, mosaïque, tughra, médaillon ailé, hilye, lettres semées), figures (barque, poisson, oiseau, papillon, mosquée, lampe, lanterne, vase, croissant, étoile, arbre, tulipe, grenade), prénoms, fêtes, mariage, motifs géométriques, découpe…
+- **Modèles rapides** dans Texte. Six aperçus reprennent votre phrase. Choisissez un modèle ou ouvrez la galerie complète. Les variations et les options sont regroupées dans un volet qui garde votre préférence.
 - **Variations** : six mises en page de votre phrase tirées au sort (écriture, ambiance, forme), appliquées en un clic.
 - **Tashkīl** :
+  - les niveaux apparaissent dès que la phrase contient des signes ou à l’ouverture des réglages du tashkīl,
   - 8 niveaux : complet, sans soukoun, partiel (allégé), sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Le texte garde son tashkīl complet ; chaque niveau en dessine une partie selon des règles fixes, sans jamais changer une lettre ;
   - un bouton qui ajoute le tashkīl aux textes de la bibliothèque et des modèles, dont l'atelier connaît la vocalisation, ou le complète quand il n'y en a qu'une partie ;
   - éditeur lettre par lettre, harakat en couleur ;
@@ -35,13 +37,15 @@ Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tablea
   - sur ordinateur et tablette en paysage, une barre d'outils verticale (Texte, Styles, Modèles, Forme, Couleurs, Effets, Cadre, Fond, Format), un seul panneau ouvert à la fois et l'aperçu toujours visible ;
   - sur téléphone et tablette en portrait, l'aperçu en haut, les réglages dessous et les outils dans une barre en bas ; l'aperçu se réduit quand on descend dans les réglages ;
   - téléphone en paysage : l'aperçu et les réglages côte à côte ;
-  - un bouton « Télécharger » toujours à portée de main.
+  - jusqu’à 639 px de large, la barre du bas propose Texte, Styles, Modèles, Couleurs et Plus. Plus donne accès aux cinq autres outils. Le style et les dimensions figurent sous l’aperçu ;
+  - dans Styles, une étoile ajoute le style actif aux favoris et « Voir dans la liste » retrouve sa carte. Les filtres de Styles et Modèles défilent horizontalement, y compris avec les flèches du clavier ;
+  - « Télécharger » propose une image à partager, un PDF pour imprimer, un SVG pour découper ou un DXF pour graver, puis la liste des formats et options.
 - **Aperçu** :
   - zoom à la molette, au pincement ou aux boutons, vignette de navigation quand on zoome ;
   - repères (axes, tiers, marges de sécurité, boîte du texte) et cotes en taille réelle ;
   - ce qui dépasse d'un format fixe reste visible en dézoomant, sous un voile.
 - **Organisation** :
-  - « Mes créations » ;
+  - « Enregistrer » (Ctrl+S ou Cmd+S dans l’Atelier) ajoute une nouvelle copie dans « Mes créations ». L’état sous l’aperçu sur téléphone ou dans sa barre sur ordinateur distingue le brouillon local, la création enregistrée et les changements ultérieurs ;
   - code de création pour passer d'un appareil à l'autre ;
   - lien de partage : il ouvre la création dans l'atelier en ligne, sur n'importe quel appareil ; partage natif sur téléphone ;
   - annuler / rétablir ;
@@ -139,7 +143,7 @@ Pour le mettre à jour :
 
 - **Dans Claude**, la vocalisation automatique et « Imiter un tableau » font appel à Claude. Les téléchargements passent par la confirmation de Claude.
 - **Dans l'application Claude sur ordinateur**, l'enregistrement direct n'est pas possible. La fenêtre « Votre fichier est prêt » propose alors d'ouvrir l'atelier dans le navigateur, avec le code de la création, ou de copier l'image ou le SVG.
-- **Sur un site classique** (GitHub Pages, serveur local), les téléchargements sont directs. Les deux fonctions qui font appel à Claude sont masquées : « Imiter un tableau » reprend seulement les couleurs de l'image.
+- **Sur un site classique** (GitHub Pages, serveur local), les téléchargements sont directs. La vocalisation automatique est masquée. « Reprendre les couleurs d’une image » relève uniquement les couleurs dans votre navigateur.
 
 ## Licences
 

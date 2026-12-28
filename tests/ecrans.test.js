@@ -28,12 +28,12 @@ const SCREENS = [
       return {
         sw: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight,
         pv: box('#preview'), pn: box('#panels'),
-        toolsIn: tools.every(b => b.left >= -1 && b.right <= innerWidth + 1 && b.top >= -1 && b.bottom <= innerHeight + 1 && b.width > 20),
+        toolsIn: tools.length === (innerWidth <= 639 ? 5 : 9) && tools.every(b => b.left >= -1 && b.right <= innerWidth + 1 && b.top >= -1 && b.bottom <= innerHeight + 1 && b.width > 20),
         cut: [...document.querySelectorAll('#rail .rt > span:not(.dot-on)')].filter(s => getComputedStyle(s).display !== 'none' && s.scrollWidth > s.clientWidth + 1).length
       };
     });
     ok(g.sw <= g.vw, name + ' : pas de défilement horizontal');
-    ok(g.toolsIn && !g.cut, name + ' : les 9 outils sont visibles, libellés entiers');
+    ok(g.toolsIn && !g.cut, name + ' : toutes les entrées sont visibles, libellés entiers');
     const stacked = g.pn.y >= g.pv.b - 1;
     ok(mode === 'stack' ? stacked : g.pn.x < g.pv.x, name + ' : mise en page ' + (mode === 'stack' ? 'empilée' : 'côte à côte'));
     ok(g.pv.h >= 140 && g.pn.h >= 240, name + ' : aperçu ' + Math.round(g.pv.h) + ' px, réglages ' + Math.round(g.pn.h) + ' px');

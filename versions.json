@@ -1,5 +1,14 @@
 [
   {
+    "v": "8.64", "date": "2026-12-28", "level": "grande",
+    "notes": [
+      "Essayez six modèles avec votre phrase directement dans Texte. Annuler vous ramène à votre composition.",
+      "Sur téléphone, retrouvez les outils dans la barre du bas et le menu Plus. Le style et les dimensions restent visibles.",
+      "Retrouvez votre style actif et parcourez les filtres sur une ligne. Les options des modèles et les niveaux du tashkīl se déplient au besoin.",
+      "Choisissez un téléchargement selon votre usage. Enregistrez une copie avec Ctrl+S ou Cmd+S et voyez si vous avez modifié votre création."
+    ]
+  },
+  {
     "v": "7.64", "date": "2026-12-28", "level": "minime",
     "notes": [
       "Votre photo de fond est conservée dans le brouillon et restaurée quand vous rouvrez l’atelier.",

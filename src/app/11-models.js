@@ -119,14 +119,22 @@
     drawVariations();
   }
   function applyModel(m, withExample) {
+    commitHist();
     const keepText = S.text;
     const st = lookInto(clone(S), m.look);
     st.text = withExample && m.ex ? m.ex : keepText;
     replaceState(st);
+    // Le modèle et son ajustement automatique forment une seule étape d’historique.
     commitHist();
-    // format fixe : la taille s'ajuste au cadre une fois la police chargée
     const f = currentFont();
-    if (S.format.id !== 'auto' && f) ensureFont(f, true).then(() => { fitToFormat(); }).catch(() => {});
+    if (S.format.id !== 'auto' && f) {
+      const applied = hist[hpos];
+      ensureFont(f, true).then(() => {
+        if (hist[hpos] !== applied || snapshot() !== applied) return;
+        fitToFormat();
+        hist[hpos] = snapshot();
+      }).catch(() => {});
+    }
     status(m.variation ? 'Variation appliquée : ' + m.name + ', ' + m.note + '. Tout reste réglable ; « Annuler » revient en arrière.'
       : 'Modèle « ' + m.name + ' » appliqué' + (withExample ? ' avec son exemple' : ' à votre phrase') + '. Tout reste réglable ; « Annuler » revient en arrière.');
   }
@@ -171,7 +179,7 @@
         if (!card.isConnected) continue;
         if (fxLookNeedsClipper(m.look)) await ensureClipper();
         try {
-          const sc = modelScene(m, previewText(m));
+          const sc = modelScene(m, card._quick ? (S.text.trim() ? S.text : 'الخط العربي') : previewText(m));
           card._dirty = false;
           art.innerHTML = sc && !sc.empty ? KX.sceneToSVG(sc, { inline: true, idPrefix: 'md' + (++mdSeq) }) : '';
         } catch (e) { console.warn(e); card._dirty = false; art.innerHTML = ''; }
@@ -180,9 +188,9 @@
     } finally { mBusy = false; }
   }
   const fxLookNeedsClipper = L => !!(L.fx && (L.fx.weight || (L.fx.hollow && L.fx.hollow.on) || (L.fx.outline && L.fx.outline.on) || (L.fx.extrude && L.fx.extrude.on))) || !!(L.frame && L.frame.type && L.frame.type !== 'none');
-  function modelCard(m) {
+  function modelCard(m, quick) {
     const w = document.createElement('div');
-    w.className = 'mc';
+    w.className = 'mc' + (quick ? ' quick' : '');
     w.dataset.id = m.id;
     const fmtL = (FORMATS.find(x => x.id === (m.look.format || 'auto')) || FORMATS[0]).label;
     w.innerHTML = '<button type="button" class="mc-apply"><span class="mc-art"><span class="sk"></span></span><span class="mc-name"></span><span class="mc-note"></span><span class="mc-tags"><span></span><span></span></span></button><div class="mc-acts"><button type="button" data-a="ex">Avec l’exemple</button></div>';
@@ -201,10 +209,29 @@
       w.querySelector('.mc-acts').appendChild(del);
       if (m.refUrl) { const img = document.createElement('img'); img.className = 'mc-ref'; img.src = m.refUrl; img.alt = 'Image d’origine'; w.appendChild(img); }
     }
-    w._m = m; w._dirty = true;
+    w._m = m; w._dirty = true; w._quick = !!quick;
+    if (quick) w.querySelector('.mc-acts').remove();
     if (mio) mio.observe(w); else queueModel(w);
     return w;
   }
+  const QUICK_IDS = ['levha', 'shamsa', 'pyramide', 'fig-papillon', 'prenom-neon', 'zellige'];
+  let quickKey = '', quickT = 0;
+  function buildQuickModels() {
+    const g = $('#quickGrid');
+    for (const id of QUICK_IDS) {
+      const m = allModels().find(x => x.id === id);
+      if (m) g.appendChild(modelCard(m, true));
+    }
+    quickKey = [S.text, S.tkLevel].join('|');
+    $('#quickModelsAll').addEventListener('click', () => showToolRef('modeles'));
+  }
+  function renderQuickModels() {
+    const k = [S.text, S.tkLevel].join('|');
+    if (k === quickKey) return;
+    quickKey = k;
+    for (const c of $$('.mc', $('#quickGrid'))) { c._dirty = true; if (!mio || c._vis) queueModel(c); }
+  }
+  function renderQuickModelsSoon() { clearTimeout(quickT); quickT = setTimeout(renderQuickModels, 280); }
   // bouton à deux temps (suppression)
   function confirmClick(btn, label, fn) {
     if (btn.dataset.armed) { delete btn.dataset.armed; fn(); return; }
@@ -221,12 +248,13 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.v = id;
       b.innerHTML = esc(label) + ' <span class="n">' + n + '</span>';
-      b.addEventListener('click', () => { S.mdTheme = id; syncSeg(box, id); renderModels(true); saveSoon(); });
+      b.addEventListener('click', () => { S.mdTheme = id; syncSeg(box, id); revealFilter(box); renderModels(true); saveSoon(); });
       box.appendChild(b);
     }
     if (S.mdTheme === 'mine' && !userModels.length) S.mdTheme = 'all';
     syncSeg(box, S.mdTheme);
     $('#modelCount').textContent = allModels().length;
+    setupFilterScroll(box);
   }
   let builtTheme = null;
   function renderModels(force) {
@@ -252,10 +280,12 @@
   const modelsKey = () => [S.mdSrc, S.mdSrc === 'mine' ? S.text : '', S.tkLevel].join('|');
   let mdT = 0;
   function renderModelsSoon() { clearTimeout(mdT); mdT = setTimeout(() => renderModels(false), 250); }
+  let imClaude = false;
   function importModelCard() {
     const l = document.createElement('label');
     l.className = 'mc mc-import';
-    l.innerHTML = '<input type="file" accept="image/png,image/jpeg,image/webp" class="sr"><span class="plus" aria-hidden="true">+</span><strong>Imiter un tableau</strong><span>Importez la photo d’un tableau qui vous plaît : l’atelier reconnaît son écriture, ses couleurs et sa composition, et vous propose un modèle qui s’en approche.</span>';
+    l.innerHTML = '<input type="file" accept="image/png,image/jpeg,image/webp" class="sr"><span class="plus" aria-hidden="true">+</span><strong></strong><span></span>';
+    labelImport(l);
     l.querySelector('input').addEventListener('change', ev => { const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (file) startImitate(file); });
     return l;
   }
@@ -282,6 +312,10 @@
     status('Modèle supprimé.');
   }
   function buildModels() {
+    buildQuickModels();
+    const blocks = $('#modelBlocks');
+    blocks.open = S.mdOptionsOpen;
+    blocks.addEventListener('toggle', () => { S.mdOptionsOpen = blocks.open; saveSoon(); });
     $('#variBtn').addEventListener('click', showVariations);
     seg($('#mdSrc'), [['mine', 'Votre phrase'], ['ex', 'L’exemple de chaque modèle']], () => S.mdSrc, v => { S.mdSrc = v; saveSoon(); renderModels(false); }, true);
     $('#saveModelBtn').addEventListener('click', async () => {
@@ -427,10 +461,10 @@
     const bgHTML = bg.type === 'none' ? 'transparent' : bg.type === 'solid' ? sw(bg.color) + bg.color.toUpperCase() : bg.stops.map(s => sw(s.c)).join('') + ' dégradé';
     let html = '';
     if (im.script) html += '<dt>Écriture</dt><dd>' + esc(SCRIPT_FR[im.script] || im.script) + '</dd>';
-    html += '<dt>Style proposé</dt><dd>' + esc(fontLabel(im.look.font)) + '</dd>';
+    if (imClaude) html += '<dt>Style proposé</dt><dd>' + esc(fontLabel(im.look.font)) + '</dd>';
     html += '<dt>Encre</dt><dd>' + fillHTML + '</dd><dt>Fond</dt><dd>' + bgHTML + '</dd>';
     const shp = SHAPES.find(x => x.id === im.look.shape.type);
-    html += '<dt>Composition</dt><dd>' + esc((shp ? shp.name : 'Droite') + (im.look.shape.repeat !== 'none' ? ', ' + (REPEATS.find(r => r[0] === im.look.shape.repeat) || [, ''])[1].toLowerCase() : '')) + '</dd>';
+    if (imClaude) html += '<dt>Composition</dt><dd>' + esc((shp ? shp.name : 'Droite') + (im.look.shape.repeat !== 'none' ? ', ' + (REPEATS.find(r => r[0] === im.look.shape.repeat) || [, ''])[1].toLowerCase() : '')) + '</dd>';
     if (im.look.frame) html += '<dt>Cadre</dt><dd>' + esc((FRAMES.find(f => f[0] === im.look.frame.type) || [, ''])[1]) + '</dd>';
     if (im.text) html += '<dt>Texte lu</dt><dd lang="ar" dir="rtl">' + esc(im.text).replace(/\n/g, '<br>') + '</dd>';
     facts.innerHTML = html; facts.hidden = false;
@@ -478,6 +512,7 @@
     const sample = await sampleP;
     const lim = sample && typeof sample.limits === 'function' ? await sample.limits().catch(() => null) : null;
     im.canAsk = !!(lim && lim.images);
+    syncImitateMode(im.canAsk);
     if (!im.canAsk) {
       st.textContent = 'Couleurs relevées sur votre image. La reconnaissance de l’écriture et de la composition par Claude n’est pas disponible dans cette vue.';
       imSetBusy(false);
@@ -515,7 +550,28 @@
       if (im === cur) { cur.ctl = null; imSetBusy(false); }
     }
   }
+  function syncImitateMode(claude) {
+    imClaude = !!claude;
+    $('#imTitle').textContent = imClaude ? 'Imiter le style d’un tableau' : 'Reprendre les couleurs d’une image';
+    $('#imApply').textContent = imClaude ? 'Appliquer ce style' : 'Appliquer ces couleurs';
+    $('#imNote').textContent = imClaude ? 'L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.'
+      : 'L’image reste dans votre navigateur. Seules ses couleurs sont relevées : ni son écriture, ni sa composition, ni son texte ne sont repris.';
+    const card = $('.mc-import');
+    if (card) labelImport(card);
+    if (!imClaude) $('#imApplyText').hidden = true;
+  }
+  function labelImport(card) {
+    const strong = $('strong', card), note = $('span:last-child', card);
+    strong.textContent = imClaude ? 'Imiter un tableau' : 'Reprendre les couleurs d’une image';
+    note.textContent = imClaude ? 'Importez la photo d’un tableau qui vous plaît : l’atelier reconnaît son écriture, ses couleurs et sa composition, et vous propose un modèle qui s’en approche.' : 'Importez une image : seules ses couleurs sont reprises, sans reconnaître son écriture, sa composition ni son texte.';
+  }
   function buildImitate() {
+    syncImitateMode(false);
+    sampleP.then(async fn => {
+      if (!fn || typeof fn.limits !== 'function') return;
+      const lim = await fn.limits().catch(() => null);
+      syncImitateMode(!!(lim && lim.images));
+    });
     $('#imApply').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, false); closeDialog(imDlg); });
     $('#imApplyText').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, true); closeDialog(imDlg); });
     $('#imSave').addEventListener('click', async () => {

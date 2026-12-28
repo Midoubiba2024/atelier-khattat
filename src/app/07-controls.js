@@ -804,6 +804,7 @@
     ensureFont(f, true).then(() => { updateWeightUI(); scheduleBench(); }).catch(() => scheduleBench());
     if (fxNeedsClipper() || S.frame.type !== 'none') ensureClipper().then(scheduleBench);
     renderModelsSoon();
+    renderQuickModelsSoon();
     saveSoon();
   }
 
@@ -820,7 +821,33 @@
       moods.appendChild(b);
     }
     // outils : un seul panneau ouvert à la fois, l'aperçu reste visible
-    const rail = $$('#rail .rt');
+    const rail = $$('#rail .rt[role="tab"]'), railEl = $('#rail'), moreMenu = $('#moreMenu'), plus = $('#tool-plus');
+    const MORE_TOOLS = ['forme', 'effets', 'cadre', 'fond', 'format'];
+    const MOBILE_MQ = window.matchMedia('(max-width:639px)');
+    function closeMore(focus) {
+      const wasOpen = !moreMenu.hidden;
+      moreMenu.hidden = true; plus.setAttribute('aria-expanded', 'false');
+      if (wasOpen && focus) plus.focus();
+    }
+    function openMore() {
+      moreMenu.hidden = false; plus.setAttribute('aria-expanded', 'true');
+      (moreMenu.querySelector('[aria-selected="true"]') || moreMenu.querySelector('.rt')).focus();
+    }
+    plus.addEventListener('click', () => { if (moreMenu.hidden) openMore(); else closeMore(true); });
+    document.addEventListener('pointerdown', e => { if (!moreMenu.hidden && !moreMenu.contains(e.target) && !plus.contains(e.target)) closeMore(false); });
+    function syncMobileTools() {
+      const mobile = MOBILE_MQ.matches;
+      closeMore(false);
+      if (mobile) railEl.appendChild(plus);
+      else plus.remove();
+      railEl.setAttribute('aria-orientation', STACK_MQ.matches ? 'horizontal' : 'vertical');
+      for (const id of TOOLS) {
+        const b = $('#tool-' + id);
+        if (mobile && MORE_TOOLS.includes(id)) moreMenu.appendChild(b);
+        else railEl.insertBefore(b, mobile ? plus : null);
+      }
+    }
+    MOBILE_MQ.addEventListener('change', syncMobileTools);
     const OLD_TABS = { ecr: 'texte', forme: 'forme', col: 'couleurs', fx: 'effets', cadre: 'cadre', bg: 'fond', fmt: 'format' };
     function showTool(id, focus) {
       if (!TOOLS.includes(id)) id = OLD_TABS[id] || 'texte';
@@ -832,26 +859,44 @@
         $('#' + t.getAttribute('aria-controls')).hidden = !on;
         if (on && focus) t.focus();
       }
+      plus.dataset.active = String(MORE_TOOLS.includes(id));
+      plus.setAttribute('aria-label', MORE_TOOLS.includes(id) ? 'Plus d’outils, ' + $('#tool-' + id + ' span').textContent : 'Plus d’outils');
       showGTab(id === 'modeles' ? 'models' : 'styles');
+      revealFilter(id === 'modeles' ? $('#mdFilters') : id === 'styles' ? $('#filters') : null);
       if (changedTool) $('#panels').scrollTop = 0;
       saveSoon();
     }
-    rail.forEach((t, i) => {
-      t.addEventListener('click', () => showTool(t.id.slice(5)));
+    rail.forEach(t => {
+      t.addEventListener('click', () => { showTool(t.id.slice(5)); if (MOBILE_MQ.matches && t.closest('#moreMenu')) closeMore(true); });
       t.addEventListener('keydown', e => {
-        const k = e.key;
+        const list = t.closest('#moreMenu') ? $$('#moreMenu .rt') : $$('#rail .rt');
+        const i = list.indexOf(t), k = e.key;
         let n = -1;
-        if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % rail.length;
-        else if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i + rail.length - 1) % rail.length;
+        if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % list.length;
+        else if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i + list.length - 1) % list.length;
         else if (k === 'Home') n = 0;
-        else if (k === 'End') n = rail.length - 1;
+        else if (k === 'End') n = list.length - 1;
+        else if (k === 'Escape' && t.closest('#moreMenu')) { e.preventDefault(); closeMore(true); return; }
         if (n < 0) return;
         e.preventDefault();
-        showTool(rail[n].id.slice(5), true);
+        const next = list[n];
+        if (next === plus) { plus.focus(); return; }
+        showTool(next.id.slice(5), true);
       });
+    });
+    moreMenu.addEventListener('focusout', e => {
+      if (!moreMenu.contains(e.relatedTarget) && e.relatedTarget !== plus) closeMore(false);
+    });
+    plus.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeMore(true); }
+      else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        showTool(['ArrowLeft', 'End'].includes(e.key) ? 'couleurs' : 'texte', true);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMore(); }
     });
     showTabRef = showTool;
     showToolRef = showTool;
+    syncMobileTools();
     // téléphone et tablette en portrait : l'aperçu se réduit quand on descend dans les réglages, et reprend
     // sa taille en haut du panneau (seuils écartés : pas de va-et-vient) ; seulement si le panneau est assez long
     const pnEl = $('#panels'), studioEl = $('#studio');
@@ -862,9 +907,10 @@
       const t = pnEl.scrollTop, room = pnEl.scrollHeight - pnEl.clientHeight;
       setCompact(compactPv ? t > 4 : t > 48 && room > 260);
     }, { passive: true });
-    STACK_MQ.addEventListener('change', () => setCompact(false));
-    // téléphone : la barre d'outils défile ; le fondu à droite disparaît quand on arrive au bout
-    const railEl = $('#rail');
+    STACK_MQ.addEventListener('change', () => {
+      setCompact(false);
+      railEl.setAttribute('aria-orientation', STACK_MQ.matches ? 'horizontal' : 'vertical');
+    });
     const railEnd = () => railEl.classList.toggle('at-end', railEl.scrollLeft + railEl.clientWidth >= railEl.scrollWidth - 4);
     railEl.addEventListener('scroll', railEnd, { passive: true });
     window.addEventListener('resize', railEnd);
@@ -980,12 +1026,18 @@
     $('#undoBtn').addEventListener('click', undo);
     $('#redoBtn').addEventListener('click', redo);
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !moreMenu.hidden) { e.preventDefault(); closeMore(true); return; }
       if (e.key === 'Escape' && drawing) { stopDraw(); scheduleBench(); return; }
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
+      const k = e.key.toLowerCase();
+      if (k === 's' && !e.shiftKey && !e.altKey && !$('#studio').hidden && !$('dialog[open]')) {
+        e.preventDefault();
+        if (!e.repeat) saveDesign('');
+        return;
+      }
       const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number)$/.test(t.type)));
       if (typing) return;
-      const k = e.key.toLowerCase();
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
     });

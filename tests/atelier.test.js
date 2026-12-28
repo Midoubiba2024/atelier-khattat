@@ -117,6 +117,7 @@ fs.mkdirSync(OUT, { recursive: true });
   ok(rendered === nModels, 'aperçus de modèles dessinés : ' + rendered + ' / ' + nModels);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: OUT + '/models.png', fullPage: false });
+  await page.click('#modelBlocks summary');
   await page.click('#mdSrc button[data-v="ex"]'); await page.waitForTimeout(3500);
   await page.screenshot({ path: OUT + '/models-ex.png', fullPage: false });
   // appliquer « Shamsa dorée »

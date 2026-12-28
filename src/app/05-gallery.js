@@ -49,6 +49,36 @@
     return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
   let query = '';
+  function syncFilterScroll(box) {
+    if (!box) return;
+    const more = box.scrollWidth > box.clientWidth + 4;
+    box.classList.toggle('has-more', more);
+    box.classList.toggle('at-end', !more || box.scrollLeft + box.clientWidth >= box.scrollWidth - 4);
+  }
+  function revealFilter(box) {
+    if (!box || !box.clientWidth) return;
+    const b = box.querySelector('[aria-pressed="true"]');
+    if (b) {
+      const r = b.getBoundingClientRect(), br = box.getBoundingClientRect();
+      box.scrollLeft = Math.max(0, box.scrollLeft + r.left - br.left - (br.width - r.width) / 2);
+    }
+    syncFilterScroll(box);
+  }
+  function setupFilterScroll(box) {
+    if (box.dataset.scrollReady) { revealFilter(box); return; }
+    box.dataset.scrollReady = '1';
+    box.addEventListener('scroll', () => syncFilterScroll(box), { passive: true });
+    box.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const list = $$('button', box).filter(b => !b.hidden), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : e.key === 'ArrowRight' ? (i + 1) % list.length : (i + list.length - 1) % list.length;
+      list[n].focus(); list[n].click();
+    });
+    window.addEventListener('resize', () => revealFilter(box));
+    syncFilterScroll(box);
+  }
   function styleVisible(f) {
     const id = S.filter;
     const famOk = id === 'all' || (id === 'fav' ? isFav(f.id) : f.fam === id);
@@ -68,6 +98,7 @@
       box.appendChild(b);
     }
     $('#styleCount').textContent = FONTS.length;
+    setupFilterScroll(box);
   }
   function setFilter(id) {
     if (!FAMILIES.some(f => f.id === id)) id = 'all';
@@ -76,6 +107,7 @@
     applyGridFilter();
     const fm = FAMILIES.find(f => f.id === id) || FAMILIES[0];
     $('#famNote').textContent = fm.note;
+    revealFilter($('#filters'));
     saveSoon();
   }
   function applyGridFilter() {
@@ -126,6 +158,18 @@
     f.favEl.setAttribute('aria-pressed', String(on));
     f.favEl.setAttribute('aria-label', (on ? 'Retirer ' : 'Ajouter ') + f.name + (on ? ' des favoris' : ' aux favoris'));
     f.favEl.title = on ? 'Retirer des favoris' : 'Ajouter aux favoris';
+    if (f.id === S.fontId) syncActiveStyle();
+  }
+  function syncActiveStyle() {
+    const f = currentFont();
+    if (!f || !$('#activeStyleName')) return;
+    const fm = famOf(f), on = isFav(f.id);
+    $('#activeStyleName').textContent = f.name;
+    $('#activeStyleFam').textContent = fm.ar || fm.fr || '';
+    const b = $('#activeStyleFav');
+    b.textContent = on ? '★' : '☆';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', (on ? 'Retirer ' : 'Ajouter ') + f.name + (on ? ' des favoris' : ' aux favoris'));
   }
   function toggleFav(id) {
     const i = S.favs.indexOf(id);
@@ -146,6 +190,18 @@
     imp.innerHTML = '<input type="file" id="fontFile" accept=".ttf,.otf,font/ttf,font/otf,application/font-sfnt" class="sr"><span class="plus" aria-hidden="true">+</span><strong>Importer une police</strong><span>Thuluth, Diwani, Maghribi… votre fichier .ttf ou .otf</span>';
     grid.appendChild(imp);
     $('#fontFile').addEventListener('change', onFontFile);
+    $('#activeStyleFav').addEventListener('click', () => toggleFav(S.fontId));
+    $('#activeStyleGo').addEventListener('click', () => {
+      const f = currentFont();
+      if (!f || !f.wrap) return;
+      query = ''; $('#q').value = '';
+      setFilter('all');
+      // Garder la carte sous l’en-tête, même quand l’aperçu mobile se réduit.
+      const panels = $('#panels'), head = $('.active-style');
+      const top = f.wrap.getBoundingClientRect().top - panels.getBoundingClientRect().top;
+      panels.scrollTop += top - parseFloat(getComputedStyle(panels).paddingTop) - head.offsetHeight - 10;
+      f.el.focus({ preventScroll: true });
+    });
     setFilter(S.filter);
     for (const f of FONTS) renderCard(f);
   }
@@ -218,7 +274,7 @@
     ensureFont(f, true).then(() => { updateWeightUI(); scheduleBench(); }).catch(() => scheduleBench());
     updateWeightUI(); scheduleBench(); changed();
   }
-  function syncCardSelection() { $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId))); }
+  function syncCardSelection() { $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId))); syncActiveStyle(); }
   const currentFont = () => fontById(S.fontId);
 
   // ------------------------------------------------------------------ polices importées

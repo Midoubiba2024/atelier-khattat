@@ -8,17 +8,19 @@
     if (!sc || sc.empty) return null;
     try { return await rasterBlob(sc, 'png', Math.min(1, 360 / Math.max(sc.W, sc.H))); } catch (e) { return null; }
   }
-  function stateForSave() { const o = {}; for (const k of Object.keys(S)) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.stringify(o); }
+  function stateForSave() { return snapshot(); }
   async function saveDesign(name) {
-    const f = currentFont();
+    const f = currentFont(), state = stateForSave();
     const nm = String(name || '').trim() || (S.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'Création') + ' · ' + (f ? f.name : '');
-    const rec = { id: 'd' + Date.now(), name: nm.slice(0, 80), date: Date.now(), state: stateForSave(), thumb: await thumbBlob(), bg: S.bg.type === 'image' && bgImage ? bgImage.blob || null : null, bgName: bgImage ? bgImage.name : '' };
+    const rec = { id: 'd' + Date.now(), name: nm.slice(0, 80), date: Date.now(), state, bg: S.bg.type === 'image' && bgImage ? bgImage.blob || null : null, bgName: bgImage ? bgImage.name : '', thumb: await thumbBlob() };
     try { await IDB.put('designs', rec); }
-    catch (e) { status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true); return; }
+    catch (e) { status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true); return false; }
     designs.unshift(rec);
+    savedDesign = rec; syncWorkState();
     syncDesignsCount();
     if (dDlg.open) renderDesigns();
     status('« ' + rec.name + ' » est enregistrée dans Mes créations.');
+    return true;
   }
   let dUrls = [];
   function renderDesigns() {
@@ -43,6 +45,7 @@
       del.addEventListener('click', () => confirmClick(del, 'Confirmer ?', async () => {
         await IDB.del('designs', d.id);
         designs = designs.filter(x => x.id !== d.id);
+        if (savedDesign?.id === d.id) { savedDesign = null; syncWorkState(); }
         syncDesignsCount(); renderDesigns();
       }));
       g.appendChild(c);
@@ -55,6 +58,7 @@
     else clearBgImage();
     commitHist();
     replaceState(o);
+    savedDesign = d; syncWorkState();
     await saveBgImage();
     commitHist();
     if (o.fontId && !fontById(o.fontId)) status('La police de cette création n’est plus dans la galerie : un autre style est utilisé.', true);
@@ -98,6 +102,7 @@
     clearBgImage();
     await saveBgImage();
     replaceState(o);
+    savedDesign = null; syncWorkState();
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
     if (o.fontId && !fontById(o.fontId)) status('Création importée, mais sa police (importée sur l’autre appareil) n’est pas ici : un autre style est utilisé.', true);

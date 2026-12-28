@@ -51,6 +51,7 @@ const { launch, BASE } = require('./env');
   // 4. variations : six propositions, appliquées en un clic
   await page.fill('#txt', 'وقل رب زدني علما'); await settle(400);
   await page.click('#tool-modeles'); await settle(300);
+  await page.click('#modelBlocks summary');
   await page.click('#variBtn');
   await page.waitForFunction(() => [...document.querySelectorAll('#vgrid .mc-art')].filter(a => a.querySelector('svg')).length === 6, null, { timeout: 40000 }).catch(() => {});
   const nv = await page.$$eval('#vgrid .mc', c => [c.length, c.filter(x => x.querySelector('.mc-art svg')).length, new Set(c.map(x => x.querySelector('.mc-name').textContent)).size]);

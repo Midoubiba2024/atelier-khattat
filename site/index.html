@@ -715,6 +715,66 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .ctl input[type=range]{height:30px}
   .space{min-height:34px}
 }
+/* Parcours : style actif, modèles rapides, filtres défilants et état du travail */
+.active-style{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet)}
+.active-style-name{font-weight:700;overflow-wrap:anywhere}
+.active-style-fam{display:block;color:var(--muted);font:400 1rem/1.35 var(--ar)}
+.active-style .fav{position:static;width:44px;height:44px;color:var(--gold-text)}
+#grid .card{scroll-margin-top:90px}
+.active-style .mini{white-space:nowrap}
+.quick-models{display:flex;flex-direction:column;gap:8px}
+.quick-models .strip-head h3{margin:0;font:700 1rem/1.2 var(--display)}
+.quick-models .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.quick-models .mc-apply{padding-bottom:6px}
+.quick-models .mc-name{padding:0 6px;font-size:.78rem}
+.quick-models .mc-note,.quick-models .mc-tags{display:none}
+.linkbtn{border:0;background:none;color:var(--lapis);padding:4px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 3px 5px;scrollbar-width:thin;scroll-padding-inline:4px}
+.filters.has-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.filters.at-end{-webkit-mask-image:none;mask-image:none}
+.filters .chip{flex:none;min-height:34px}
+.filters .chip .n{opacity:1}
+.filters:has(:focus-visible){mask-image:none}
+.more-menu :focus-visible{outline-color:var(--bench-gold)}
+.model-options{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:0 12px}
+.model-options>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.model-options>summary::after{content:"＋";margin-left:auto;color:var(--lapis)}
+.model-options[open]>summary::after{content:"−"}
+.model-options[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:12px;padding-top:4px}
+.model-options>.vari,.model-options>.gtools{margin-block:12px}
+.model-options .vari{border:0;padding:0}
+#tool-plus,.more-menu{display:none}
+.pvbar>.work-state{font-size:.76rem;color:var(--bench-muted);white-space:nowrap}
+.mobile-meta{display:none}
+.qdl .meta{flex:1 1 auto;align-items:center}
+.qdl .qdl-b{flex:none}
+.usage-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.usage-choices button{border-color:var(--bench-gold)}
+.usage-choices button b{font-size:.95rem}
+@media (max-width:639px){
+  .top{gap:4px}
+  .space-sel{width:96px;max-width:96px;padding:0 20px 0 7px;font-size:.76rem;background-position:right 5px center}
+  .top-acts{gap:2px}
+  .top-acts .tb{min-width:34px;height:44px;padding:0 7px}
+  .top-acts #saveBtn{display:inline-flex;min-width:44px}
+  #tool-plus{display:flex}
+  .rail{-webkit-mask-image:none;mask-image:none;padding-inline:3px}
+  .rt{min-height:52px}
+  .more-menu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(112px,1fr));gap:4px;position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:12;padding:7px;border:1px solid var(--bench-rule);border-radius:14px;background:var(--bench);box-shadow:0 8px 24px var(--lift)}
+  .more-menu .rt{min-width:112px;min-height:52px;padding:7px 10px}
+  .more-menu .rt:last-child{grid-column:1/-1}
+  #tool-plus[aria-expanded="true"],#tool-plus[data-active="true"]{color:var(--bench);background:var(--bench-gold)}
+  .pvbar>.work-state{display:none}
+  #pn-forme>.pn-head,#pn-effets>.pn-head,#pn-cadre>.pn-head,#pn-fond>.pn-head,#pn-format>.pn-head{position:sticky;top:0;z-index:3;background:var(--paper)}
+  .mobile-meta{display:flex;flex-direction:column;justify-content:center;gap:0;min-height:40px;font-size:.78rem;color:var(--bench-muted)}
+  .mobile-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+  #mobileFont{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--bench-ink)}
+  #mobileDims{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mobile-meta>.work-state{font-size:.76rem}
+  .quick-models .mc-name{overflow-wrap:anywhere}
+  .xdlg .dlg{padding:16px 14px}
+}
+@media (max-width:340px){.top{padding-inline:8px}.brand-mark{width:42px}.space-sel{width:84px;max-width:84px}.top-acts .tb{min-width:32px;padding-inline:5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -742,7 +802,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     <div class="top-acts" id="topActs">
       <button class="tb" id="undoBtn" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
       <button class="tb" id="redoBtn" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-      <button class="tb" id="saveBtn" type="button" title="Enregistrer dans Mes créations"><svg viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
+      <button class="tb" id="saveBtn" type="button" title="Enregistrer dans Mes créations" aria-label="Enregistrer dans Mes créations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h10l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
       <button class="tb primary" id="dlOpen" type="button" aria-label="Télécharger"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>Télécharger</span></button>
     </div>
   </header>
@@ -758,7 +818,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <button class="rt" role="tab" type="button" id="tool-cadre" aria-controls="pn-cadre" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.2"/></svg><span>Cadre</span><span class="dot-on" id="frDot" hidden></span></button>
       <button class="rt" role="tab" type="button" id="tool-fond" aria-controls="pn-fond" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.2"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="16" cy="8.8" r="1.6"/></svg><span>Fond</span></button>
       <button class="rt" role="tab" type="button" id="tool-format" aria-controls="pn-format" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v13.5a.5.5 0 0 0 .5.5H21"/><path d="M3 7h13.5a.5.5 0 0 1 .5.5V21"/></svg><span>Format</span></button>
+      <button class="rt" type="button" id="tool-plus" aria-expanded="false" aria-controls="moreMenu" aria-label="Plus d’outils"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Plus</span></button>
     </nav>
+    <nav class="more-menu" id="moreMenu" role="tablist" aria-label="Autres outils" aria-orientation="vertical" hidden></nav>
 
     <section class="panels" id="panels" aria-label="Réglages">
       <div class="pn" role="tabpanel" id="pn-texte" aria-labelledby="tool-texte">
@@ -774,19 +836,26 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <span id="samples" class="tools"></span>
         </div>
         <div id="kbd" class="kbd" hidden></div>
+        <section class="quick-models" aria-labelledby="quickModelsTitle">
+          <div class="strip-head"><h3 id="quickModelsTitle">Modèles rapides</h3><button class="linkbtn" id="quickModelsAll" type="button">Tous les modèles</button></div>
+          <div class="mgrid" id="quickGrid"></div>
+        </section>
         <div class="tk" role="group" aria-labelledby="tkLbl">
           <span class="label" id="tkLbl">Tashkīl <bdi lang="ar">التشكيل</bdi> :</span>
           <button class="chip" id="tkToggle" type="button" hidden>Ajouter le tashkīl</button>
           <button class="chip ai" id="tkAuto" type="button" hidden>✦ Vocaliser automatiquement</button>
           <button class="chip" id="tkStop" type="button" hidden>Arrêter</button>
           <button class="chip" id="tkEdit" type="button" aria-expanded="false" aria-controls="tkPanel">Éditer lettre par lettre</button>
+          <button class="chip" id="tkLevelsToggle" type="button" aria-expanded="false" aria-controls="tkLevelsBlock">Niveaux du tashkīl</button>
         </div>
         <p class="tk-status" id="tkStatus" role="status" aria-live="polite"></p>
-        <div class="tk-lv" role="group" aria-labelledby="tkLvLbl">
-          <span class="label" id="tkLvLbl">Niveau du tashkīl :</span>
-          <span class="tk-lv-chips" id="tkLevels"></span>
+        <div id="tkLevelsBlock" hidden>
+          <div class="tk-lv" role="group" aria-labelledby="tkLvLbl">
+            <span class="label" id="tkLvLbl">Niveau du tashkīl :</span>
+            <span class="tk-lv-chips" id="tkLevels"></span>
+          </div>
+          <div class="tk-lv-note" id="tkLvNote"></div>
         </div>
-        <div class="tk-lv-note" id="tkLvNote"></div>
         <div id="tkPanel" class="tkpanel" hidden>
           <div class="tk-letters" id="tkLetters" dir="rtl" role="listbox" aria-label="Lettres du texte"></div>
           <div class="tk-marks" id="tkMarks" role="group" aria-label="Signes de la lettre choisie"></div>
@@ -831,6 +900,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       </div>
       <div class="pn" role="tabpanel" id="pn-styles" aria-labelledby="tool-styles" hidden>
         <div class="pn-head"><h2>Styles d’écriture</h2><span class="n" id="styleCount"></span></div>
+        <section class="active-style" aria-label="Style actif">
+          <div><span class="active-style-name" id="activeStyleName"></span><span class="active-style-fam" id="activeStyleFam" lang="ar"></span></div>
+          <button class="fav" id="activeStyleFav" type="button" aria-label="Ajouter le style actif aux favoris">☆</button>
+          <button class="mini" id="activeStyleGo" type="button">Voir dans la liste</button>
+        </section>
         <div class="gtools">
           <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" id="q" placeholder="Rechercher : kufi, thuluth, gras, Amiri…" aria-label="Rechercher un style" autocomplete="off"></div>
           <label class="check-l"><input type="checkbox" id="cardColors"> Aperçus en couleurs</label>
@@ -843,6 +917,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       </div>
       <div class="pn" role="tabpanel" id="pn-modeles" aria-labelledby="tool-modeles" hidden>
         <div class="pn-head"><h2>Modèles de tableaux</h2><span class="n" id="modelCount"></span></div>
+        <details class="model-options" id="modelBlocks">
+          <summary>Variations et options des modèles</summary>
         <div class="vari">
           <div class="vari-head"><div><h3>✦ Variations de votre phrase</h3><p class="hint">Des mises en page tirées au sort parmi les écritures, les ambiances et les formes de l’atelier.</p></div><button class="chip ai" id="variBtn" type="button">Proposer des variations</button></div>
           <div class="mgrid vgrid" id="vgrid" hidden></div>
@@ -852,6 +928,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <div class="lseg" id="mdSrc" role="group" aria-label="Texte des aperçus"></div>
           <button class="chip" id="saveModelBtn" type="button">Enregistrer le style actuel comme modèle</button>
         </div>
+        </details>
         <div class="filters" id="mdFilters" role="group" aria-label="Thèmes des modèles"></div>
         <p class="famnote" id="mdNote"></p>
         <div class="mgrid" id="mgrid"></div>
@@ -984,6 +1061,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     <section class="bench stagearea" id="bench" aria-label="Aperçu">
       <div class="pvbar" role="toolbar" aria-label="Outils de l’aperçu">
         <div class="pvgrp pvfont"><span class="pvf" id="benchFont"></span><button class="mini" type="button" id="removeFontBtn" hidden>Retirer cette police</button></div>
+        <span class="work-state" id="workState">Brouillon</span>
         <div class="pvgrp pvzoom">
           <button class="ib" id="zoomOut" type="button" aria-label="Zoom arrière" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
           <button class="zval" id="zoomVal" type="button" title="Taille réelle (100 %)">100 %</button>
@@ -1003,17 +1081,15 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         <p class="msg" id="pvMsg">Préparation du moteur d'écriture…</p>
         <span class="pvnote" id="pvNote" hidden></span>
       </div>
-      <div class="qdl" id="qdl">
-        <span class="qdl-t"><span class="badge">Vectoriel</span>Net à toutes les tailles, de la carte de visite à l’enseigne</span>
-        <div class="qdl-b">
-          <button type="button" data-x="svg">SVG</button>
-          <button type="button" data-x="pdf">PDF</button>
-          <button type="button" data-x="zip">Pack EPS · DXF · tout</button>
-          <button type="button" class="ghost" id="qdlMore">Autres formats ↓</button>
-        </div>
-        <p class="qdl-hint" id="dlHint" hidden>Cette fenêtre n’enregistre pas les fichiers elle-même : un clic sur un format vous propose de le récupérer depuis votre navigateur ou de le copier.</p>
+      <div class="mobile-meta" id="mobileMeta">
+        <div class="mobile-line"><span id="mobileFont"></span><span id="mobileDims"></span></div>
+        <span class="work-state" id="workStateMobile">Brouillon</span>
       </div>
-      <div class="meta" id="meta"></div>
+      <div class="qdl" id="qdl">
+        <div class="meta" id="meta"></div>
+        <div class="qdl-b"><button type="button" class="ghost" id="qdlMore">Télécharger</button></div>
+        <p class="qdl-hint" id="dlHint" hidden>Cette fenêtre n’enregistre pas les fichiers elle-même : choisissez un format pour le récupérer depuis votre navigateur ou le copier.</p>
+      </div>
       <div class="alert" id="overflow" hidden><span>Le texte dépasse du format choisi.</span><button type="button" id="fitBtn2">Ajuster la taille</button></div>
       <div class="alert" id="missing" hidden></div>
     </section>
@@ -1149,6 +1225,15 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   <div class="dlg">
     <div class="xhead"><h2 id="xTitle">Télécharger</h2><button class="close" type="button" id="exportClose">Fermer</button></div>
     <div class="export" id="exportBox">
+      <section aria-labelledby="hUsage">
+        <h4 id="hUsage">Pour quel usage ?</h4>
+        <div class="dl usage-choices">
+          <button type="button" data-x="png"><b>Image pour partager</b><small>PNG · messages et réseaux sociaux</small></button>
+          <button type="button" data-x="pdf"><b>Impression</b><small>PDF · net à toutes les tailles</small></button>
+          <button type="button" data-x="cut"><b>Découpe</b><small>SVG · contours fusionnés</small></button>
+          <button type="button" data-x="dxf"><b>Gravure</b><small>DXF · dimensions en millimètres</small></button>
+        </div>
+      </section>
       <section class="vec" aria-labelledby="hVec">
         <div class="vec-head"><span class="badge">Vectoriel</span><h4 id="hVec">Qualité parfaite à toutes les tailles</h4></div>
         <p class="hint">Des contours mathématiques, sans pixels : agrandissez sans limite, de la carte de visite à l’enseigne ou à la façade, sans jamais de flou.</p>
@@ -1174,6 +1259,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         <h4 id="hMore">Découpe, comparaison et partage</h4>
         <div class="dl dl4">
           <button type="button" data-x="cut">SVG découpe<small>contours fusionnés</small></button>
+          <button type="button" data-x="dxf">DXF<small>gravure en millimètres</small></button>
           <button type="button" data-x="copy" id="copyBtn">Copier l’image<small>presse-papiers</small></button>
           <button type="button" data-x="sheet">Planche PDF<small id="sheetSub">styles favoris</small></button>
           <button type="button" data-x="batch">Lot .zip<small id="batchSub">SVG + PNG par style</small></button>
@@ -1245,7 +1331,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <button class="btn" type="button" id="imRetry" hidden>Relancer l’analyse</button>
       <button class="btn" type="button" id="imStop" hidden>Arrêter</button>
     </div>
-    <p class="note-line">L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.</p>
+    <p class="note-line" id="imNote">L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.</p>
     <button class="close" type="button" id="imClose">Fermer</button>
   </div>
 </dialog>
@@ -5437,7 +5523,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
  "kawkabmono": "Copyright (c) 2015, Abdullah Arif (abdullah.a@gmail.com), with Reserved Font Name 'Kawkab Mono'."
 };
   // versions de l'atelier (versions.json, la plus récente en premier)
-  const VERSIONS = [{"v":"7.64","date":"2026-12-28","level":"minime","notes":["Votre photo de fond est conservée dans le brouillon et restaurée quand vous rouvrez l’atelier.","Les réglages, les vignettes choisies et les noms des dégradés sont plus lisibles dans les thèmes clair et sombre.","Dans Apprendre, les figures restent lisibles en thème sombre et les actions de l’atelier sont masquées.","Sur téléphone, le sélecteur de fond tient sur une ligne et une seule icône de téléchargement est affichée."]},{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
+  const VERSIONS = [{"v":"8.64","date":"2026-12-28","level":"grande","notes":["Essayez six modèles avec votre phrase directement dans Texte. Annuler vous ramène à votre composition.","Sur téléphone, retrouvez les outils dans la barre du bas et le menu Plus. Le style et les dimensions restent visibles.","Retrouvez votre style actif et parcourez les filtres sur une ligne. Les options des modèles et les niveaux du tashkīl se déplient au besoin.","Choisissez un téléchargement selon votre usage. Enregistrez une copie avec Ctrl+S ou Cmd+S et voyez si vous avez modifié votre création."]},{"v":"7.64","date":"2026-12-28","level":"minime","notes":["Votre photo de fond est conservée dans le brouillon et restaurée quand vous rouvrez l’atelier.","Les réglages, les vignettes choisies et les noms des dégradés sont plus lisibles dans les thèmes clair et sombre.","Dans Apprendre, les figures restent lisibles en thème sombre et les actions de l’atelier sont masquées.","Sur téléphone, le sélecteur de fond tient sur une ligne et une seule icône de téléchargement est affichée."]},{"v":"7.63","date":"2026-10-17","level":"minime","notes":["Figures : la bordure fait le tour des pointes d’un trait régulier (proue et poupe de la barque, cornes du croissant, sommet de la voile), et les petits anneaux (lampe, lanterne, œil des figures) sont bien ronds."]},{"v":"7.62","date":"2026-10-17","level":"moyenne","notes":["Nouvelle série de modèles « Figures » : votre phrase remplit une barque, un poisson, un oiseau, un papillon, une mosquée, une lampe de mosquée, une lanterne, un vase, un croissant, une étoile à huit branches, un arbre, une tulipe ou une grenade.","Dans « Remplir une forme », choisissez une de ces 13 figures : la bordure dessine sa silhouette et ses détails la complètent (mât, queue, nageoires, minarets, chaînes…). Tournez-la vers la gauche ou la droite, ou retirez les détails.","Les figures se remplissent sur toute leur hauteur : l’atelier choisit le découpage des lignes qui couvre le mieux la silhouette, sans ligne minuscule.","Le papillon reflète la phrase d’une aile à l’autre ; deux oiseaux tournés l’un vers l’autre, avec la composition « Miroir », forment des oiseaux affrontés.","Les variations proposent aussi des figures."]},{"v":"7.52","date":"2026-10-15","level":"moyenne","notes":["Tashkīl en 8 niveaux : complet, sans soukoun, partiel, sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Votre texte garde toujours son tashkīl complet : changer de niveau ne perd rien.","Les versets copiés de tanzil.net ou de quran.com sont reconnus : tanwīn, lettres muettes et signes de récitation restent justes à chaque niveau.","Pour chaque niveau, l’atelier explique ce qu’il garde et montre votre phrase telle qu’elle sera dessinée.","« Compléter le tashkīl » vocalise en entier un texte de la bibliothèque qui n’en a qu’une partie (أهلاً وسهلاً devient أَهْلًا وَسَهْلًا).","Les boutons « Retirer » et « Remettre le tashkīl » sont remplacés par les niveaux « Aucun » et « Complet »."]},{"v":"7.42","date":"2026-10-15","level":"minime","notes":["Le numéro de version s’affiche sous le nom de l’atelier ; un clic dessus montre les nouveautés de chaque version, et une pastille signale une version pas encore vue."]},{"v":"7.41","date":"2026-10-15","level":"grande","notes":["Téléphones et tablettes : l’atelier tient dans l’écran, l’aperçu se réduit quand on descend dans les réglages, les 9 outils restent visibles ; aperçu et réglages côte à côte en paysage.","Aperçu : repères (axes, tiers, marges), vignette de navigation au zoom avant, zoom animé ; ce qui dépasse du format reste visible en dézoomant.","Format fixe : la taille s’ajuste toute seule après un changement de forme (le panneau hilye ne déborde plus).","Légende en lettres latines sous la calligraphie : prénom, traduction.","Variations : six mises en page de votre phrase tirées au sort.","Partage : un lien qui ouvre la création sur n’importe quel appareil."]},{"v":"6.41","date":"2026-10-15","level":"minime","notes":["Tashkīl : un seul bouton pour le retirer, le remettre ou l’ajouter ; les textes de la bibliothèque et des modèles sont vocalisés."]},{"v":"6.4","date":"2026-10-15","level":"moyenne","notes":["Nouvelles compositions : tughra, médaillon ailé et panneau hilye ; effet « lettres semées » ; 4 modèles (86 en tout)."]},{"v":"6.3","date":"2026-10-15","level":"moyenne","notes":["Section « Apprendre à écrire » : les lettres dans sept écritures, l’étude d’une lettre avec un tracé noté, les genres de composition, la feuille d’exercice."]},{"v":"6.2","date":"2026-10-15","level":"moyenne","notes":["Compositions par lignes : remplir une forme, anneaux, mosaïque, kaléidoscope ; 18 modèles."]},{"v":"6.1","date":"2026-10-15","level":"grande","notes":["Nouvelle interface : barre d’outils, un panneau à la fois, aperçu toujours visible ; fenêtre « Télécharger »."]},{"v":"5.1","date":"2026-10-15","level":"","notes":["Première mise en ligne : 195 styles d’écriture, 64 modèles, tashkīl, exports vectoriels (SVG, PDF, EPS, DXF)."]}];
   const APP_VERSION = VERSIONS.length ? VERSIONS[0].v : '';
   // licences autres que la SIL Open Font License
   const LICNAME = {
@@ -6073,11 +6159,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       fillShape: 'oval', face: 'right', decor: 'on', wrap: 'auto', fratio: 100, grow: 40, stretch: 10, lead: 18, center: 1, rgap: 14, rfill: 'on', rlines: 'none', tile: 'capsule', title: 'top', palette: 'pastel', cols: 0, tgap: 10, swash: 'on' },
     phys: { on: false, value: 60, unit: 'cm' },
     // réglages d'interface (hors historique)
-    scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine',
+    scale: 2, filter: 'all', tab: 'ecr', tool: 'texte', favs: [], cardColors: false, pvBg: 'check', dims: false, guides: false, gtab: 'styles', mdTheme: 'all', mdSrc: 'mine', mdOptionsOpen: false,
     // dernier texte vocalisé dont le tashkīl a été retiré par une version précédente (pour « Remettre le tashkīl »)
     tkBackup: ''
   };
-  const UI_KEYS = ['scale', 'filter', 'tab', 'tool', 'favs', 'cardColors', 'pvBg', 'dims', 'guides', 'gtab', 'mdTheme', 'mdSrc', 'tkBackup'];
+  const UI_KEYS = ['scale', 'filter', 'tab', 'tool', 'favs', 'cardColors', 'pvBg', 'dims', 'guides', 'gtab', 'mdTheme', 'mdSrc', 'mdOptionsOpen', 'tkBackup'];
   const FX_OFF = clone(DEFAULT.fx);
 
   function normHex(v) {
@@ -6210,7 +6296,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   }
   function saveBgImage() {
     if (bgImage && bgImage.blob) {
-      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).catch((e) => {
+      return IDB.put('state', { id: BG_IMAGE_STORE, blob: bgImage.blob, name: bgImage.name || 'photo' }).then(() => { photoFailed = false; syncWorkState(); }).catch((e) => {
+        photoFailed = true; syncWorkState();
         console.warn('IndexedDB image de fond :', e);
         status('La photo de fond n’a pas pu être enregistrée dans ce navigateur.', true);
       });
@@ -6225,8 +6312,25 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     } catch (e) { return clone(DEFAULT); }
   }
   const S = loadState();
-  let saveT = 0;
-  function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } }, 300); }
+  let saveT = 0, draftStored = null, savedDesign = null, photoFailed = false;
+  function syncWorkState() {
+    const failed = draftStored === false || (S.bg.type === 'image' && photoFailed);
+    let msg = failed ? 'Brouillon non gardé sur cet appareil' : draftStored ? 'Brouillon gardé sur cet appareil' : 'Brouillon';
+    if (savedDesign) {
+      const same = snapshot() === savedDesign.state && (S.bg.type !== 'image' || bgImage?.blob === savedDesign.bg);
+      msg = same ? 'Enregistrée' : 'Modifiée depuis l’enregistrement' + (failed ? ' · brouillon non gardé' : '');
+    }
+    for (const el of [$('#workState'), $('#workStateMobile')]) if (el.textContent !== msg) el.textContent = msg;
+  }
+  function saveSoon() {
+    if (savedDesign) syncWorkState();
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try { localStorage.setItem(STORE, JSON.stringify(S)); draftStored = true; }
+      catch (e) { draftStored = false; }
+      syncWorkState();
+    }, 300);
+  }
 
   // ------------------------------------------------------------------ historique (annuler / rétablir)
   function snapshot() { const o = {}; for (const k of Object.keys(S)) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.stringify(o); }
@@ -6433,6 +6537,36 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
   let query = '';
+  function syncFilterScroll(box) {
+    if (!box) return;
+    const more = box.scrollWidth > box.clientWidth + 4;
+    box.classList.toggle('has-more', more);
+    box.classList.toggle('at-end', !more || box.scrollLeft + box.clientWidth >= box.scrollWidth - 4);
+  }
+  function revealFilter(box) {
+    if (!box || !box.clientWidth) return;
+    const b = box.querySelector('[aria-pressed="true"]');
+    if (b) {
+      const r = b.getBoundingClientRect(), br = box.getBoundingClientRect();
+      box.scrollLeft = Math.max(0, box.scrollLeft + r.left - br.left - (br.width - r.width) / 2);
+    }
+    syncFilterScroll(box);
+  }
+  function setupFilterScroll(box) {
+    if (box.dataset.scrollReady) { revealFilter(box); return; }
+    box.dataset.scrollReady = '1';
+    box.addEventListener('scroll', () => syncFilterScroll(box), { passive: true });
+    box.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const list = $$('button', box).filter(b => !b.hidden), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : e.key === 'ArrowRight' ? (i + 1) % list.length : (i + list.length - 1) % list.length;
+      list[n].focus(); list[n].click();
+    });
+    window.addEventListener('resize', () => revealFilter(box));
+    syncFilterScroll(box);
+  }
   function styleVisible(f) {
     const id = S.filter;
     const famOk = id === 'all' || (id === 'fav' ? isFav(f.id) : f.fam === id);
@@ -6452,6 +6586,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       box.appendChild(b);
     }
     $('#styleCount').textContent = FONTS.length;
+    setupFilterScroll(box);
   }
   function setFilter(id) {
     if (!FAMILIES.some(f => f.id === id)) id = 'all';
@@ -6460,6 +6595,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     applyGridFilter();
     const fm = FAMILIES.find(f => f.id === id) || FAMILIES[0];
     $('#famNote').textContent = fm.note;
+    revealFilter($('#filters'));
     saveSoon();
   }
   function applyGridFilter() {
@@ -6510,6 +6646,18 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     f.favEl.setAttribute('aria-pressed', String(on));
     f.favEl.setAttribute('aria-label', (on ? 'Retirer ' : 'Ajouter ') + f.name + (on ? ' des favoris' : ' aux favoris'));
     f.favEl.title = on ? 'Retirer des favoris' : 'Ajouter aux favoris';
+    if (f.id === S.fontId) syncActiveStyle();
+  }
+  function syncActiveStyle() {
+    const f = currentFont();
+    if (!f || !$('#activeStyleName')) return;
+    const fm = famOf(f), on = isFav(f.id);
+    $('#activeStyleName').textContent = f.name;
+    $('#activeStyleFam').textContent = fm.ar || fm.fr || '';
+    const b = $('#activeStyleFav');
+    b.textContent = on ? '★' : '☆';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', (on ? 'Retirer ' : 'Ajouter ') + f.name + (on ? ' des favoris' : ' aux favoris'));
   }
   function toggleFav(id) {
     const i = S.favs.indexOf(id);
@@ -6530,6 +6678,18 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     imp.innerHTML = '<input type="file" id="fontFile" accept=".ttf,.otf,font/ttf,font/otf,application/font-sfnt" class="sr"><span class="plus" aria-hidden="true">+</span><strong>Importer une police</strong><span>Thuluth, Diwani, Maghribi… votre fichier .ttf ou .otf</span>';
     grid.appendChild(imp);
     $('#fontFile').addEventListener('change', onFontFile);
+    $('#activeStyleFav').addEventListener('click', () => toggleFav(S.fontId));
+    $('#activeStyleGo').addEventListener('click', () => {
+      const f = currentFont();
+      if (!f || !f.wrap) return;
+      query = ''; $('#q').value = '';
+      setFilter('all');
+      // Garder la carte sous l’en-tête, même quand l’aperçu mobile se réduit.
+      const panels = $('#panels'), head = $('.active-style');
+      const top = f.wrap.getBoundingClientRect().top - panels.getBoundingClientRect().top;
+      panels.scrollTop += top - parseFloat(getComputedStyle(panels).paddingTop) - head.offsetHeight - 10;
+      f.el.focus({ preventScroll: true });
+    });
     setFilter(S.filter);
     for (const f of FONTS) renderCard(f);
   }
@@ -6602,7 +6762,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     ensureFont(f, true).then(() => { updateWeightUI(); scheduleBench(); }).catch(() => scheduleBench());
     updateWeightUI(); scheduleBench(); changed();
   }
-  function syncCardSelection() { $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId))); }
+  function syncCardSelection() { $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId))); syncActiveStyle(); }
   const currentFont = () => fontById(S.fontId);
 
   // ------------------------------------------------------------------ polices importées
@@ -6918,6 +7078,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (drawing) return;
     const f = currentFont();
     $('#benchFont').textContent = f ? f.name : '';
+    $('#mobileFont').textContent = f ? f.name : '';
     $('#removeFontBtn').hidden = !(f && f.user);
     if (!f || f.state !== 'ready') {
       lastScene = null;
@@ -6930,6 +7091,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (!prepared.trim() || sc.empty) {
       showMsg('Écrivez une phrase en arabe à gauche pour la voir ici.');
       $('#meta').innerHTML = '';
+      $('#mobileDims').textContent = '';
       $('#overflow').hidden = true; $('#missing').hidden = true;
       return;
     }
@@ -6955,6 +7117,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const W = sc.W, H = sc.H, k = S.scale, mpp = sc.mmPerPx, dpi = Math.round(25.4 * k / mpp);
     $('#meta').innerHTML = '<span><b>' + fmtDims(W * mpp, H * mpp) + '</b> · ' + nf0.format(W) + ' × ' + nf0.format(H) + ' px</span>' +
       '<span>Image ×' + k + ' : ' + nf0.format(Math.round(W * k)) + ' × ' + nf0.format(Math.round(H * k)) + ' px · ' + nf0.format(dpi) + ' ppp</span>';
+    $('#mobileDims').textContent = nf0.format(W) + ' × ' + nf0.format(H) + ' px';
     $('#scaleVal').textContent = nf0.format(Math.round(W * k)) + ' × ' + nf0.format(Math.round(H * k)) + ' px';
     updateShapeHint(sc);
     renderShapeThumbs();
@@ -7775,6 +7938,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     ensureFont(f, true).then(() => { updateWeightUI(); scheduleBench(); }).catch(() => scheduleBench());
     if (fxNeedsClipper() || S.frame.type !== 'none') ensureClipper().then(scheduleBench);
     renderModelsSoon();
+    renderQuickModelsSoon();
     saveSoon();
   }
 
@@ -7791,7 +7955,33 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       moods.appendChild(b);
     }
     // outils : un seul panneau ouvert à la fois, l'aperçu reste visible
-    const rail = $$('#rail .rt');
+    const rail = $$('#rail .rt[role="tab"]'), railEl = $('#rail'), moreMenu = $('#moreMenu'), plus = $('#tool-plus');
+    const MORE_TOOLS = ['forme', 'effets', 'cadre', 'fond', 'format'];
+    const MOBILE_MQ = window.matchMedia('(max-width:639px)');
+    function closeMore(focus) {
+      const wasOpen = !moreMenu.hidden;
+      moreMenu.hidden = true; plus.setAttribute('aria-expanded', 'false');
+      if (wasOpen && focus) plus.focus();
+    }
+    function openMore() {
+      moreMenu.hidden = false; plus.setAttribute('aria-expanded', 'true');
+      (moreMenu.querySelector('[aria-selected="true"]') || moreMenu.querySelector('.rt')).focus();
+    }
+    plus.addEventListener('click', () => { if (moreMenu.hidden) openMore(); else closeMore(true); });
+    document.addEventListener('pointerdown', e => { if (!moreMenu.hidden && !moreMenu.contains(e.target) && !plus.contains(e.target)) closeMore(false); });
+    function syncMobileTools() {
+      const mobile = MOBILE_MQ.matches;
+      closeMore(false);
+      if (mobile) railEl.appendChild(plus);
+      else plus.remove();
+      railEl.setAttribute('aria-orientation', STACK_MQ.matches ? 'horizontal' : 'vertical');
+      for (const id of TOOLS) {
+        const b = $('#tool-' + id);
+        if (mobile && MORE_TOOLS.includes(id)) moreMenu.appendChild(b);
+        else railEl.insertBefore(b, mobile ? plus : null);
+      }
+    }
+    MOBILE_MQ.addEventListener('change', syncMobileTools);
     const OLD_TABS = { ecr: 'texte', forme: 'forme', col: 'couleurs', fx: 'effets', cadre: 'cadre', bg: 'fond', fmt: 'format' };
     function showTool(id, focus) {
       if (!TOOLS.includes(id)) id = OLD_TABS[id] || 'texte';
@@ -7803,26 +7993,44 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         $('#' + t.getAttribute('aria-controls')).hidden = !on;
         if (on && focus) t.focus();
       }
+      plus.dataset.active = String(MORE_TOOLS.includes(id));
+      plus.setAttribute('aria-label', MORE_TOOLS.includes(id) ? 'Plus d’outils, ' + $('#tool-' + id + ' span').textContent : 'Plus d’outils');
       showGTab(id === 'modeles' ? 'models' : 'styles');
+      revealFilter(id === 'modeles' ? $('#mdFilters') : id === 'styles' ? $('#filters') : null);
       if (changedTool) $('#panels').scrollTop = 0;
       saveSoon();
     }
-    rail.forEach((t, i) => {
-      t.addEventListener('click', () => showTool(t.id.slice(5)));
+    rail.forEach(t => {
+      t.addEventListener('click', () => { showTool(t.id.slice(5)); if (MOBILE_MQ.matches && t.closest('#moreMenu')) closeMore(true); });
       t.addEventListener('keydown', e => {
-        const k = e.key;
+        const list = t.closest('#moreMenu') ? $$('#moreMenu .rt') : $$('#rail .rt');
+        const i = list.indexOf(t), k = e.key;
         let n = -1;
-        if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % rail.length;
-        else if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i + rail.length - 1) % rail.length;
+        if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % list.length;
+        else if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i + list.length - 1) % list.length;
         else if (k === 'Home') n = 0;
-        else if (k === 'End') n = rail.length - 1;
+        else if (k === 'End') n = list.length - 1;
+        else if (k === 'Escape' && t.closest('#moreMenu')) { e.preventDefault(); closeMore(true); return; }
         if (n < 0) return;
         e.preventDefault();
-        showTool(rail[n].id.slice(5), true);
+        const next = list[n];
+        if (next === plus) { plus.focus(); return; }
+        showTool(next.id.slice(5), true);
       });
+    });
+    moreMenu.addEventListener('focusout', e => {
+      if (!moreMenu.contains(e.relatedTarget) && e.relatedTarget !== plus) closeMore(false);
+    });
+    plus.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeMore(true); }
+      else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        showTool(['ArrowLeft', 'End'].includes(e.key) ? 'couleurs' : 'texte', true);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMore(); }
     });
     showTabRef = showTool;
     showToolRef = showTool;
+    syncMobileTools();
     // téléphone et tablette en portrait : l'aperçu se réduit quand on descend dans les réglages, et reprend
     // sa taille en haut du panneau (seuils écartés : pas de va-et-vient) ; seulement si le panneau est assez long
     const pnEl = $('#panels'), studioEl = $('#studio');
@@ -7833,9 +8041,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       const t = pnEl.scrollTop, room = pnEl.scrollHeight - pnEl.clientHeight;
       setCompact(compactPv ? t > 4 : t > 48 && room > 260);
     }, { passive: true });
-    STACK_MQ.addEventListener('change', () => setCompact(false));
-    // téléphone : la barre d'outils défile ; le fondu à droite disparaît quand on arrive au bout
-    const railEl = $('#rail');
+    STACK_MQ.addEventListener('change', () => {
+      setCompact(false);
+      railEl.setAttribute('aria-orientation', STACK_MQ.matches ? 'horizontal' : 'vertical');
+    });
     const railEnd = () => railEl.classList.toggle('at-end', railEl.scrollLeft + railEl.clientWidth >= railEl.scrollWidth - 4);
     railEl.addEventListener('scroll', railEnd, { passive: true });
     window.addEventListener('resize', railEnd);
@@ -7951,12 +8160,18 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#undoBtn').addEventListener('click', undo);
     $('#redoBtn').addEventListener('click', redo);
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !moreMenu.hidden) { e.preventDefault(); closeMore(true); return; }
       if (e.key === 'Escape' && drawing) { stopDraw(); scheduleBench(); return; }
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
+      const k = e.key.toLowerCase();
+      if (k === 's' && !e.shiftKey && !e.altKey && !$('#studio').hidden && !$('dialog[open]')) {
+        e.preventDefault();
+        if (!e.repeat) saveDesign('');
+        return;
+      }
       const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number)$/.test(t.type)));
       if (typing) return;
-      const k = e.key.toLowerCase();
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
     });
@@ -7996,7 +8211,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   let textT = 0;
   function textChanged(now) {
     clearTimeout(textT);
-    const run = () => { prepareText(); renderAllCards(); updateTextUI(); buildLineInkUI(); scheduleBench(); saveSoon(); record(); renderModelsSoon(); if (tkOpen()) buildTashkilPanel(); };
+    const run = () => { prepareText(); renderAllCards(); updateTextUI(); buildLineInkUI(); scheduleBench(); saveSoon(); record(); renderModelsSoon(); renderQuickModelsSoon(); if (tkOpen()) buildTashkilPanel(); };
     if (now) run(); else textT = setTimeout(run, 110);
   }
   txt.value = S.text;
@@ -8138,7 +8353,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     return out;
   }
   const joinClusters = cs => cs.map(c => c.base + c.marks).join('');
-  let tkSel = -1;
+  let tkSel = -1, tkLevelsUserOpen = false;
   const tkOpen = () => !$('#tkPanel').hidden;
   function tkStatus(msg, kind) { const el = $('#tkStatus'); el.textContent = msg || ''; el.className = 'tk-status' + (kind ? ' ' + kind : ''); }
   function buildTashkilPanel() {
@@ -8226,6 +8441,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     none.addEventListener('click', () => setMark('none'));
     mk.appendChild(none);
     $('#tkEdit').addEventListener('click', () => showTkPanel($('#tkPanel').hidden));
+    $('#tkLevelsToggle').addEventListener('click', () => { tkLevelsUserOpen = !tkLevelsUserOpen; syncTkLevels(); });
     $('#tkToggle').addEventListener('click', tkToggle);
     $('#tkAuto').addEventListener('click', autoTashkil);
     $('#tkStop').addEventListener('click', () => { if (tkCtl) tkCtl.abort(); });
@@ -8238,6 +8454,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     $('#tkPanel').hidden = !open;
     $('#tkEdit').setAttribute('aria-expanded', String(open));
     if (open) { buildTashkilPanel(); const b = $('#tkLetters .tkl[aria-selected="true"]'); if (b) b.focus(); }
+    syncTkLevels();
   }
 
   // ------------------------------------------------------------------ tashkīl : niveaux, ajouter, compléter
@@ -8291,7 +8508,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (!box || !box.children.length) return;
     syncSeg(box, S.tkLevel);
     const L = TK_LEVELS.find(l => l[0] === S.tkLevel) || TK_LEVELS[0];
-    const has = K.hasTashkil(S.text);
+    const has = K.hasTashkil(S.text), show = has || tkLevelsUserOpen || tkOpen();
+    $('#tkLevelsBlock').hidden = !show;
+    $('#tkLevelsToggle').hidden = has || tkOpen();
+    $('#tkLevelsToggle').setAttribute('aria-expanded', String(show));
     let html = '<p><b>' + L[1] + '</b> · <span lang="ar">' + L[2] + '</span> — ' + L[3] + '</p>';
     if (has) {
       html += '<p class="tk-ex"><span>Votre texte :</span> <span class="tk-sample" lang="ar" dir="rtl">' + esc(tkSample(K.tashkilLevel(S.text, S.tkLevel))) + '</span></p>';
@@ -8702,6 +8922,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         const sc = await exportScene();
         const ok = !!window.ClipperLib;
         await saveFile(base + '-decoupe.svg', new Blob([KX.sceneToCutSVG(sc, '#000000')], { type: 'image/svg+xml' }), ok ? cutNote(sc) : 'Contours non fusionnés : la bibliothèque de fusion n’a pas pu être chargée.');
+      } else if (kind === 'dxf') {
+        status('Création du DXF…');
+        const sc = await exportScene();
+        await saveFile(base + '-decoupe.dxf', new Blob([KX.sceneToDXF(sc)], { type: 'application/dxf' }), cutNote(sc));
       } else if (kind === 'zip') {
         status('Préparation du pack vectoriel…');
         const sc = await exportScene();
@@ -9011,14 +9235,22 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     drawVariations();
   }
   function applyModel(m, withExample) {
+    commitHist();
     const keepText = S.text;
     const st = lookInto(clone(S), m.look);
     st.text = withExample && m.ex ? m.ex : keepText;
     replaceState(st);
+    // Le modèle et son ajustement automatique forment une seule étape d’historique.
     commitHist();
-    // format fixe : la taille s'ajuste au cadre une fois la police chargée
     const f = currentFont();
-    if (S.format.id !== 'auto' && f) ensureFont(f, true).then(() => { fitToFormat(); }).catch(() => {});
+    if (S.format.id !== 'auto' && f) {
+      const applied = hist[hpos];
+      ensureFont(f, true).then(() => {
+        if (hist[hpos] !== applied || snapshot() !== applied) return;
+        fitToFormat();
+        hist[hpos] = snapshot();
+      }).catch(() => {});
+    }
     status(m.variation ? 'Variation appliquée : ' + m.name + ', ' + m.note + '. Tout reste réglable ; « Annuler » revient en arrière.'
       : 'Modèle « ' + m.name + ' » appliqué' + (withExample ? ' avec son exemple' : ' à votre phrase') + '. Tout reste réglable ; « Annuler » revient en arrière.');
   }
@@ -9063,7 +9295,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         if (!card.isConnected) continue;
         if (fxLookNeedsClipper(m.look)) await ensureClipper();
         try {
-          const sc = modelScene(m, previewText(m));
+          const sc = modelScene(m, card._quick ? (S.text.trim() ? S.text : 'الخط العربي') : previewText(m));
           card._dirty = false;
           art.innerHTML = sc && !sc.empty ? KX.sceneToSVG(sc, { inline: true, idPrefix: 'md' + (++mdSeq) }) : '';
         } catch (e) { console.warn(e); card._dirty = false; art.innerHTML = ''; }
@@ -9072,9 +9304,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     } finally { mBusy = false; }
   }
   const fxLookNeedsClipper = L => !!(L.fx && (L.fx.weight || (L.fx.hollow && L.fx.hollow.on) || (L.fx.outline && L.fx.outline.on) || (L.fx.extrude && L.fx.extrude.on))) || !!(L.frame && L.frame.type && L.frame.type !== 'none');
-  function modelCard(m) {
+  function modelCard(m, quick) {
     const w = document.createElement('div');
-    w.className = 'mc';
+    w.className = 'mc' + (quick ? ' quick' : '');
     w.dataset.id = m.id;
     const fmtL = (FORMATS.find(x => x.id === (m.look.format || 'auto')) || FORMATS[0]).label;
     w.innerHTML = '<button type="button" class="mc-apply"><span class="mc-art"><span class="sk"></span></span><span class="mc-name"></span><span class="mc-note"></span><span class="mc-tags"><span></span><span></span></span></button><div class="mc-acts"><button type="button" data-a="ex">Avec l’exemple</button></div>';
@@ -9093,10 +9325,29 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       w.querySelector('.mc-acts').appendChild(del);
       if (m.refUrl) { const img = document.createElement('img'); img.className = 'mc-ref'; img.src = m.refUrl; img.alt = 'Image d’origine'; w.appendChild(img); }
     }
-    w._m = m; w._dirty = true;
+    w._m = m; w._dirty = true; w._quick = !!quick;
+    if (quick) w.querySelector('.mc-acts').remove();
     if (mio) mio.observe(w); else queueModel(w);
     return w;
   }
+  const QUICK_IDS = ['levha', 'shamsa', 'pyramide', 'fig-papillon', 'prenom-neon', 'zellige'];
+  let quickKey = '', quickT = 0;
+  function buildQuickModels() {
+    const g = $('#quickGrid');
+    for (const id of QUICK_IDS) {
+      const m = allModels().find(x => x.id === id);
+      if (m) g.appendChild(modelCard(m, true));
+    }
+    quickKey = [S.text, S.tkLevel].join('|');
+    $('#quickModelsAll').addEventListener('click', () => showToolRef('modeles'));
+  }
+  function renderQuickModels() {
+    const k = [S.text, S.tkLevel].join('|');
+    if (k === quickKey) return;
+    quickKey = k;
+    for (const c of $$('.mc', $('#quickGrid'))) { c._dirty = true; if (!mio || c._vis) queueModel(c); }
+  }
+  function renderQuickModelsSoon() { clearTimeout(quickT); quickT = setTimeout(renderQuickModels, 280); }
   // bouton à deux temps (suppression)
   function confirmClick(btn, label, fn) {
     if (btn.dataset.armed) { delete btn.dataset.armed; fn(); return; }
@@ -9113,12 +9364,13 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.v = id;
       b.innerHTML = esc(label) + ' <span class="n">' + n + '</span>';
-      b.addEventListener('click', () => { S.mdTheme = id; syncSeg(box, id); renderModels(true); saveSoon(); });
+      b.addEventListener('click', () => { S.mdTheme = id; syncSeg(box, id); revealFilter(box); renderModels(true); saveSoon(); });
       box.appendChild(b);
     }
     if (S.mdTheme === 'mine' && !userModels.length) S.mdTheme = 'all';
     syncSeg(box, S.mdTheme);
     $('#modelCount').textContent = allModels().length;
+    setupFilterScroll(box);
   }
   let builtTheme = null;
   function renderModels(force) {
@@ -9144,10 +9396,12 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   const modelsKey = () => [S.mdSrc, S.mdSrc === 'mine' ? S.text : '', S.tkLevel].join('|');
   let mdT = 0;
   function renderModelsSoon() { clearTimeout(mdT); mdT = setTimeout(() => renderModels(false), 250); }
+  let imClaude = false;
   function importModelCard() {
     const l = document.createElement('label');
     l.className = 'mc mc-import';
-    l.innerHTML = '<input type="file" accept="image/png,image/jpeg,image/webp" class="sr"><span class="plus" aria-hidden="true">+</span><strong>Imiter un tableau</strong><span>Importez la photo d’un tableau qui vous plaît : l’atelier reconnaît son écriture, ses couleurs et sa composition, et vous propose un modèle qui s’en approche.</span>';
+    l.innerHTML = '<input type="file" accept="image/png,image/jpeg,image/webp" class="sr"><span class="plus" aria-hidden="true">+</span><strong></strong><span></span>';
+    labelImport(l);
     l.querySelector('input').addEventListener('change', ev => { const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (file) startImitate(file); });
     return l;
   }
@@ -9174,6 +9428,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     status('Modèle supprimé.');
   }
   function buildModels() {
+    buildQuickModels();
+    const blocks = $('#modelBlocks');
+    blocks.open = S.mdOptionsOpen;
+    blocks.addEventListener('toggle', () => { S.mdOptionsOpen = blocks.open; saveSoon(); });
     $('#variBtn').addEventListener('click', showVariations);
     seg($('#mdSrc'), [['mine', 'Votre phrase'], ['ex', 'L’exemple de chaque modèle']], () => S.mdSrc, v => { S.mdSrc = v; saveSoon(); renderModels(false); }, true);
     $('#saveModelBtn').addEventListener('click', async () => {
@@ -9319,10 +9577,10 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const bgHTML = bg.type === 'none' ? 'transparent' : bg.type === 'solid' ? sw(bg.color) + bg.color.toUpperCase() : bg.stops.map(s => sw(s.c)).join('') + ' dégradé';
     let html = '';
     if (im.script) html += '<dt>Écriture</dt><dd>' + esc(SCRIPT_FR[im.script] || im.script) + '</dd>';
-    html += '<dt>Style proposé</dt><dd>' + esc(fontLabel(im.look.font)) + '</dd>';
+    if (imClaude) html += '<dt>Style proposé</dt><dd>' + esc(fontLabel(im.look.font)) + '</dd>';
     html += '<dt>Encre</dt><dd>' + fillHTML + '</dd><dt>Fond</dt><dd>' + bgHTML + '</dd>';
     const shp = SHAPES.find(x => x.id === im.look.shape.type);
-    html += '<dt>Composition</dt><dd>' + esc((shp ? shp.name : 'Droite') + (im.look.shape.repeat !== 'none' ? ', ' + (REPEATS.find(r => r[0] === im.look.shape.repeat) || [, ''])[1].toLowerCase() : '')) + '</dd>';
+    if (imClaude) html += '<dt>Composition</dt><dd>' + esc((shp ? shp.name : 'Droite') + (im.look.shape.repeat !== 'none' ? ', ' + (REPEATS.find(r => r[0] === im.look.shape.repeat) || [, ''])[1].toLowerCase() : '')) + '</dd>';
     if (im.look.frame) html += '<dt>Cadre</dt><dd>' + esc((FRAMES.find(f => f[0] === im.look.frame.type) || [, ''])[1]) + '</dd>';
     if (im.text) html += '<dt>Texte lu</dt><dd lang="ar" dir="rtl">' + esc(im.text).replace(/\n/g, '<br>') + '</dd>';
     facts.innerHTML = html; facts.hidden = false;
@@ -9370,6 +9628,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     const sample = await sampleP;
     const lim = sample && typeof sample.limits === 'function' ? await sample.limits().catch(() => null) : null;
     im.canAsk = !!(lim && lim.images);
+    syncImitateMode(im.canAsk);
     if (!im.canAsk) {
       st.textContent = 'Couleurs relevées sur votre image. La reconnaissance de l’écriture et de la composition par Claude n’est pas disponible dans cette vue.';
       imSetBusy(false);
@@ -9407,7 +9666,28 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       if (im === cur) { cur.ctl = null; imSetBusy(false); }
     }
   }
+  function syncImitateMode(claude) {
+    imClaude = !!claude;
+    $('#imTitle').textContent = imClaude ? 'Imiter le style d’un tableau' : 'Reprendre les couleurs d’une image';
+    $('#imApply').textContent = imClaude ? 'Appliquer ce style' : 'Appliquer ces couleurs';
+    $('#imNote').textContent = imClaude ? 'L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.'
+      : 'L’image reste dans votre navigateur. Seules ses couleurs sont relevées : ni son écriture, ni sa composition, ni son texte ne sont repris.';
+    const card = $('.mc-import');
+    if (card) labelImport(card);
+    if (!imClaude) $('#imApplyText').hidden = true;
+  }
+  function labelImport(card) {
+    const strong = $('strong', card), note = $('span:last-child', card);
+    strong.textContent = imClaude ? 'Imiter un tableau' : 'Reprendre les couleurs d’une image';
+    note.textContent = imClaude ? 'Importez la photo d’un tableau qui vous plaît : l’atelier reconnaît son écriture, ses couleurs et sa composition, et vous propose un modèle qui s’en approche.' : 'Importez une image : seules ses couleurs sont reprises, sans reconnaître son écriture, sa composition ni son texte.';
+  }
   function buildImitate() {
+    syncImitateMode(false);
+    sampleP.then(async fn => {
+      if (!fn || typeof fn.limits !== 'function') return;
+      const lim = await fn.limits().catch(() => null);
+      syncImitateMode(!!(lim && lim.images));
+    });
     $('#imApply').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, false); closeDialog(imDlg); });
     $('#imApplyText').addEventListener('click', () => { if (!im || !im.look) return; applyModel({ name: im.name || 'D’après votre image', look: im.look, ex: im.text }, true); closeDialog(imDlg); });
     $('#imSave').addEventListener('click', async () => {
@@ -9432,17 +9712,19 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     if (!sc || sc.empty) return null;
     try { return await rasterBlob(sc, 'png', Math.min(1, 360 / Math.max(sc.W, sc.H))); } catch (e) { return null; }
   }
-  function stateForSave() { const o = {}; for (const k of Object.keys(S)) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.stringify(o); }
+  function stateForSave() { return snapshot(); }
   async function saveDesign(name) {
-    const f = currentFont();
+    const f = currentFont(), state = stateForSave();
     const nm = String(name || '').trim() || (S.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'Création') + ' · ' + (f ? f.name : '');
-    const rec = { id: 'd' + Date.now(), name: nm.slice(0, 80), date: Date.now(), state: stateForSave(), thumb: await thumbBlob(), bg: S.bg.type === 'image' && bgImage ? bgImage.blob || null : null, bgName: bgImage ? bgImage.name : '' };
+    const rec = { id: 'd' + Date.now(), name: nm.slice(0, 80), date: Date.now(), state, bg: S.bg.type === 'image' && bgImage ? bgImage.blob || null : null, bgName: bgImage ? bgImage.name : '', thumb: await thumbBlob() };
     try { await IDB.put('designs', rec); }
-    catch (e) { status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true); return; }
+    catch (e) { status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true); return false; }
     designs.unshift(rec);
+    savedDesign = rec; syncWorkState();
     syncDesignsCount();
     if (dDlg.open) renderDesigns();
     status('« ' + rec.name + ' » est enregistrée dans Mes créations.');
+    return true;
   }
   let dUrls = [];
   function renderDesigns() {
@@ -9467,6 +9749,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       del.addEventListener('click', () => confirmClick(del, 'Confirmer ?', async () => {
         await IDB.del('designs', d.id);
         designs = designs.filter(x => x.id !== d.id);
+        if (savedDesign?.id === d.id) { savedDesign = null; syncWorkState(); }
         syncDesignsCount(); renderDesigns();
       }));
       g.appendChild(c);
@@ -9479,6 +9762,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     else clearBgImage();
     commitHist();
     replaceState(o);
+    savedDesign = d; syncWorkState();
     await saveBgImage();
     commitHist();
     if (o.fontId && !fontById(o.fontId)) status('La police de cette création n’est plus dans la galerie : un autre style est utilisé.', true);
@@ -9522,6 +9806,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     clearBgImage();
     await saveBgImage();
     replaceState(o);
+    savedDesign = null; syncWorkState();
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
     if (o.fontId && !fontById(o.fontId)) status('Création importée, mais sa police (importée sur l’autre appareil) n’est pas ici : un autre style est utilisé.', true);

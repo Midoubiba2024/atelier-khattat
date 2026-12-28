@@ -248,6 +248,10 @@
         const sc = await exportScene();
         const ok = !!window.ClipperLib;
         await saveFile(base + '-decoupe.svg', new Blob([KX.sceneToCutSVG(sc, '#000000')], { type: 'image/svg+xml' }), ok ? cutNote(sc) : 'Contours non fusionnés : la bibliothèque de fusion n’a pas pu être chargée.');
+      } else if (kind === 'dxf') {
+        status('Création du DXF…');
+        const sc = await exportScene();
+        await saveFile(base + '-decoupe.dxf', new Blob([KX.sceneToDXF(sc)], { type: 'application/dxf' }), cutNote(sc));
       } else if (kind === 'zip') {
         status('Préparation du pack vectoriel…');
         const sc = await exportScene();

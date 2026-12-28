@@ -715,6 +715,66 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   .ctl input[type=range]{height:30px}
   .space{min-height:34px}
 }
+/* Parcours : style actif, modèles rapides, filtres défilants et état du travail */
+.active-style{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet)}
+.active-style-name{font-weight:700;overflow-wrap:anywhere}
+.active-style-fam{display:block;color:var(--muted);font:400 1rem/1.35 var(--ar)}
+.active-style .fav{position:static;width:44px;height:44px;color:var(--gold-text)}
+#grid .card{scroll-margin-top:90px}
+.active-style .mini{white-space:nowrap}
+.quick-models{display:flex;flex-direction:column;gap:8px}
+.quick-models .strip-head h3{margin:0;font:700 1rem/1.2 var(--display)}
+.quick-models .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.quick-models .mc-apply{padding-bottom:6px}
+.quick-models .mc-name{padding:0 6px;font-size:.78rem}
+.quick-models .mc-note,.quick-models .mc-tags{display:none}
+.linkbtn{border:0;background:none;color:var(--lapis);padding:4px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 3px 5px;scrollbar-width:thin;scroll-padding-inline:4px}
+.filters.has-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.filters.at-end{-webkit-mask-image:none;mask-image:none}
+.filters .chip{flex:none;min-height:34px}
+.filters .chip .n{opacity:1}
+.filters:has(:focus-visible){mask-image:none}
+.more-menu :focus-visible{outline-color:var(--bench-gold)}
+.model-options{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:0 12px}
+.model-options>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.model-options>summary::after{content:"＋";margin-left:auto;color:var(--lapis)}
+.model-options[open]>summary::after{content:"−"}
+.model-options[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:12px;padding-top:4px}
+.model-options>.vari,.model-options>.gtools{margin-block:12px}
+.model-options .vari{border:0;padding:0}
+#tool-plus,.more-menu{display:none}
+.pvbar>.work-state{font-size:.76rem;color:var(--bench-muted);white-space:nowrap}
+.mobile-meta{display:none}
+.qdl .meta{flex:1 1 auto;align-items:center}
+.qdl .qdl-b{flex:none}
+.usage-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.usage-choices button{border-color:var(--bench-gold)}
+.usage-choices button b{font-size:.95rem}
+@media (max-width:639px){
+  .top{gap:4px}
+  .space-sel{width:96px;max-width:96px;padding:0 20px 0 7px;font-size:.76rem;background-position:right 5px center}
+  .top-acts{gap:2px}
+  .top-acts .tb{min-width:34px;height:44px;padding:0 7px}
+  .top-acts #saveBtn{display:inline-flex;min-width:44px}
+  #tool-plus{display:flex}
+  .rail{-webkit-mask-image:none;mask-image:none;padding-inline:3px}
+  .rt{min-height:52px}
+  .more-menu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(112px,1fr));gap:4px;position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:12;padding:7px;border:1px solid var(--bench-rule);border-radius:14px;background:var(--bench);box-shadow:0 8px 24px var(--lift)}
+  .more-menu .rt{min-width:112px;min-height:52px;padding:7px 10px}
+  .more-menu .rt:last-child{grid-column:1/-1}
+  #tool-plus[aria-expanded="true"],#tool-plus[data-active="true"]{color:var(--bench);background:var(--bench-gold)}
+  .pvbar>.work-state{display:none}
+  #pn-forme>.pn-head,#pn-effets>.pn-head,#pn-cadre>.pn-head,#pn-fond>.pn-head,#pn-format>.pn-head{position:sticky;top:0;z-index:3;background:var(--paper)}
+  .mobile-meta{display:flex;flex-direction:column;justify-content:center;gap:0;min-height:40px;font-size:.78rem;color:var(--bench-muted)}
+  .mobile-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+  #mobileFont{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--bench-ink)}
+  #mobileDims{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mobile-meta>.work-state{font-size:.76rem}
+  .quick-models .mc-name{overflow-wrap:anywhere}
+  .xdlg .dlg{padding:16px 14px}
+}
+@media (max-width:340px){.top{padding-inline:8px}.brand-mark{width:42px}.space-sel{width:84px;max-width:84px}.top-acts .tb{min-width:32px;padding-inline:5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -742,7 +802,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     <div class="top-acts" id="topActs">
       <button class="tb" id="undoBtn" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
       <button class="tb" id="redoBtn" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-      <button class="tb" id="saveBtn" type="button" title="Enregistrer dans Mes créations"><svg viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
+      <button class="tb" id="saveBtn" type="button" title="Enregistrer dans Mes créations" aria-label="Enregistrer dans Mes créations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h10l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Enregistrer</span></button>
       <button class="tb primary" id="dlOpen" type="button" aria-label="Télécharger"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>Télécharger</span></button>
     </div>
   </header>
@@ -758,7 +818,9 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <button class="rt" role="tab" type="button" id="tool-cadre" aria-controls="pn-cadre" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.2"/></svg><span>Cadre</span><span class="dot-on" id="frDot" hidden></span></button>
       <button class="rt" role="tab" type="button" id="tool-fond" aria-controls="pn-fond" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.2"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="16" cy="8.8" r="1.6"/></svg><span>Fond</span></button>
       <button class="rt" role="tab" type="button" id="tool-format" aria-controls="pn-format" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v13.5a.5.5 0 0 0 .5.5H21"/><path d="M3 7h13.5a.5.5 0 0 1 .5.5V21"/></svg><span>Format</span></button>
+      <button class="rt" type="button" id="tool-plus" aria-expanded="false" aria-controls="moreMenu" aria-label="Plus d’outils"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Plus</span></button>
     </nav>
+    <nav class="more-menu" id="moreMenu" role="tablist" aria-label="Autres outils" aria-orientation="vertical" hidden></nav>
 
     <section class="panels" id="panels" aria-label="Réglages">
       <div class="pn" role="tabpanel" id="pn-texte" aria-labelledby="tool-texte">
@@ -774,19 +836,26 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <span id="samples" class="tools"></span>
         </div>
         <div id="kbd" class="kbd" hidden></div>
+        <section class="quick-models" aria-labelledby="quickModelsTitle">
+          <div class="strip-head"><h3 id="quickModelsTitle">Modèles rapides</h3><button class="linkbtn" id="quickModelsAll" type="button">Tous les modèles</button></div>
+          <div class="mgrid" id="quickGrid"></div>
+        </section>
         <div class="tk" role="group" aria-labelledby="tkLbl">
           <span class="label" id="tkLbl">Tashkīl <bdi lang="ar">التشكيل</bdi> :</span>
           <button class="chip" id="tkToggle" type="button" hidden>Ajouter le tashkīl</button>
           <button class="chip ai" id="tkAuto" type="button" hidden>✦ Vocaliser automatiquement</button>
           <button class="chip" id="tkStop" type="button" hidden>Arrêter</button>
           <button class="chip" id="tkEdit" type="button" aria-expanded="false" aria-controls="tkPanel">Éditer lettre par lettre</button>
+          <button class="chip" id="tkLevelsToggle" type="button" aria-expanded="false" aria-controls="tkLevelsBlock">Niveaux du tashkīl</button>
         </div>
         <p class="tk-status" id="tkStatus" role="status" aria-live="polite"></p>
-        <div class="tk-lv" role="group" aria-labelledby="tkLvLbl">
-          <span class="label" id="tkLvLbl">Niveau du tashkīl :</span>
-          <span class="tk-lv-chips" id="tkLevels"></span>
+        <div id="tkLevelsBlock" hidden>
+          <div class="tk-lv" role="group" aria-labelledby="tkLvLbl">
+            <span class="label" id="tkLvLbl">Niveau du tashkīl :</span>
+            <span class="tk-lv-chips" id="tkLevels"></span>
+          </div>
+          <div class="tk-lv-note" id="tkLvNote"></div>
         </div>
-        <div class="tk-lv-note" id="tkLvNote"></div>
         <div id="tkPanel" class="tkpanel" hidden>
           <div class="tk-letters" id="tkLetters" dir="rtl" role="listbox" aria-label="Lettres du texte"></div>
           <div class="tk-marks" id="tkMarks" role="group" aria-label="Signes de la lettre choisie"></div>
@@ -831,6 +900,11 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       </div>
       <div class="pn" role="tabpanel" id="pn-styles" aria-labelledby="tool-styles" hidden>
         <div class="pn-head"><h2>Styles d’écriture</h2><span class="n" id="styleCount"></span></div>
+        <section class="active-style" aria-label="Style actif">
+          <div><span class="active-style-name" id="activeStyleName"></span><span class="active-style-fam" id="activeStyleFam" lang="ar"></span></div>
+          <button class="fav" id="activeStyleFav" type="button" aria-label="Ajouter le style actif aux favoris">☆</button>
+          <button class="mini" id="activeStyleGo" type="button">Voir dans la liste</button>
+        </section>
         <div class="gtools">
           <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" id="q" placeholder="Rechercher : kufi, thuluth, gras, Amiri…" aria-label="Rechercher un style" autocomplete="off"></div>
           <label class="check-l"><input type="checkbox" id="cardColors"> Aperçus en couleurs</label>
@@ -843,6 +917,8 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       </div>
       <div class="pn" role="tabpanel" id="pn-modeles" aria-labelledby="tool-modeles" hidden>
         <div class="pn-head"><h2>Modèles de tableaux</h2><span class="n" id="modelCount"></span></div>
+        <details class="model-options" id="modelBlocks">
+          <summary>Variations et options des modèles</summary>
         <div class="vari">
           <div class="vari-head"><div><h3>✦ Variations de votre phrase</h3><p class="hint">Des mises en page tirées au sort parmi les écritures, les ambiances et les formes de l’atelier.</p></div><button class="chip ai" id="variBtn" type="button">Proposer des variations</button></div>
           <div class="mgrid vgrid" id="vgrid" hidden></div>
@@ -852,6 +928,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
           <div class="lseg" id="mdSrc" role="group" aria-label="Texte des aperçus"></div>
           <button class="chip" id="saveModelBtn" type="button">Enregistrer le style actuel comme modèle</button>
         </div>
+        </details>
         <div class="filters" id="mdFilters" role="group" aria-label="Thèmes des modèles"></div>
         <p class="famnote" id="mdNote"></p>
         <div class="mgrid" id="mgrid"></div>
@@ -984,6 +1061,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
     <section class="bench stagearea" id="bench" aria-label="Aperçu">
       <div class="pvbar" role="toolbar" aria-label="Outils de l’aperçu">
         <div class="pvgrp pvfont"><span class="pvf" id="benchFont"></span><button class="mini" type="button" id="removeFontBtn" hidden>Retirer cette police</button></div>
+        <span class="work-state" id="workState">Brouillon</span>
         <div class="pvgrp pvzoom">
           <button class="ib" id="zoomOut" type="button" aria-label="Zoom arrière" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
           <button class="zval" id="zoomVal" type="button" title="Taille réelle (100 %)">100 %</button>
@@ -1003,17 +1081,15 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         <p class="msg" id="pvMsg">Préparation du moteur d'écriture…</p>
         <span class="pvnote" id="pvNote" hidden></span>
       </div>
-      <div class="qdl" id="qdl">
-        <span class="qdl-t"><span class="badge">Vectoriel</span>Net à toutes les tailles, de la carte de visite à l’enseigne</span>
-        <div class="qdl-b">
-          <button type="button" data-x="svg">SVG</button>
-          <button type="button" data-x="pdf">PDF</button>
-          <button type="button" data-x="zip">Pack EPS · DXF · tout</button>
-          <button type="button" class="ghost" id="qdlMore">Autres formats ↓</button>
-        </div>
-        <p class="qdl-hint" id="dlHint" hidden>Cette fenêtre n’enregistre pas les fichiers elle-même : un clic sur un format vous propose de le récupérer depuis votre navigateur ou de le copier.</p>
+      <div class="mobile-meta" id="mobileMeta">
+        <div class="mobile-line"><span id="mobileFont"></span><span id="mobileDims"></span></div>
+        <span class="work-state" id="workStateMobile">Brouillon</span>
       </div>
-      <div class="meta" id="meta"></div>
+      <div class="qdl" id="qdl">
+        <div class="meta" id="meta"></div>
+        <div class="qdl-b"><button type="button" class="ghost" id="qdlMore">Télécharger</button></div>
+        <p class="qdl-hint" id="dlHint" hidden>Cette fenêtre n’enregistre pas les fichiers elle-même : choisissez un format pour le récupérer depuis votre navigateur ou le copier.</p>
+      </div>
       <div class="alert" id="overflow" hidden><span>Le texte dépasse du format choisi.</span><button type="button" id="fitBtn2">Ajuster la taille</button></div>
       <div class="alert" id="missing" hidden></div>
     </section>
@@ -1149,6 +1225,15 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
   <div class="dlg">
     <div class="xhead"><h2 id="xTitle">Télécharger</h2><button class="close" type="button" id="exportClose">Fermer</button></div>
     <div class="export" id="exportBox">
+      <section aria-labelledby="hUsage">
+        <h4 id="hUsage">Pour quel usage ?</h4>
+        <div class="dl usage-choices">
+          <button type="button" data-x="png"><b>Image pour partager</b><small>PNG · messages et réseaux sociaux</small></button>
+          <button type="button" data-x="pdf"><b>Impression</b><small>PDF · net à toutes les tailles</small></button>
+          <button type="button" data-x="cut"><b>Découpe</b><small>SVG · contours fusionnés</small></button>
+          <button type="button" data-x="dxf"><b>Gravure</b><small>DXF · dimensions en millimètres</small></button>
+        </div>
+      </section>
       <section class="vec" aria-labelledby="hVec">
         <div class="vec-head"><span class="badge">Vectoriel</span><h4 id="hVec">Qualité parfaite à toutes les tailles</h4></div>
         <p class="hint">Des contours mathématiques, sans pixels : agrandissez sans limite, de la carte de visite à l’enseigne ou à la façade, sans jamais de flou.</p>
@@ -1174,6 +1259,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
         <h4 id="hMore">Découpe, comparaison et partage</h4>
         <div class="dl dl4">
           <button type="button" data-x="cut">SVG découpe<small>contours fusionnés</small></button>
+          <button type="button" data-x="dxf">DXF<small>gravure en millimètres</small></button>
           <button type="button" data-x="copy" id="copyBtn">Copier l’image<small>presse-papiers</small></button>
           <button type="button" data-x="sheet">Planche PDF<small id="sheetSub">styles favoris</small></button>
           <button type="button" data-x="batch">Lot .zip<small id="batchSub">SVG + PNG par style</small></button>
@@ -1245,7 +1331,7 @@ dialog.viewer{width:min(1440px,calc(100vw - 16px));height:calc(100vh - 16px);max
       <button class="btn" type="button" id="imRetry" hidden>Relancer l’analyse</button>
       <button class="btn" type="button" id="imStop" hidden>Arrêter</button>
     </div>
-    <p class="note-line">L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.</p>
+    <p class="note-line" id="imNote">L’image reste dans votre navigateur ; elle n’est envoyée à Claude que pour cette analyse. L’atelier reproduit le style (écriture, couleurs, composition) avec ses propres polices, jamais l’œuvre elle-même.</p>
     <button class="close" type="button" id="imClose">Fermer</button>
   </div>
 </dialog>

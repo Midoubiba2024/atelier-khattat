@@ -3,7 +3,7 @@
   let textT = 0;
   function textChanged(now) {
     clearTimeout(textT);
-    const run = () => { prepareText(); renderAllCards(); updateTextUI(); buildLineInkUI(); scheduleBench(); saveSoon(); record(); renderModelsSoon(); if (tkOpen()) buildTashkilPanel(); };
+    const run = () => { prepareText(); renderAllCards(); updateTextUI(); buildLineInkUI(); scheduleBench(); saveSoon(); record(); renderModelsSoon(); renderQuickModelsSoon(); if (tkOpen()) buildTashkilPanel(); };
     if (now) run(); else textT = setTimeout(run, 110);
   }
   txt.value = S.text;
@@ -145,7 +145,7 @@
     return out;
   }
   const joinClusters = cs => cs.map(c => c.base + c.marks).join('');
-  let tkSel = -1;
+  let tkSel = -1, tkLevelsUserOpen = false;
   const tkOpen = () => !$('#tkPanel').hidden;
   function tkStatus(msg, kind) { const el = $('#tkStatus'); el.textContent = msg || ''; el.className = 'tk-status' + (kind ? ' ' + kind : ''); }
   function buildTashkilPanel() {
@@ -233,6 +233,7 @@
     none.addEventListener('click', () => setMark('none'));
     mk.appendChild(none);
     $('#tkEdit').addEventListener('click', () => showTkPanel($('#tkPanel').hidden));
+    $('#tkLevelsToggle').addEventListener('click', () => { tkLevelsUserOpen = !tkLevelsUserOpen; syncTkLevels(); });
     $('#tkToggle').addEventListener('click', tkToggle);
     $('#tkAuto').addEventListener('click', autoTashkil);
     $('#tkStop').addEventListener('click', () => { if (tkCtl) tkCtl.abort(); });
@@ -245,6 +246,7 @@
     $('#tkPanel').hidden = !open;
     $('#tkEdit').setAttribute('aria-expanded', String(open));
     if (open) { buildTashkilPanel(); const b = $('#tkLetters .tkl[aria-selected="true"]'); if (b) b.focus(); }
+    syncTkLevels();
   }
 
   // ------------------------------------------------------------------ tashkīl : niveaux, ajouter, compléter
@@ -298,7 +300,10 @@
     if (!box || !box.children.length) return;
     syncSeg(box, S.tkLevel);
     const L = TK_LEVELS.find(l => l[0] === S.tkLevel) || TK_LEVELS[0];
-    const has = K.hasTashkil(S.text);
+    const has = K.hasTashkil(S.text), show = has || tkLevelsUserOpen || tkOpen();
+    $('#tkLevelsBlock').hidden = !show;
+    $('#tkLevelsToggle').hidden = has || tkOpen();
+    $('#tkLevelsToggle').setAttribute('aria-expanded', String(show));
     let html = '<p><b>' + L[1] + '</b> · <span lang="ar">' + L[2] + '</span> — ' + L[3] + '</p>';
     if (has) {
       html += '<p class="tk-ex"><span>Votre texte :</span> <span class="tk-sample" lang="ar" dir="rtl">' + esc(tkSample(K.tashkilLevel(S.text, S.tkLevel))) + '</span></p>';
