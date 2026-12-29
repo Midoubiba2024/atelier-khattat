@@ -54,7 +54,10 @@ const copyrights = JSON.parse(rd('copyrights.json'));
     assert(r.cmds.length > 0 && r.bbox.w > 0 && r.bbox.h > 0, 'rendu vide pour ' + f.id);
   }
 
+  const seenModels = new Set();
   for (const m of MODELS) {
+    assert(!seenModels.has(m.id), 'identifiant de modèle en double : ' + m.id);
+    seenModels.add(m.id);
     if (m.look && m.look.font) {
       assert(seenIds.has(m.look.font), 'modèle ' + m.id + ' : police inconnue ' + m.look.font);
     }

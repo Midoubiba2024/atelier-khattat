@@ -1,5 +1,13 @@
 [
   {
+    "v": "8.95", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "65 nouveaux styles d’écriture libre (305 styles en 154 familles) : calligraphie coranique de Médine (Old Madina), Dastkhat, Vazirmatn Soft, Montserrat Arabic, ParsiMatn, Ulduz, Unixel et 22 autres familles classiques et décoratives.",
+      "138 nouveaux modèles de tableaux (242 au total dans les 11 thèmes) : Kiswa impériale, coupole d’Ispahan, céramique d’Iznik, Alhambra, frontispice mamelouk, médaillons, figures, prénoms, mariage, koufi carré et découpe.",
+      "Six nouvelles ambiances prêtes à l’emploi : Kiswa or et noir, Céramique d’Iznik, Coupole d’Ispahan, Or rose et velours, Alhambra et Argent sur nuit."
+    ]
+  },
+  {
     "v": "8.85", "date": "2026-12-29", "level": "moyenne",
     "notes": [
       "Deux nouvelles familles d’écritures arabes : le koufi carré (Satare Kufic, Rack Kufi) et le tahrīrī manuscrit (IR DastNevis, IR Davat, IR Shiraz, IR Tabassom, IR Ferdosi).",

@@ -5,8 +5,8 @@ require('./atelier-base')(async ({ page, ok, settle, PV, tool, OUT }) => {
   ok(nCards >= 60, 'cartes de modèles : ' + nCards);
   // les aperçus sont dessinés à la demande : on fait défiler toute la grille
   const nModels = await page.$$eval('#mgrid .mc[data-id]', c => c.length);
-  for (const h of await page.$$('#mgrid .mc[data-id]')) { await h.scrollIntoViewIfNeeded(); await page.waitForTimeout(40); }
-  await page.waitForFunction(n => document.querySelectorAll('#mgrid .mc[data-id] .mc-art svg').length >= n, nModels, { timeout: 30000 }).catch(() => {});
+  for (const h of await page.$$('#mgrid .mc[data-id]')) { await h.scrollIntoViewIfNeeded(); await page.waitForTimeout(15); }
+  await page.waitForFunction(n => document.querySelectorAll('#mgrid .mc[data-id] .mc-art svg').length >= n, nModels, { timeout: 90000 }).catch(() => {});
   const rendered = await page.$$eval('#mgrid .mc[data-id] .mc-art svg', s => s.length);
   ok(rendered === nModels, 'aperçus de modèles dessinés : ' + rendered + ' / ' + nModels);
   await page.evaluate(() => window.scrollTo(0, 0));

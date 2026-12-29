@@ -55,10 +55,10 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
   await page.click('#mdFilters .chip[data-v="figures"]');
   await settle(800);
   const cards = await page.$$('#mgrid .mc[data-id]');
-  for (const c of cards) { await c.scrollIntoViewIfNeeded(); await page.waitForTimeout(60); }
-  await page.waitForFunction(n => document.querySelectorAll('#mgrid .mc[data-id] .mc-art svg').length >= n, cards.length, { timeout: 30000 }).catch(() => {});
+  for (const c of cards) { await c.scrollIntoViewIfNeeded(); await page.waitForTimeout(30); }
+  await page.waitForFunction(n => document.querySelectorAll('#mgrid .mc[data-id] .mc-art svg').length >= n, cards.length, { timeout: 45000 }).catch(() => {});
   const drawn = await page.$$eval('#mgrid .mc[data-id] .mc-art svg', s => s.length);
-  ok(cards.length === 14 && drawn === cards.length, 'thème Figures : ' + cards.length + ' modèles, ' + drawn + ' aperçus');
+  ok(cards.length === 27 && drawn === cards.length, 'thème Figures : ' + cards.length + ' modèles, ' + drawn + ' aperçus');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: OUT + '/galerie.png' });
   await page.evaluate(() => { const c = Array.from(document.querySelectorAll('#mgrid .mc')).find(c => c._m && c._m.id === 'fig-papillon'); c.querySelector('[data-a=ex]').click(); });

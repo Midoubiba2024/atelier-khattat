@@ -76,6 +76,18 @@
   fam('naskh', 'IR Nazanin', 'Naskh persan classique des livres', 'irnazanin', [['ir-nazanin', 'ir-nazanin', null], ['ir-nazanin-bold', 'ir-nazanin-bold', null, 'Gras'], ['ir-nazanin-italic', 'ir-nazanin-italic', null, 'Italique']]);
   fam('naskh', 'IR Lotus', 'Naskh d’édition raffiné', 'irlotus', [['ir-lotus', 'ir-lotus', null], ['ir-lotus-bold', 'ir-lotus-bold', null, 'Gras'], ['ir-lotus-italic', 'ir-lotus-italic', null, 'Italique']]);
   fam('naskh', 'XB Yas', 'Naskh persan équilibré et net', 'xbyas', [['xb-yas', 'xb-yas', null], ['xb-yas-bold', 'xb-yas-bold', null, 'Gras'], ['xb-yas-italic', 'xb-yas-italic', null, 'Italique'], ['xb-yas-bolditalic', 'xb-yas-bolditalic', null, 'Gras italique']]);
+  fam('naskh', 'Old Madina', 'Calligraphie coranique du mushaf de Médine (DigitalKhatt)', 'oldmadina', [['old-madina', 'old-madina', null]]);
+  fam('naskh', 'ParsiMatn', 'Naskh d’édition classique, équilibré et net', 'parsimatn', [['parsimatn', 'parsimatn', null], ['parsimatn-bold', 'parsimatn-bold', null, 'Gras'], ['parsimatn-italic', 'parsimatn-italic', null, 'Italique'], ['parsimatn-bolditalic', 'parsimatn-bolditalic', null, 'Gras italique']]);
+  fam('naskh', 'IR Badr', 'Naskh traditionnel aux courbes souples', 'irbadr', [['ir-badr', 'ir-badr', null], ['ir-badr-bold', 'ir-badr-bold', null, 'Gras']]);
+  fam('naskh', 'IR Compset', 'Naskh d’imprimerie classique', 'ircompset', [['ir-compset', 'ir-compset', null], ['ir-compset-bold', 'ir-compset-bold', null, 'Gras']]);
+  fam('naskh', 'IR Mitra', 'Naskh persan fin et très lisible', 'irmitra', [['ir-mitra', 'ir-mitra', null], ['ir-mitra-bold', 'ir-mitra-bold', null, 'Gras']]);
+  fam('naskh', 'IR Naskh', 'Naskh classique régulier', 'irnaskh', [['ir-naskh', 'ir-naskh', null]]);
+  fam('naskh', 'IR Nazli', 'Naskh de livre aux pleins doux', 'irnazli', [['ir-nazli', 'ir-nazli', null], ['ir-nazli-bold', 'ir-nazli-bold', null, 'Gras']]);
+  fam('naskh', 'IR Roya', 'Naskh rond et chaleureux', 'irroya', [['ir-roya', 'ir-roya', null], ['ir-roya-bold', 'ir-roya-bold', null, 'Gras']]);
+  fam('naskh', 'IR Mashhad', 'Naskh de Machhad, classique et posé', 'irmashhad', [['ir-mashhad', 'ir-mashhad', null]]);
+  fam('naskh', 'IR Tehran', 'Naskh de Téhéran, fin et droit', 'irtehran', [['ir-tehran', 'ir-tehran', null]]);
+  fam('naskh', 'IR Yakout', 'Naskh vif aux proportions compactes', 'iryakout', [['ir-yakout', 'ir-yakout', null], ['ir-yakout-bold', 'ir-yakout-bold', null, 'Gras']]);
+  fam('naskh', 'IR Terafik', 'Naskh robuste et bien ancré', 'irterafik', [['ir-terafik', 'ir-terafik', null], ['ir-terafik-bold', 'ir-terafik-bold', null, 'Gras']]);
   // Thuluth, Diwani
   fam('thuluth', 'Layla Thuluth', 'Thuluth aux hampes hautes et aux courbes amples', 'layla', [['layla-thuluth', 'layla-thuluth', null]], NOLIGA);
   fam('diwani', 'Layla Diwani', 'Diwani ottoman, lettres enlacées et penchées', 'layla', [['layla-diwani', 'layla-diwani', null]], NOLIGA);
@@ -91,6 +103,8 @@
   fam('kufi', 'Layla Koufi', 'Kufi géométrique en blocs', 'layla', [['layla-koufi', 'layla-koufi', null]], NOLIGA);
   fam('kufi', 'Firjar', 'Kufi contemporain à largeur variable', 'firjar', [['firjar', 'firjar', 400, null, { wdth: 100 }], ['firjar-thin', 'firjar', 100, null, { wdth: 100 }], ['firjar-bold', 'firjar', 700, null, { wdth: 100 }], ['firjar-condensed', 'firjar', 400, 'Étroit', { wdth: 75 }], ['firjar-wide-bold', 'firjar', 700, 'Large gras', { wdth: 125 }]]);
   fam('kufi', 'Farangis', 'Kufi d’affiche très noir, pour bannières et enseignes', 'farangis', [['farangis', 'farangis', null]]);
+  fam('kufi', 'IR Sina', 'Kufi géométrique contemporain, traits nets', 'irsina', [['ir-sina', 'ir-sina', null]]);
+  fam('kufi', 'Ghorbanali', 'Kufi d’affiche moderne et lisible', 'ghorbanali', [['ghorbanali', 'ghorbanali', null]]);
   // Koufi carré (bannāʾī)
   fam('kufi-carre', 'Satare Kufic', 'Koufi carré architectural, angles à 90°', 'satarekufic', [['satare-kufic', 'satare-kufic', 400], ['satare-kufic-thin', 'satare-kufic', 100], ['satare-kufic-light', 'satare-kufic', 300], ['satare-kufic-bold', 'satare-kufic', 700], ['satare-kufic-black', 'satare-kufic', 900]]);
   fam('kufi-carre', 'Rack Kufi', 'Koufi carré épais et massif, pour titres et logos', 'rackkufi', [['rack-kufi', 'rack-kufi', null]]);
@@ -108,6 +122,10 @@
   fam('tahriri', 'IR Shiraz', 'Écriture poétique de Chiraz, trait fin et fluide', 'irshiraz', [['ir-shiraz', 'ir-shiraz', null]]);
   fam('tahriri', 'IR Tabassom', 'Cursive souple aux hampes élancées', 'irtabassom', [['ir-tabassom', 'ir-tabassom', null]]);
   fam('tahriri', 'IR Ferdosi', 'Écriture littéraire fine, inspirée des manuscrits poétiques', 'irferdosi', [['ir-ferdosi', 'ir-ferdosi', null]]);
+  fam('tahriri', 'IR Maryam', 'Tahrīrī cursif aux grandes courbes libres', 'irmaryam', [['ir-maryam', 'ir-maryam', null]]);
+  fam('tahriri', 'IR Kamran', 'Cursive penchée, trait vif au calame', 'irkamran', [['ir-kamran', 'ir-kamran', null]]);
+  fam('tahriri', 'IR Narges', 'Calligraphie souple et fleurie', 'irnarges', [['ir-narges', 'ir-narges', null]]);
+  fam('tahriri', 'Ulduz', 'Calligraphie expressive au calame, traits contrastés', 'ulduz', [['ulduz', 'ulduz', null]]);
   // Soudani
   fam('soudani', 'Alkalami', 'Style de Kano (Nigeria)', 'alkalami', [['alkalami', 'alkalami', null]]);
   fam('soudani', 'Ruwudu', 'Style manga du Niger', 'ruwudu', [['ruwudu', 'ruwudu', null], ['ruwudu-bold', 'ruwudu-bold', null, 'Gras']]);
@@ -143,6 +161,14 @@
   fam('deco', 'IR Elham', 'Écriture d’affiche au pinceau', 'irelham', [['ir-elham', 'ir-elham', null]]);
   fam('deco', 'IR Amir', 'Titrage gras aux angles doux', 'iramir', [['ir-amir', 'ir-amir', null]]);
   fam('deco', 'IR Zeytoon', 'Affiche géométrique dense', 'irzeytoon', [['ir-zeytoon', 'ir-zeytoon', null]]);
+  fam('deco', 'IR Jadid', 'Titrage massif à fort contraste', 'irjadid', [['ir-jadid', 'ir-jadid', null]]);
+  fam('deco', 'IR Momtaz', 'Affiche calligraphique très noire', 'irmomtaz', [['ir-momtaz', 'ir-momtaz', null]]);
+  fam('deco', 'IR Mehr', 'Titrage souple au calame large', 'irmehr', [['ir-mehr', 'ir-mehr', null]]);
+  fam('deco', 'IR Aban', 'Affiche ronde et affirmée', 'iraban', [['ir-aban', 'ir-aban', null]]);
+  fam('deco', 'IR Koodak', 'Écriture ronde et joyeuse', 'irkoodak', [['ir-koodak', 'ir-koodak', null]]);
+  fam('deco', 'IR Pooya', 'Titrage expressif au pinceau', 'irpooya', [['ir-pooya', 'ir-pooya', null]]);
+  fam('deco', 'KharBokhar', 'Affiche ronde et généreuse', 'kharbokhar', [['kharbokhar', 'kharbokhar', 400], ['kharbokhar-light', 'kharbokhar', 300]]);
+  fam('deco', 'Unixel', 'Lettres pixel géométriques', 'unixel', [['unixel', 'unixel', null]]);
   // Couleur (COLR)
   fam('couleur', 'Cairo Play', 'Points et signes en couleur', 'cairoplay', [['cairo-play-light', 'cairo-play', 200, 'Léger'], ['cairo-play', 'cairo-play', 400], ['cairo-play-black', 'cairo-play', 900], ['cairo-play-slant', 'cairo-play', 700, 'Gras penché', { slnt: 11 }]]);
   fam('couleur', 'Reem Kufi Fun', 'Kufi aux ornements colorés', 'reemkufifun', [['reem-kufi-fun', 'reem-kufi-fun', 400], ['reem-kufi-fun-bold', 'reem-kufi-fun', 700]]);
@@ -186,6 +212,15 @@
   fam('moderne', 'Shahab', 'Moderne persane de titrage', 'shahab', [['shahab', 'shahab', null]]);
   fam('moderne', 'Milad Azad', 'Moderne persane lumineuse et souple', 'miladazad', [['milad-azad', 'milad-azad', null]]);
   fam('moderne', 'Vizheh Azad', 'Moderne géométrique épurée', 'vizhehazad', [['vizheh-azad', 'vizheh-azad', null]]);
+  fam('moderne', 'Dastkhat', 'Moderne nette aux points géométriques', 'dastkhat', [['dastkhat', 'dastkhat', 400], ['dastkhat-thin', 'dastkhat', 100], ['dastkhat-light', 'dastkhat', 300], ['dastkhat-bold', 'dastkhat', 700], ['dastkhat-black', 'dastkhat', 900]]);
+  fam('moderne', 'Vazirmatn Soft', 'Vazirmatn aux terminaisons arrondies', 'vazirmatnsoft', [['vazirmatn-soft', 'vazirmatn-soft', 400], ['vazirmatn-soft-thin', 'vazirmatn-soft', 100], ['vazirmatn-soft-light', 'vazirmatn-soft', 300], ['vazirmatn-soft-bold', 'vazirmatn-soft', 700], ['vazirmatn-soft-black', 'vazirmatn-soft', 900]]);
+  fam('moderne', 'Montserrat Arabic', 'Géométrique moderne et lumineuse', 'montserratarabic', [['montserrat-arabic', 'montserrat-arabic', null], ['montserrat-arabic-light', 'montserrat-arabic-light', null, 'Léger'], ['montserrat-arabic-bold', 'montserrat-arabic-bold', null, 'Gras'], ['montserrat-arabic-black', 'montserrat-arabic-black', null, 'Noir']]);
+  fam('moderne', 'Khayyam', 'Moderne persane contemporaine', 'khayyam', [['khayyam', 'khayyam', null], ['khayyam-bold', 'khayyam-bold', null, 'Gras']]);
+  fam('moderne', 'JF Flat', 'Moderne géométrique très ouverte', 'jfflat', [['jf-flat', 'jf-flat', null]]);
+  fam('moderne', 'Paya', 'Moderne sobre et équilibrée', 'paya', [['paya', 'paya', null], ['paya-light', 'paya-light', null, 'Léger'], ['paya-bold', 'paya-bold', null, 'Gras']]);
+  fam('moderne', 'IR Yekan', 'Sans-serif persane emblématique', 'iryekan', [['ir-yekan', 'ir-yekan', null], ['ir-yekan-bold', 'ir-yekan-bold', null, 'Gras']]);
+  fam('moderne', 'Readex Mono', 'Chasse fixe moderne, inspirée de Readex Pro', 'readexmono', [['readex-mono', 'readex-mono', null], ['readex-mono-bold', 'readex-mono-bold', null, 'Gras']]);
+  fam('moderne', 'Cascadia Mono', 'Chasse fixe technique et lisible', 'cascadiamono', [['cascadia-mono', 'cascadia-mono', 400], ['cascadia-mono-extralight', 'cascadia-mono', 200], ['cascadia-mono-light', 'cascadia-mono', 300], ['cascadia-mono-bold', 'cascadia-mono', 700]]);
 
   // ------------------------------------------------------------------ couleurs, ambiances
   // couleurs régulièrement espacées → arrêts de dégradé
@@ -212,7 +247,13 @@
     { id: 'enluminure', name: 'Enluminure', ink: LIN(GOLD2), bg: LIN(PARCH), fx: { marks: { on: true, color: '#b3261e' }, dots: { on: true, color: '#b3261e' } }, frame: { type: 'cartouche', width: 1.8, double: true, pad: 18 } },
     { id: 'ardoise', name: 'Ardoise', ink: SOL('#F4F1EA'), bg: SOL('#2F3437'), fx: { hollow: { on: true, width: 2.5 } } },
     { id: 'zellige', name: 'Zellige', ink: SOL('#0F4C81'), bg: SOL('#F6F1E7'), pattern: { type: 'stars8', color: '#1b7f79', opacity: 0.16, scale: 9 }, frame: { type: 'octagon', width: 1.6, pad: 16, ink: false, color: '#1b7f79', panelOn: true, panel: '#ffffff' } },
-    { id: 'tampon', name: 'Tampon rouge', ink: SOL('#B3261E'), bg: NONE, fx: { weight: 1 }, frame: { type: 'round', width: 3, double: true, pad: 12 } }
+    { id: 'tampon', name: 'Tampon rouge', ink: SOL('#B3261E'), bg: NONE, fx: { weight: 1 }, frame: { type: 'round', width: 3, double: true, pad: 12 } },
+    { id: 'kiswa', name: 'Kiswa or et noir', ink: LIN(GOLD2), bg: RAD(['#22201D', '#050505']), shadow: { color: '#000000', opacity: 0.55, dist: 4, blur: 8 }, pattern: { type: 'stars8', color: '#d4a537', opacity: 0.08, scale: 9 }, frame: { type: 'rect', width: 1.8, double: true, pad: 20 } },
+    { id: 'iznik', name: 'Céramique d’Iznik', ink: SOL('#103778'), bg: SOL('#FFFDF7'), fx: { dots: { on: true, color: '#C62828' } }, pattern: { type: 'stars8', color: '#1BA3A3', opacity: 0.14, scale: 8 }, frame: { type: 'scallop', width: 1.6, double: true, pad: 18, ink: false, color: '#1BA3A3', panelOn: true, panel: '#ffffff' } },
+    { id: 'ispahan', name: 'Coupole d’Ispahan', ink: LIN(GOLD2), bg: RAD(['#0D5C63', '#072235']), shadow: { color: '#000000', opacity: 0.4, dist: 3, blur: 7 }, pattern: { type: 'stars8', color: '#e3c06a', opacity: 0.12, scale: 9 }, frame: { type: 'octagon', width: 1.8, double: true, pad: 18 } },
+    { id: 'or-rose', name: 'Or rose et velours', ink: LIN(['#F7D1C4', '#D48C7B', '#8E5244']), bg: RAD(['#3B1528', '#14060E']), shadow: { color: '#000000', opacity: 0.45, dist: 4, blur: 8 }, frame: { type: 'round', width: 1.2, double: true, pad: 20 } },
+    { id: 'alhambra', name: 'Alhambra', ink: SOL('#7A2E1A'), bg: LIN(['#F5E6C8', '#E2C693']), pattern: { type: 'hex', color: '#8c3b1f', opacity: 0.1, scale: 8 }, frame: { type: 'arch', width: 1.8, double: true, pad: 18, ink: false, color: '#9A7420', panelOn: true, panel: '#fbf4e2' } },
+    { id: 'argent-nuit', name: 'Argent sur nuit', ink: LIN(['#FFFFFF', '#C8CDD6', '#6F7580', '#E5E8EE']), bg: RAD(['#162447', '#050812']), shadow: { color: '#000000', opacity: 0.5, dist: 4, blur: 8 }, frame: { type: 'cartouche', width: 1.5, double: true, pad: 18 } }
   ];
   // nuancier commun (encre, fond, couleurs des dégradés)
   const PALETTE = [
