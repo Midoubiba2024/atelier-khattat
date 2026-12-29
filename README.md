@@ -48,7 +48,7 @@ Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tablea
   - repères (axes, tiers, marges de sécurité, boîte du texte) et cotes en taille réelle ;
   - ce qui dépasse d'un format fixe reste visible en dézoomant, sous un voile.
 - **Organisation** :
-  - « Enregistrer » (Ctrl+S ou Cmd+S dans l’Atelier) met à jour la création ouverte, même après rechargement. « Enregistrer une copie » dans Mes créations ouvre une nouvelle copie. Un lien ou un code importé démarre une nouvelle création. L’état sous l’aperçu sur téléphone ou dans sa barre sur ordinateur distingue le brouillon local, la création enregistrée et les changements ultérieurs ;
+  - « Enregistrer » (Ctrl+S ou Cmd+S dans l’Atelier) met à jour la création ouverte, même après rechargement. Une autre phrase (hors tashkīl) ou un autre nom crée une nouvelle création : la précédente est gardée. « Enregistrer une copie » dans Mes créations ouvre une nouvelle copie. Un lien ou un code importé démarre une nouvelle création. L’état sous l’aperçu sur téléphone ou dans sa barre sur ordinateur distingue le brouillon local, la création enregistrée et les changements ultérieurs ;
   - code de création pour passer d'un appareil à l'autre ;
   - lien de partage : il ouvre la création dans l'atelier en ligne, sur n'importe quel appareil ; partage natif sur téléphone ;
   - annuler / rétablir ;

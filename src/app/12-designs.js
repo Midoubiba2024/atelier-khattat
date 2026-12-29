@@ -15,8 +15,16 @@
     openId = rec ? rec.id : '';
     storeDraft();
   }
+  // Une autre phrase (le tashkīl ne compte pas) ou un autre nom : c’est une autre œuvre, l’ancienne ne doit pas être remplacée.
+  function sameWork(old, text, name) {
+    let was = '';
+    try { was = JSON.parse(old.state).text; } catch (e) { return false; }
+    return bareKey(was) === bareKey(text) && (!name || name === old.name);
+  }
   function saveDesign(name, copy = false) {
-    const number = documentNumber, f = currentFont(), state = stateForSave();
+    const number = documentNumber, f = currentFont(), state = stateForSave(), text = S.text;
+    name = name.trim().slice(0, 80);
+    let kept = false;
     const fallback = (S.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'Création') + ' · ' + (f ? f.name : '');
     const bg = S.bg.type === 'image' ? bgImage?.blob : null;
     if (S.bg.type === 'image' && !bg) {
@@ -33,18 +41,19 @@
       await IDB.run('designs', 'readwrite', st => {
         const q = st.get(target);
         q.onsuccess = () => {
-          const old = q.result;
+          const found = q.result, old = found && sameWork(found, text, name) ? found : null;
+          kept = !!found && !old;
           rec.id = old ? old.id : 'd' + Date.now() + '-' + Math.random().toString(36).slice(2);
-          rec.name = (name.trim() || old?.name || (copy ? (previous || fallback).slice(0, 72) + ' (copie)' : previous || fallback)).slice(0, 80);
+          rec.name = (name || old?.name || (copy ? (previous || fallback).slice(0, 72) + ' (copie)' : kept ? fallback : previous || fallback)).slice(0, 80);
           if (old) st.put(rec); else st.add(rec);
         };
         return q;
       });
-      designs = [rec, ...designs.filter(x => x.id !== target)];
+      designs = [rec, ...designs.filter(x => x.id !== target || kept)];
       if (number === documentNumber) linkDesign(rec);
       syncDesignsCount();
       if (dDlg.open) renderDesigns();
-      status('« ' + rec.name + ' » est enregistrée dans Mes créations.');
+      status('« ' + rec.name + ' » est enregistrée dans Mes créations.' + (kept ? ' La précédente est gardée.' : ''));
       return true;
     }).catch(() => {
       status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true);

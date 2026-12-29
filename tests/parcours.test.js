@@ -180,11 +180,11 @@ async function shortcut(p, metaKey = false) {
     await p.click('#tool-texte');
     await p.focus('#txt');
     for (const meta of [false, true]) {
-      await p.fill('#txt', meta ? 'نور' : 'قلم');
+      await p.fill('#txt', meta ? 'قَلَم' : 'قلم');
       await p.waitForFunction(() => document.querySelector('#workState').textContent.startsWith('Modifiée'));
       assert(await shortcut(p, meta));
       await p.waitForFunction(() => document.querySelector('#workState').textContent === 'Enregistrée');
-      await p.waitForFunction(n => document.querySelector('#designsCount').textContent === String(n), 1);
+      await p.waitForFunction(n => document.querySelector('#designsCount').textContent === String(n), 2); // autre phrase : nouvelle création ; tashkīl seul : mise à jour
     }
     assert.equal(await p.textContent('#workState'), 'Enregistrée');
     await p.fill('#txt', 'سلام');
