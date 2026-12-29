@@ -95,6 +95,32 @@ function pdfFixture(text) {
     const pageCount = +fs.readFileSync(pagesPath).toString('latin1').match(/\/Count (\d+)/)[1];
     assert(pageCount > 1);
     console.log('Pagination automatique vérifiée : ' + await page.textContent('#docPages'));
+
+    const longText = Array.from({ length: 240 }, (_, i) => 'Paragraphe ' + (i + 1) + ' · ' + 'بسم الله الرحمن الرحيم '.repeat(45)).join('\n');
+    assert(longText.length > 200000);
+    await page.fill('#docSize', '8');
+    await page.setInputFiles('#docFile', { name: 'volumineux.txt', mimeType: 'text/plain', buffer: Buffer.from(longText, 'utf8') });
+    await page.waitForFunction(length => document.querySelector('#docText').value.length === length, longText.trim().length);
+    await page.waitForFunction(() => document.querySelector('#docPages').textContent.includes('Amiri Gras')).catch(async error => {
+      console.error('Document volumineux : ' + await page.textContent('#docStatus') + ' · ' + await page.textContent('#docPages'));
+      throw error;
+    });
+    const [longDownload] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#docPdf')]);
+    const longPath = dir + '/volumineux.pdf';
+    await longDownload.saveAs(longPath);
+    const longCount = +fs.readFileSync(longPath).toString('latin1').match(/\/Count (\d+)/)[1];
+    assert(longCount > 1);
+    console.log('Texte volumineux accepté : ' + longText.length + ' caractères, PDF de ' + longCount + ' pages.');
+
+    await page.fill('#docText', Array.from({ length: 230 }, (_, i) => 'سطر تجريبي رقم ' + (i + 1) + ' بسم الله الرحمن الرحيم').join('\n'));
+    await page.fill('#docSize', '60');
+    await page.waitForFunction(() => parseInt(document.querySelector('#docPages').textContent, 10) > 100);
+    const [hundredDownload] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#docPdf')]);
+    const hundredPath = dir + '/plus-de-100-pages.pdf';
+    await hundredDownload.saveAs(hundredPath);
+    const hundredCount = +fs.readFileSync(hundredPath).toString('latin1').match(/\/Count (\d+)/)[1];
+    assert(hundredCount > 100);
+    console.log('PDF long exporté sans troncature : ' + hundredCount + ' pages.');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -125,14 +125,17 @@ function assemble(dev = false) {
 
 module.exports = { assemble, styles };
 if (require.main === module) {
-  const { site, artifact, version, manifest, sw } = assemble(process.argv.includes('--dev'));
+  const dev = process.argv.includes('--dev');
+  const { site, artifact, version, manifest, sw } = assemble(dev);
   fs.writeFileSync(path.join(ROOT, 'site/index.html'), site);
   fs.writeFileSync(path.join(ROOT, 'site/manifest.webmanifest'), manifest);
   fs.writeFileSync(path.join(ROOT, 'site/sw.js'), sw);
-  const docs = documentLibraries();
-  fs.mkdirSync(path.join(ROOT, 'site/vendor'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'site/vendor/documents.js'), docs.lib);
-  fs.writeFileSync(path.join(ROOT, 'site/vendor/pdf.worker.js'), docs.worker);
+  if (!dev) {
+    const docs = documentLibraries();
+    fs.mkdirSync(path.join(ROOT, 'site/vendor'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'site/vendor/documents.js'), docs.lib);
+    fs.writeFileSync(path.join(ROOT, 'site/vendor/pdf.worker.js'), docs.worker);
+  }
   fs.mkdirSync(path.join(ROOT, 'artifact'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'artifact/index.html'), artifact);
   console.log('version ' + version + ' — site/index.html : ' + Buffer.byteLength(site) +

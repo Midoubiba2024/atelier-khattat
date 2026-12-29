@@ -37,7 +37,6 @@
     catch (e) { return new TextDecoder('windows-1256').decode(bytes); }
   }
   async function docRead(file) {
-    if (file.size > 20e6) throw new Error('Ce fichier dépasse 20 Mo.');
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const buf = await file.arrayBuffer();
     let text = '';
@@ -48,7 +47,6 @@
     } else if (ext === 'pdf') {
       const { pdfjsLib } = await docLibraries();
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-      if (pdf.numPages > 100) throw new Error('Ce PDF dépasse 100 pages. Divisez-le avant l’import.');
       const pages = [];
       for (let n = 1; n <= pdf.numPages; n++) {
         const page = await pdf.getPage(n), content = await page.getTextContent();
@@ -62,7 +60,6 @@
     else throw new Error('Choisissez un fichier .docx, .pdf, .txt, .text ou .md.');
     text = text.replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim();
     if (!text) throw new Error('Aucun texte récupérable dans ce fichier. Un PDF scanné doit d’abord passer par une reconnaissance de texte (OCR).');
-    if (text.length > 200000) throw new Error('Le texte dépasse 200 000 caractères. Divisez-le avant l’import.');
     return text;
   }
   async function onDocFile(event) {
@@ -87,39 +84,45 @@
     if (!paragraph.trim()) return [''];
     const scale = size / hb.upem;
     const measure = text => K.layoutText(hb, text, { features })[0].width * scale;
-    const words = paragraph.trim().split(/\s+/), lines = [];
-    let line = '';
+    const space = measure(' '), words = paragraph.trim().split(/\s+/), lines = [];
+    let line = '', lineWidth = 0;
     for (const word of words) {
-      if (measure(word) > maxWidth) {
-        if (line) { lines.push(line); line = ''; }
+      const width = measure(word);
+      if (width > maxWidth) {
+        if (line) { lines.push(line); line = ''; lineWidth = 0; }
         let piece = '';
         for (const ch of word) {
           if (piece && measure(piece + ch) > maxWidth) { lines.push(piece); piece = ch; }
           else piece += ch;
         }
-        line = piece;
+        line = piece; lineWidth = measure(piece);
+      } else if (line && lineWidth + space + width > maxWidth) {
+        lines.push(line); line = word; lineWidth = width;
       } else {
-        const candidate = line ? line + ' ' + word : word;
-        if (line && measure(candidate) > maxWidth) { lines.push(line); line = word; }
-        else line = candidate;
+        line = line ? line + ' ' + word : word;
+        lineWidth += (lineWidth ? space : 0) + width;
       }
     }
     if (line) lines.push(line);
     return lines;
   }
-  async function docMakePages() {
+  async function docMakePages(previewOnly) {
     const text = $('#docText').value.replace(/\r\n?/g, '\n');
-    if (!text.trim()) return { pages: [], font: null, missing: [] };
+    if (!text.trim()) return { pages: [], pageCount: 0, font: null, missing: [] };
     const o = docOptions(), font = fontById(o.fontId);
     if (!font) throw new Error('Choisissez une écriture.');
     await ensureFont(font, true);
     const hb = hbFor(font), contentW = o.W - 2 * o.margin, contentH = o.H - 2 * o.margin;
-    const lines = [];
-    for (const paragraph of text.split('\n')) lines.push(...docWrap(hb, paragraph, o.size, contentW, font.feat));
+    const lines = [], paragraphs = text.split('\n');
+    for (let i = 0; i < paragraphs.length; i++) {
+      lines.push(...docWrap(hb, paragraphs[i], o.size, contentW, font.feat));
+      if (i && i % 200 === 0) await sleep(0);
+    }
     const advance = (hb.ascender - hb.descender + Math.max(0, hb.lineGap)) * o.lineHeight * o.size / hb.upem;
-    const perPage = Math.max(1, Math.floor(contentH / advance)), pages = [];
-    for (let start = 0; start < lines.length; start += perPage) {
-      const part = lines.slice(start, start + perPage);
+    const perPage = Math.max(1, Math.floor(contentH / advance)), pageCount = Math.ceil(lines.length / perPage), pages = [];
+    const toBuild = previewOnly ? Math.min(1, pageCount) : pageCount;
+    for (let p = 0; p < toBuild; p++) {
+      const part = lines.slice(p * perPage, (p + 1) * perPage);
       const t = K.buildText(hb, part.join('\n'), { size: o.size, lineHeight: o.lineHeight, align: o.align, features: font.feat, color: false });
       const x = o.align === 'right' ? o.W - o.margin - t.width : o.align === 'center' ? (o.W - t.width) / 2 : o.margin;
       const y = o.margin - Math.min(0, t.bbox.y);
@@ -130,19 +133,21 @@
           { role: 'text', path: K.transformPath(t.cmds, 1, x, y), fill: { type: 'solid', color: o.color } }
         ]
       });
-      if (pages.length >= 100) break;
+      if (!previewOnly) {
+        docMessage('Création du PDF : page ' + (p + 1) + ' / ' + pageCount);
+        if (p % 2) await sleep(0);
+      }
     }
-    return { pages, font, missing: K.checkSupport(hb, text).missing, truncated: pages.length * perPage < lines.length };
+    return { pages, pageCount, font, missing: K.checkSupport(hb, text).missing };
   }
   async function docRefresh() {
     const number = ++docRender;
     try {
-      const result = await docMakePages();
+      const result = await docMakePages(true);
       if (number !== docRender) return result;
-      $('#docPages').textContent = result.pages.length ? (result.pages.length + (result.pages.length > 1 ? ' pages · aperçu de la première' : ' page')) + ' · ' + result.font.name : 'Ajoutez un texte pour voir la première page.';
+      $('#docPages').textContent = result.pageCount ? (result.pageCount + (result.pageCount > 1 ? ' pages · aperçu de la première' : ' page')) + ' · ' + result.font.name : 'Ajoutez un texte pour voir la première page.';
       $('#docPreview').innerHTML = result.pages.length ? KX.sceneToSVG(result.pages[0], { title: docName }) : '<div class="doc-empty">Votre document apparaîtra ici.</div>';
       if (result.missing.length) docMessage('Caractères absents de cette police : ' + result.missing.slice(0, 12).join(' ') + (result.missing.length > 12 ? '…' : ''), true);
-      else if (result.truncated) docMessage('Le document dépasse 100 pages : seules les 100 premières seront exportées.', true);
       else if (!$('#docStatus').classList.contains('err')) docMessage('');
       return result;
     } catch (e) {
@@ -166,7 +171,7 @@
       if (!result.pages.length) throw new Error('Ajoutez d’abord un texte ou importez un fichier.');
       const bytes = await KX.pagesToPDF(result.pages, { title: docName });
       await saveFile(docBase() + '.pdf', new Blob([bytes], { type: 'application/pdf' }));
-      docMessage('Le PDF de ' + result.pages.length + (result.pages.length > 1 ? ' pages' : ' page') + ' est prêt.');
+      docMessage('Le PDF de ' + result.pageCount + (result.pageCount > 1 ? ' pages' : ' page') + ' est prêt.');
     } catch (e) { docMessage(e.message || 'Le PDF n’a pas pu être créé.', true); }
     finally { docBusy(false); }
   }

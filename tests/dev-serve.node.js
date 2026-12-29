@@ -90,7 +90,12 @@ async function stop(server) {
     console.log('  OK échec du build initial affiché sans arrêter le serveur');
 
     fs.writeFileSync(appFile, original);
-    await waitFor(async () => !(await failed.$('#devBuildError')), 'reprise après correction du build');
+    try { await waitFor(async () => !(await failed.$('#devBuildError')), 'reprise après correction du build'); }
+    catch (error) {
+      console.error(server.output());
+      console.error((await failed.content()).slice(0, 1000));
+      throw error;
+    }
     await failed.close();
     console.log('dev-serve.node.js : OK');
   } finally {

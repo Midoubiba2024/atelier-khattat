@@ -1,5 +1,11 @@
 [
   {
+    "v": "9.16", "date": "2026-12-29", "level": "minime",
+    "notes": [
+      "Documents volumineux : les limites de 20 Mo, 200 000 caractères et 100 pages sont supprimées ; l’aperçu reste fluide et le PDF contient le document entier."
+    ]
+  },
+  {
     "v": "9.15", "date": "2026-12-29", "level": "moyenne",
     "notes": [
       "Nouvel onglet Documents : importez un Word .docx, un PDF ou un fichier texte, puis modifiez le contenu sur votre appareil.",
