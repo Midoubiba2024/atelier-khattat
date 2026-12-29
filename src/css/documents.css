@@ -24,6 +24,10 @@
 .doc-preview-card{position:sticky;top:16px}
 .doc-preview{display:grid;place-items:center;min-height:300px;max-height:70vh;overflow:auto;border-radius:10px;background:var(--check-b);padding:12px}
 .doc-preview svg{display:block;width:100%;height:auto;max-height:66vh;box-shadow:0 5px 20px var(--lift)}
+.doc-nav{display:flex;align-items:center;justify-content:center;gap:12px}
+.doc-nav[hidden]{display:none}
+.doc-nav .btn{min-width:44px;min-height:44px;font-size:1.3rem;line-height:1}
+.doc-nav span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;min-width:9ch;text-align:center}
 .doc-empty{color:var(--muted);text-align:center;padding:40px 10px}
 .doc-actions{display:flex;gap:8px;flex-wrap:wrap}
 .doc-actions .btn{min-height:44px;flex:1 1 150px}

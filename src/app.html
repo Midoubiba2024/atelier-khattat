@@ -365,7 +365,7 @@ try {
               <div class="doc-field"><label for="docAlign">Alignement</label><select id="docAlign"><option value="right">À droite</option><option value="center">Centré</option><option value="left">À gauche</option></select></div>
               <div class="doc-field"><label for="docColor">Couleur du texte</label><input type="color" id="docColor" value="#1b1712"></div>
               <div class="doc-field"><label for="docBg">Couleur de la page</label><input type="color" id="docBg" value="#ffffff"></div>
-              <div class="doc-field"><label for="docFormat">Format de page</label><select id="docFormat"><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Lettre US</option></select></div>
+              <div class="doc-field"><label for="docFormat">Format de page</label><select id="docFormat"><option value="a3">A3 · 297 × 420 mm</option><option value="a4" selected>A4 · 210 × 297 mm</option><option value="a5">A5 · 148 × 210 mm</option><option value="b5">B5 · 176 × 250 mm</option><option value="letter">Lettre US · 216 × 279 mm</option><option value="legal">Legal US · 216 × 356 mm</option></select></div>
               <div class="doc-field"><label for="docOrientation">Orientation</label><select id="docOrientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select></div>
             </div>
             <div class="doc-field"><label for="docLineHeight">Interligne</label><div class="doc-range"><input type="range" id="docLineHeight" min="1.1" max="2.2" step="0.1" value="1.5"><output id="docLineHeightVal" for="docLineHeight">1,5</output></div></div>
@@ -375,6 +375,7 @@ try {
         <section class="doc-card doc-preview-card" aria-labelledby="docPreviewTitle">
           <h3 id="docPreviewTitle">Aperçu</h3>
           <p id="docPages">Ajoutez un texte pour voir la première page.</p>
+          <div class="doc-nav" id="docNav" hidden><button class="btn" type="button" id="docPrev" aria-label="Page précédente">‹</button><span id="docPageNo" aria-live="polite">Page 1 / 1</span><button class="btn" type="button" id="docNext" aria-label="Page suivante">›</button></div>
           <div class="doc-preview" id="docPreview"><div class="doc-empty">Votre document apparaîtra ici.</div></div>
           <p id="docStatus" role="status" aria-live="polite"></p>
           <div class="doc-actions"><button class="btn primary" type="button" id="docPdf">Télécharger le PDF</button><button class="btn" type="button" id="docWord">Télécharger le Word</button></div>
