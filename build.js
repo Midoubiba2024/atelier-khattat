@@ -2,6 +2,7 @@
 //   src/app.html (gabarit) + modules du moteur (src/*.js) + application (src/app/*.js, dans l'ordre des noms)
 // Produit :
 //   site/index.html      page complète, à servir telle quelle (GitHub Pages, serveur local, tout hébergeur statique)
+//   site/manifest.webmanifest et site/sw.js : application installable et hors connexion
 //   artifact/index.html  même page sans l'enveloppe <html>/<head>, pour la publier comme artefact Claude
 // Les polices, harfbuzz.wasm, hb-fallback.js et clipper.js sont déjà dans site/ et ne changent pas.
 'use strict';
@@ -11,6 +12,11 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n?/g, '\n');
+const siteFiles = (dir = 'site', prefix = '') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(entry => {
+  const rel = prefix + entry.name;
+  if (entry.isDirectory()) return siteFiles(path.join(dir, entry.name), rel + '/');
+  return entry.isFile() ? [rel] : [];
+});
 
 const styles = ['jetons', 'structure', 'texte', 'galeries', 'atelier', 'fenetres',
   'apprendre', 'export-visionneuse', 'telephone', 'parcours'];
@@ -72,21 +78,43 @@ function assemble(dev = false) {
   app = app.split('/*@VERSIONS@*/[]').join(JSON.stringify(versions));
   html = html.split('/*@APP@*/').join(script('src/app/*.js', app));
 
+  const manifest = JSON.stringify({
+    id: './', name: 'Atelier Khattat — Calligraphie arabe', short_name: 'Khattat',
+    description: 'Créez des calligraphies arabes avec 305 styles et 242 modèles, même hors connexion.',
+    lang: 'fr', dir: 'ltr', start_url: './', scope: './', display: 'standalone', orientation: 'any',
+    background_color: '#101b3d', theme_color: '#101b3d', categories: ['productivity', 'utilities'],
+    icons: [
+      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  }, null, 2) + '\n';
+  const assets = siteFiles().filter(file => file !== 'sw.js' && file !== 'manifest.webmanifest').sort();
+  const sw = script('src/sw.js', rd('src/sw.js')
+    .replace('/*@VERSION@*/', versions[0].v)
+    .replace('/*@ASSETS@*/[]', JSON.stringify(assets)));
+
   // page complète (même enveloppe que celle ajoutée par Claude autour d'un artefact, plus la langue et une icône)
   const icon = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#101b3d'/>" +
     "<text x='32' y='45' font-size='38' text-anchor='middle' fill='#e3c06a' font-family='serif'>خ</text></svg>";
   const head = '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+    '<meta name="theme-color" content="#101b3d"><meta name="mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
+    '<meta name="apple-mobile-web-app-title" content="Khattat"><link rel="manifest" href="manifest.webmanifest">' +
+    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">' +
     '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(icon) + '">' +
     '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
     'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
-  return { site: head + html + '</body></html>\n', artifact: html, version: versions[0].v };
+  return { site: head + html + '</body></html>\n', artifact: html, version: versions[0].v, manifest, sw };
 }
 
 module.exports = { assemble, styles };
 if (require.main === module) {
-  const { site, artifact, version } = assemble(process.argv.includes('--dev'));
+  const { site, artifact, version, manifest, sw } = assemble(process.argv.includes('--dev'));
   fs.writeFileSync(path.join(ROOT, 'site/index.html'), site);
+  fs.writeFileSync(path.join(ROOT, 'site/manifest.webmanifest'), manifest);
+  fs.writeFileSync(path.join(ROOT, 'site/sw.js'), sw);
   fs.mkdirSync(path.join(ROOT, 'artifact'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'artifact/index.html'), artifact);
   console.log('version ' + version + ' — site/index.html : ' + Buffer.byteLength(site) +

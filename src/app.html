@@ -25,6 +25,7 @@ try {
       <button class="space" type="button" id="spStudio" aria-current="page">Atelier</button>
       <button class="space" type="button" id="spLearn">Apprendre</button>
       <button class="space" type="button" id="designsBtn"><span class="lg">Mes créations</span><span class="sm">Créations</span> <span class="n" id="designsCount"></span></button>
+      <button class="space" type="button" id="installBtn"><span class="lg">Installer l’application</span><span class="sm">Installer</span></button>
       <button class="space" type="button" id="aboutBtn"><span class="lg">Polices et licences</span><span class="sm">Licences</span></button>
     </nav>
     <select class="space-sel" id="spaceSel" aria-label="Espace de l’atelier">
@@ -32,6 +33,7 @@ try {
       <option value="learn">Apprendre</option>
       <option value="designs">Mes créations</option>
       <option value="about">Polices et licences</option>
+      <option value="install">Installer l’application</option>
     </select>
     <div class="top-acts" id="topActs">
       <button class="tb" id="undoBtn" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -445,6 +447,25 @@ try {
     <p class="note-line">Logiciels : HarfBuzz (licence MIT), harfbuzzjs (MIT), Clipper d'Angus Johnson (licence Boost) pour la fusion des contours et les effets.</p>
     <p class="note-line">Mise en forme des lettres : HarfBuzz, le moteur des navigateurs et d'Android. · <span id="engineInfo"></span> · Polices sous licences libres (SIL OFL, Apache, Bitstream Vera).</p>
     <button class="close" type="button" id="aboutClose">Fermer</button>
+  </div>
+</dialog>
+
+<dialog id="installDlg" aria-labelledby="installTitle">
+  <div class="dlg">
+    <div class="install-intro">
+      <div class="install-icon" aria-hidden="true"><span lang="ar">خ</span></div>
+      <div><h2 id="installTitle">Installer Atelier Khattat</h2><p>Une icône sur votre écran d’accueil, un atelier en plein écran et vos créations toujours avec vous.</p></div>
+    </div>
+    <p id="installState" role="status"></p>
+    <p id="installHelp"></p>
+    <div class="install-actions">
+      <button class="btn primary" type="button" id="installNow" hidden>Installer</button>
+      <button class="btn" type="button" id="offlineBtn">Préparer toutes les polices pour le hors connexion</button>
+    </div>
+    <progress id="offlineProgress" max="1" value="0" hidden aria-label="Préparation hors connexion"></progress>
+    <p id="offlineState" role="status"></p>
+    <p class="note-line">La première préparation télécharge les polices de la galerie. Vos créations restent enregistrées sur cet appareil.</p>
+    <button class="close" type="button" id="installClose">Fermer</button>
   </div>
 </dialog>
 

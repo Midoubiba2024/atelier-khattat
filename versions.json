@@ -1,5 +1,12 @@
 [
   {
+    "v": "9.05", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "L’atelier devient une application installable sur Android et iPhone : icône sur l’écran d’accueil et ouverture en plein écran.",
+      "Les 305 styles et 242 modèles peuvent être préparés pour fonctionner sans connexion ; les créations restent enregistrées sur le téléphone."
+    ]
+  },
+  {
     "v": "8.95", "date": "2026-12-29", "level": "moyenne",
     "notes": [
       "65 nouveaux styles d’écriture libre (305 styles en 154 familles) : calligraphie coranique de Médine (Old Madina), Dastkhat, Vazirmatn Soft, Montserrat Arabic, ParsiMatn, Ulduz, Unixel et 22 autres familles classiques et décoratives.",

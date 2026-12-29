@@ -546,6 +546,7 @@
       const v = e.target.value;
       if (v === 'designs') $('#designsBtn').click();
       else if (v === 'about') $('#aboutBtn').click();
+      else if (v === 'install') $('#installBtn').click();
       else return showSpace(v);
       e.target.value = $('#learn').hidden ? 'studio' : 'learn';
     });
