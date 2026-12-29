@@ -150,8 +150,11 @@ async function shortcut(p, metaKey = false) {
     await p.waitForFunction(() => document.querySelectorAll('#quickGrid svg').length === 6);
     const art = '#quickGrid .mc:first-child .mc-art svg';
     const before = await p.$eval(art, e => [...e.querySelectorAll('path')].map(path => path.getAttribute('d')).join('|'));
+    const shortStage = await p.$eval('#stage svg', e => e.outerHTML);
     await p.fill('#txt', 'بسم الله الرحمن الرحيم');
     await p.waitForFunction(([s, value]) => [...document.querySelectorAll(s + ' path')].map(path => path.getAttribute('d')).join('|') !== value, [art, before]);
+    // Les vignettes peuvent être redessinées avant la scène : attendre aussi la scène de la nouvelle phrase.
+    await p.waitForFunction(s => { const svg = document.querySelector('#stage svg'); return svg && svg.outerHTML !== s; }, shortStage);
     const initial = await p.$eval('#stage svg', e => e.outerHTML);
     await p.click('#quickGrid [data-id=shamsa] button');
     await p.waitForFunction(s => document.querySelector('#stage svg')?.outerHTML !== s, initial);
