@@ -79,12 +79,16 @@
 
   // ---------- onglets et espace « Apprendre »
   function showSpace(id) {
-    const learn = id === 'learn';
-    $('#studio').hidden = learn; $('#learn').hidden = !learn;
-    $('#spaceSel').value = learn ? 'learn' : 'studio';
-    $('#topActs').classList.toggle('is-learn', learn);
-    if (learn) { $('#spLearn').setAttribute('aria-current', 'page'); $('#spStudio').removeAttribute('aria-current'); lnInit(); }
-    else { $('#spStudio').setAttribute('aria-current', 'page'); $('#spLearn').removeAttribute('aria-current'); zoomer.layout(); scheduleBench(); }
+    const learn = id === 'learn', documents = id === 'documents';
+    $('#studio').hidden = learn || documents; $('#learn').hidden = !learn; $('#documents').hidden = !documents;
+    $('#spaceSel').value = id;
+    $('#topActs').classList.toggle('is-learn', learn || documents);
+    for (const [button, active] of [[$('#spStudio'), id === 'studio'], [$('#spLearn'), learn], [$('#spDocuments'), documents]]) {
+      if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+    }
+    if (learn) lnInit();
+    else if (documents) initDocuments();
+    else { zoomer.layout(); scheduleBench(); }
     window.scrollTo(0, 0);
   }
   function lnShowTab(id, focus) {
@@ -541,6 +545,7 @@
   function buildLearn() {
     $('#spLearn').addEventListener('click', () => showSpace('learn'));
     $('#spStudio').addEventListener('click', () => showSpace('studio'));
+    $('#spDocuments').addEventListener('click', () => showSpace('documents'));
     // téléphone : menu des espaces (les créations et les licences s'ouvrent en fenêtre ; le menu revient à l'espace courant)
     $('#spaceSel').addEventListener('change', e => {
       const v = e.target.value;

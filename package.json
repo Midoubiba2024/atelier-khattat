@@ -1,6 +1,6 @@
 {
   "name": "atelier-khattat",
-  "version": "9.5.0",
+  "version": "9.15.0",
   "private": true,
   "description": "Atelier Khattat : une phrase en arabe, près de 200 styles calligraphiques, des modèles de tableaux et des exports vectoriels (SVG, PDF, EPS, DXF).",
   "scripts": {
@@ -16,9 +16,12 @@
   },
   "devDependencies": {
     "clipper-lib": "^6.4.2",
+    "docx": "^9.22.0",
     "esbuild": "0.25.12",
     "eslint": "^8.57.1",
     "globals": "^15.15.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^4.10.38",
     "playwright-core": "^1.64.0",
     "typescript": "5.9.3"
   },

@@ -24,6 +24,7 @@ try {
     <nav class="spaces" aria-label="Espaces de l’atelier">
       <button class="space" type="button" id="spStudio" aria-current="page">Atelier</button>
       <button class="space" type="button" id="spLearn">Apprendre</button>
+      <button class="space" type="button" id="spDocuments">Documents</button>
       <button class="space" type="button" id="designsBtn"><span class="lg">Mes créations</span><span class="sm">Créations</span> <span class="n" id="designsCount"></span></button>
       <button class="space" type="button" id="installBtn"><span class="lg">Installer l’application</span><span class="sm">Installer</span></button>
       <button class="space" type="button" id="aboutBtn"><span class="lg">Polices et licences</span><span class="sm">Licences</span></button>
@@ -31,6 +32,7 @@ try {
     <select class="space-sel" id="spaceSel" aria-label="Espace de l’atelier">
       <option value="studio">Atelier</option>
       <option value="learn">Apprendre</option>
+      <option value="documents">Documents</option>
       <option value="designs">Mes créations</option>
       <option value="about">Polices et licences</option>
       <option value="install">Installer l’application</option>
@@ -339,6 +341,47 @@ try {
       <div class="alert" id="overflow" hidden><span>Le texte dépasse du format choisi.</span><button type="button" id="fitBtn2">Ajuster la taille</button></div>
       <div class="alert" id="missing" hidden></div>
     </section>
+  </main>
+
+  <main class="documents" id="documents" hidden aria-labelledby="docTitle">
+    <div class="doc-wrap">
+      <header class="doc-head">
+        <div><h2 id="docTitle">Documents en calligraphie</h2><p>Importez un fichier Word, PDF ou texte, puis appliquez une écriture et une couleur à tout son contenu.</p></div>
+      </header>
+      <div class="doc-grid">
+        <div class="doc-left">
+          <section class="doc-card" aria-labelledby="docImportTitle">
+            <h3 id="docImportTitle">1. Votre fichier</h3>
+            <label class="doc-drop" for="docFile">Choisir un document<small>.docx, .pdf, .txt, .text ou .md · 20 Mo maximum</small><input type="file" id="docFile" accept=".docx,.pdf,.txt,.text,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"></label>
+            <p id="docFileInfo">Vous pouvez aussi écrire ou coller votre texte ci-dessous.</p>
+            <div class="doc-field"><label for="docText">Texte du document</label><textarea id="docText" dir="rtl" lang="ar" spellcheck="false" placeholder="Le texte de votre fichier apparaîtra ici…"></textarea></div>
+            <p class="doc-note">Le texte est repris dans un nouveau document. Les images et la mise en page d’origine ne sont pas reproduites. Un PDF doit contenir du texte sélectionnable.</p>
+          </section>
+          <section class="doc-card" aria-labelledby="docStyleTitle">
+            <h3 id="docStyleTitle">2. Écriture et présentation</h3>
+            <div class="doc-field"><label for="docFont">Écriture et style</label><select id="docFont"></select></div>
+            <div class="doc-fields">
+              <div class="doc-field"><label for="docSize">Taille en points</label><input type="number" id="docSize" min="8" max="72" step="1" value="22"></div>
+              <div class="doc-field"><label for="docAlign">Alignement</label><select id="docAlign"><option value="right">À droite</option><option value="center">Centré</option><option value="left">À gauche</option></select></div>
+              <div class="doc-field"><label for="docColor">Couleur du texte</label><input type="color" id="docColor" value="#1b1712"></div>
+              <div class="doc-field"><label for="docBg">Couleur de la page</label><input type="color" id="docBg" value="#ffffff"></div>
+              <div class="doc-field"><label for="docFormat">Format de page</label><select id="docFormat"><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Lettre US</option></select></div>
+              <div class="doc-field"><label for="docOrientation">Orientation</label><select id="docOrientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select></div>
+            </div>
+            <div class="doc-field"><label for="docLineHeight">Interligne</label><div class="doc-range"><input type="range" id="docLineHeight" min="1.1" max="2.2" step="0.1" value="1.5"><output id="docLineHeightVal" for="docLineHeight">1,5</output></div></div>
+            <div class="doc-field"><label for="docMargin">Marges en millimètres</label><div class="doc-range"><input type="range" id="docMargin" min="10" max="40" step="1" value="20"><output id="docMarginVal" for="docMargin">20 mm</output></div></div>
+          </section>
+        </div>
+        <section class="doc-card doc-preview-card" aria-labelledby="docPreviewTitle">
+          <h3 id="docPreviewTitle">Aperçu</h3>
+          <p id="docPages">Ajoutez un texte pour voir la première page.</p>
+          <div class="doc-preview" id="docPreview"><div class="doc-empty">Votre document apparaîtra ici.</div></div>
+          <p id="docStatus" role="status" aria-live="polite"></p>
+          <div class="doc-actions"><button class="btn primary" type="button" id="docPdf">Télécharger le PDF</button><button class="btn" type="button" id="docWord">Télécharger le Word</button></div>
+          <p class="doc-note">Le PDF garde exactement le dessin des lettres sur tous les appareils. Le Word reste modifiable et utilise la police choisie si elle est installée sur l’appareil qui l’ouvre.</p>
+        </section>
+      </div>
+    </div>
   </main>
 
   <section class="learn" id="learn" hidden aria-labelledby="lnTitle">

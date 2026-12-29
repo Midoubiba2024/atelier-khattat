@@ -8,7 +8,7 @@ const { ROOT, launch, BASE } = require('./env');
 (async () => {
   const cssDir = path.join(ROOT, 'src/css');
   const order = ['jetons', 'structure', 'texte', 'galeries', 'atelier', 'fenetres',
-    'apprendre', 'export-visionneuse', 'telephone', 'parcours'];
+    'apprendre', 'documents', 'export-visionneuse', 'telephone', 'parcours'];
   assert.deepEqual(styles, order);
   assert.deepEqual(fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort(), order.map(n => n + '.css').sort());
   const css = order.map(n => fs.readFileSync(path.join(cssDir, n + '.css'), 'utf8').replace(/\r\n?/g, '\n')).join('');

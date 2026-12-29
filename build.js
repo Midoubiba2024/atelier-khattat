@@ -3,6 +3,7 @@
 // Produit :
 //   site/index.html      page complète, à servir telle quelle (GitHub Pages, serveur local, tout hébergeur statique)
 //   site/manifest.webmanifest et site/sw.js : application installable et hors connexion
+//   site/vendor/         lecteurs Word / PDF et création de documents Word
 //   artifact/index.html  même page sans l'enveloppe <html>/<head>, pour la publier comme artefact Claude
 // Les polices, harfbuzz.wasm, hb-fallback.js et clipper.js sont déjà dans site/ et ne changent pas.
 'use strict';
@@ -19,7 +20,7 @@ const siteFiles = (dir = 'site', prefix = '') => fs.readdirSync(path.join(ROOT, 
 });
 
 const styles = ['jetons', 'structure', 'texte', 'galeries', 'atelier', 'fenetres',
-  'apprendre', 'export-visionneuse', 'telephone', 'parcours'];
+  'apprendre', 'documents', 'export-visionneuse', 'telephone', 'parcours'];
 // Chaque script reste indépendant. esbuild ne renomme pas les symboles globaux
 // en mode transform sans format de sortie, ni les propriétés des objets partagés.
 function compact(source, loader) {
@@ -30,6 +31,18 @@ function compact(source, loader) {
     supported: loader === 'js' ? { 'template-literal': false } : {},
     target: ['es2018', 'chrome80', 'firefox78', 'safari13']
   }).code;
+}
+
+function documentLibraries() {
+  const result = require('esbuild').buildSync({
+    stdin: {
+      contents: "import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'; import mammoth from 'mammoth'; import * as docx from 'docx'; window.DocumentLibs = { pdfjsLib, mammoth, docx };",
+      resolveDir: ROOT, sourcefile: 'documents-libs.js', loader: 'js'
+    },
+    bundle: true, write: false, format: 'iife', platform: 'browser', target: ['es2020'],
+    minify: true, legalComments: 'inline', charset: 'utf8'
+  });
+  return { lib: result.outputFiles[0].contents, worker: fs.readFileSync(require.resolve('pdfjs-dist/legacy/build/pdf.worker.min.mjs')) };
 }
 
 function check(name, js) {
@@ -89,7 +102,8 @@ function assemble(dev = false) {
       { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   }, null, 2) + '\n';
-  const assets = siteFiles().filter(file => file !== 'sw.js' && file !== 'manifest.webmanifest').sort();
+  const assets = Array.from(new Set(siteFiles().filter(file => file !== 'sw.js' && file !== 'manifest.webmanifest')
+    .concat(['vendor/documents.js', 'vendor/pdf.worker.js']))).sort();
   const sw = script('src/sw.js', rd('src/sw.js')
     .replace('/*@VERSION@*/', versions[0].v)
     .replace('/*@ASSETS@*/[]', JSON.stringify(assets)));
@@ -115,6 +129,10 @@ if (require.main === module) {
   fs.writeFileSync(path.join(ROOT, 'site/index.html'), site);
   fs.writeFileSync(path.join(ROOT, 'site/manifest.webmanifest'), manifest);
   fs.writeFileSync(path.join(ROOT, 'site/sw.js'), sw);
+  const docs = documentLibraries();
+  fs.mkdirSync(path.join(ROOT, 'site/vendor'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'site/vendor/documents.js'), docs.lib);
+  fs.writeFileSync(path.join(ROOT, 'site/vendor/pdf.worker.js'), docs.worker);
   fs.mkdirSync(path.join(ROOT, 'artifact'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'artifact/index.html'), artifact);
   console.log('version ' + version + ' — site/index.html : ' + Buffer.byteLength(site) +

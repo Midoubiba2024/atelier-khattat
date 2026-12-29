@@ -1,5 +1,13 @@
 [
   {
+    "v": "9.15", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "Nouvel onglet Documents : importez un Word .docx, un PDF ou un fichier texte, puis modifiez le contenu sur votre appareil.",
+      "Choisissez parmi les 305 styles, la taille, les couleurs, l’alignement, l’interligne, les marges, le format et l’orientation, avec un aperçu paginé.",
+      "Exportez le résultat en PDF vectoriel multipage ou en Word .docx modifiable ; les lecteurs et les exports fonctionnent aussi hors connexion."
+    ]
+  },
+  {
     "v": "9.05", "date": "2026-12-29", "level": "moyenne",
     "notes": [
       "L’atelier devient une application installable sur Android et iPhone : icône sur l’écran d’accueil et ouverture en plein écran.",

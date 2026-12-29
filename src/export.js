@@ -830,6 +830,19 @@
     return doc.finish(sheet.title);
   }
 
+  // Document mis en page par l'atelier : chaque page contient ses propres calques vectoriels.
+  async function pagesToPDF(pages, opt) {
+    opt = opt || {};
+    const doc = new PdfDoc();
+    for (const page of pages) {
+      const k = (page.mmPerPx || PX2MM) * 72 / 25.4, Wpt = page.W * k, Hpt = page.H * k;
+      const res = new PdfRes(doc);
+      const cs = `${K.num(k, 6)} 0 0 ${K.num(-k, 6)} 0 ${f3(Hpt)} cm\n` + pdfLayers(page, res, null);
+      await doc.addPage(Wpt, Hpt, cs, res);
+    }
+    return doc.finish(opt.title);
+  }
+
   async function sheetToPDF(cells, opt) {
     opt = opt || {};
     const doc = new PdfDoc();
@@ -1095,5 +1108,5 @@
     return bytes;
   }
 
-  root.KhattExport = { setPngDpi, setJpegDpi, cutPolygons, sceneToCutSVG, buildScene, wrapForShape, fitSize, sceneToSVG, drawScene, sceneToPDF, sheetToPDF, practiceToPDF, sceneToEPS, sceneToDXF, makeZip, gradLine, gradStops, sampleStops, isGrad, hex2rgb, mix, PX2PT, PX2MM };
+  root.KhattExport = { setPngDpi, setJpegDpi, cutPolygons, sceneToCutSVG, buildScene, wrapForShape, fitSize, sceneToSVG, drawScene, sceneToPDF, sheetToPDF, practiceToPDF, pagesToPDF, sceneToEPS, sceneToDXF, makeZip, gradLine, gradStops, sampleStops, isGrad, hex2rgb, mix, PX2PT, PX2MM };
 })(typeof self !== 'undefined' ? self : globalThis);
