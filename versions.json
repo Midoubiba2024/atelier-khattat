@@ -1,5 +1,13 @@
 [
   {
+    "v": "9.26", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "Documents : nouveaux formats de page A3, B5 et Legal US, en plus du A4, du A5 et de la Lettre US, en portrait ou en paysage ; le PDF et le Word reprennent exactement le format choisi.",
+      "Aperçu instantané : la couleur du texte ou de la page change aussitôt, et la taille, l’alignement, l’interligne ou les marges se mettent à jour sans attente, même sur un long document.",
+      "Feuilletez toutes les pages de l’aperçu avec les boutons page précédente et page suivante."
+    ]
+  },
+  {
     "v": "9.16", "date": "2026-12-29", "level": "minime",
     "notes": [
       "Documents volumineux : les limites de 20 Mo, 200 000 caractères et 100 pages sont supprimées ; l’aperçu reste fluide et le PDF contient le document entier."

@@ -121,6 +121,93 @@ function pdfFixture(text) {
     const hundredCount = +fs.readFileSync(hundredPath).toString('latin1').match(/\/Count (\d+)/)[1];
     assert(hundredCount > 100);
     console.log('PDF long exporté sans troncature : ' + hundredCount + ' pages.');
+
+    // Formats de page : le PDF et le Word portent exactement le format choisi
+    assert.deepEqual(await page.$$eval('#docFormat option', options => options.map(option => option.value)), ['a3', 'a4', 'a5', 'b5', 'letter', 'legal']);
+    await page.fill('#docText', 'بسم الله الرحمن الرحيم');
+    await page.fill('#docSize', '22');
+    const formats = { a3: [297, 420], a5: [148, 210], b5: [176, 250], legal: [215.9, 355.6] };
+    // Chromium limite le nombre de téléchargements d'une même page : cinq combinaisons couvrent chaque format et les deux orientations
+    for (const [format, orientation] of [['a3', 'portrait'], ['a3', 'landscape'], ['a5', 'portrait'], ['b5', 'landscape'], ['legal', 'portrait']]) {
+      {
+        const mm = formats[format];
+        await page.selectOption('#docFormat', format);
+        await page.selectOption('#docOrientation', orientation);
+        const [w, h] = orientation === 'landscape' ? [mm[1], mm[0]] : mm;
+        await page.waitForFunction(ratio => {
+          const svg = document.querySelector('#docPreview svg');
+          if (!svg) return false;
+          const box = svg.viewBox.baseVal;
+          return Math.abs(box.width / box.height - ratio) < 0.002;
+        }, w / h);
+        const [formatPdf] = await Promise.all([page.waitForEvent('download'), page.click('#docPdf')]);
+        const formatPdfPath = dir + '/format-' + format + '-' + orientation + '.pdf';
+        await formatPdf.saveAs(formatPdfPath);
+        const box = fs.readFileSync(formatPdfPath).toString('latin1').match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);
+        assert(box, 'MediaBox absente pour ' + format);
+        assert(Math.abs(+box[1] - w * 72 / 25.4) < 0.6 && Math.abs(+box[2] - h * 72 / 25.4) < 0.6, 'PDF ' + format + ' ' + orientation + ' : ' + box[1] + ' × ' + box[2] + ' pt');
+        const [formatWord] = await Promise.all([page.waitForEvent('download'), page.click('#docWord')]).catch(async error => {
+          console.error('Word ' + format + ' ' + orientation + ' : ' + await page.textContent('#docStatus'));
+          throw error;
+        });
+        const formatWordPath = dir + '/format-' + format + '-' + orientation + '.docx';
+        await formatWord.saveAs(formatWordPath);
+        const formatXml = await (await require('jszip').loadAsync(fs.readFileSync(formatWordPath))).file('word/document.xml').async('string');
+        const pgSz = formatXml.match(/<w:pgSz[^>]*>/)[0];
+        const twips = name => +pgSz.match(new RegExp('w:' + name + '="(\\d+)"'))[1];
+        const wide = Math.max(twips('w'), twips('h')), narrow = Math.min(twips('w'), twips('h'));
+        assert(Math.abs(wide - Math.max(w, h) * 1440 / 25.4) <= 2 && Math.abs(narrow - Math.min(w, h) * 1440 / 25.4) <= 2, 'Word ' + format + ' ' + orientation + ' : ' + pgSz);
+        assert.equal(pgSz.includes('landscape'), orientation === 'landscape', 'orientation Word ' + format + ' : ' + pgSz);
+      }
+    }
+    await page.selectOption('#docFormat', 'a4');
+    await page.selectOption('#docOrientation', 'portrait');
+    console.log('Formats A3, A5, B5 et Legal vérifiés dans le PDF et le Word, en portrait et en paysage.');
+
+    // Aperçu instantané sur un document long : couleur sans remise en page, réglages sans recoupe du texte
+    const instantText = Array.from({ length: 1500 }, (_, i) => 'فقرة رقم ' + (i + 1) + ' ' + 'بسم الله الرحمن الرحيم والحمد لله رب العالمين '.repeat(6)).join('\n');
+    await page.fill('#docSize', '14');
+    await page.fill('#docText', instantText);
+    await page.waitForFunction(() => parseInt(document.querySelector('#docPages').textContent, 10) > 100);
+    assert(!(await page.$eval('#docNav', nav => nav.hidden)));
+    const measured = await page.evaluate(async () => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const set = (id, value) => { const el = document.querySelector('#' + id); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
+      const svg = document.querySelector('#docPreview svg'), path = svg.querySelector('[id="texte"]').getAttribute('d');
+      let t = performance.now();
+      set('docColor', '#aa2200'); set('docBg', '#fff8e0');
+      const colorMs = performance.now() - t;
+      const sameNode = document.querySelector('#docPreview svg') === svg;
+      const colored = svg.querySelector('[id="texte"]').getAttribute('fill') === '#aa2200' && svg.querySelector('[id="fond"]').getAttribute('fill') === '#fff8e0';
+      t = performance.now();
+      set('docAlign', 'left'); await frame();
+      const alignMs = performance.now() - t;
+      const realigned = document.querySelector('#docPreview svg [id="texte"]').getAttribute('d') !== path;
+      t = performance.now();
+      set('docLineHeight', '2'); await frame();
+      const lineMs = performance.now() - t;
+      return { colorMs, sameNode, colored, alignMs, realigned, lineMs, keptColor: document.querySelector('#docPreview svg [id="texte"]').getAttribute('fill') };
+    });
+    assert(measured.sameNode && measured.colored, 'la couleur doit s’appliquer sur la page déjà affichée');
+    assert(measured.colorMs < 50, 'couleur : ' + measured.colorMs + ' ms');
+    assert(measured.realigned && measured.alignMs < 400, 'alignement : ' + measured.alignMs + ' ms');
+    assert(measured.lineMs < 400, 'interligne : ' + measured.lineMs + ' ms');
+    assert.equal(measured.keptColor, '#aa2200');
+    console.log('Aperçu instantané sur ' + await page.textContent('#docPages') + ' : couleur ' + measured.colorMs.toFixed(1) + ' ms, alignement ' + measured.alignMs.toFixed(0) + ' ms, interligne ' + measured.lineMs.toFixed(0) + ' ms.');
+
+    // Feuilleter les pages de l'aperçu
+    assert.equal(await page.textContent('#docPageNo'), 'Page 1 / ' + parseInt(await page.textContent('#docPages'), 10));
+    assert(await page.$eval('#docPrev', button => button.disabled));
+    const firstPage = await page.$eval('#docPreview svg [id="texte"]', path => path.getAttribute('d'));
+    await page.click('#docNext');
+    await page.waitForFunction(() => document.querySelector('#docPageNo').textContent.startsWith('Page 2 /'));
+    assert.notEqual(await page.$eval('#docPreview svg [id="texte"]', path => path.getAttribute('d')), firstPage);
+    await page.click('#docPrev');
+    await page.waitForFunction(() => document.querySelector('#docPageNo').textContent.startsWith('Page 1 /'));
+    await page.fill('#docText', 'بسم الله');
+    await page.waitForFunction(() => document.querySelector('#docPages').textContent.startsWith('1 page'));
+    assert(await page.$eval('#docNav', nav => nav.hidden));
+    console.log('Navigation entre les pages de l’aperçu vérifiée.');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

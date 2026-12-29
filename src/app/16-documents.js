@@ -1,6 +1,11 @@
   // ------------------------------------------------------------------ documents Word, PDF et texte
-  let docBuilt = false, docLibsP = null, docTimer = 0, docRender = 0, docName = 'document';
-  const DOC_FORMATS = { a4: [794, 1123], a5: [559, 794], letter: [816, 1056] };
+  let docBuilt = false, docLibsP = null, docTimer = 0, docRaf = 0, docRender = 0, docPage = 0, docName = 'document';
+  /** @type {any} */
+  let docLayout = null;
+  let docWidths = { key: '', map: new Map() };
+  // Formats de page en millimètres (largeur, hauteur en portrait)
+  const DOC_FORMATS = { a3: [297, 420], a4: [210, 297], a5: [148, 210], b5: [176, 250], letter: [215.9, 279.4], legal: [215.9, 355.6] };
+  const DOC_MM = 96 / 25.4;
 
   function docMessage(message, error) {
     const el = $('#docStatus');
@@ -9,14 +14,15 @@
   }
   function docOptions() {
     const sizePt = Math.min(72, Math.max(8, +$('#docSize').value || 22));
-    let W = DOC_FORMATS[$('#docFormat').value][0], H = DOC_FORMATS[$('#docFormat').value][1];
+    const format = DOC_FORMATS[$('#docFormat').value] || DOC_FORMATS.a4;
+    let W = format[0] * DOC_MM, H = format[1] * DOC_MM;
     if ($('#docOrientation').value === 'landscape') [W, H] = [H, W];
     return {
       fontId: $('#docFont').value, sizePt, size: sizePt * 96 / 72,
       color: $('#docColor').value, bg: $('#docBg').value, align: $('#docAlign').value,
       W, H, orientation: $('#docOrientation').value,
       lineHeight: +$('#docLineHeight').value,
-      margin: +$('#docMargin').value * 96 / 25.4
+      margin: +$('#docMargin').value * DOC_MM
     };
   }
   function docLibraries() {
@@ -73,6 +79,7 @@
       $('#docText').value = text;
       $('#docFileInfo').textContent = file.name + ' · ' + nf0.format(text.length) + ' caractères';
       docMessage('Texte importé. Choisissez maintenant l’écriture et la présentation.');
+      docPage = 0;
       docRefresh().catch(() => {});
     } catch (e) {
       console.warn(e);
@@ -80,10 +87,22 @@
     }
   }
 
-  function docWrap(hb, paragraph, size, maxWidth, features) {
+  // Mesures : largeur d'un mot en unités de police, gardée tant que l'écriture ne change pas (indépendante de la taille)
+  function docMeasurer(hb, font) {
+    if (docWidths.key !== font.id) docWidths = { key: font.id, map: new Map() };
+    const map = docWidths.map;
+    return text => {
+      let width = map.get(text);
+      if (width === undefined) {
+        width = K.layoutText(hb, text, { features: font.feat })[0].width;
+        if (map.size > 200000) map.clear();
+        map.set(text, width);
+      }
+      return width;
+    };
+  }
+  function docWrap(measure, paragraph, maxWidth) {
     if (!paragraph.trim()) return [''];
-    const scale = size / hb.upem;
-    const measure = text => K.layoutText(hb, text, { features })[0].width * scale;
     const space = measure(' '), words = paragraph.trim().split(/\s+/), lines = [];
     let line = '', lineWidth = 0;
     for (const word of words) {
@@ -106,58 +125,112 @@
     if (line) lines.push(line);
     return lines;
   }
-  async function docMakePages(previewOnly) {
+  // Coupure en lignes : refaite seulement si le texte, l'écriture ou le rapport largeur utile / taille change.
+  // Couleurs, alignement, interligne et hauteur de page réutilisent les lignes déjà coupées.
+  async function docLines(o, font, hb, text, stale) {
+    const maxWidth = (o.W - 2 * o.margin) * hb.upem / o.size;
+    const key = font.id + '|' + maxWidth.toFixed(2);
+    if (docLayout && docLayout.key === key && docLayout.text === text) return docLayout;
+    const measure = docMeasurer(hb, font), lines = [], paragraphs = text.split('\n');
+    let tick = performance.now();
+    for (const paragraph of paragraphs) {
+      for (const line of docWrap(measure, paragraph, maxWidth)) lines.push(line);
+      if (performance.now() - tick > 12) {
+        await sleep(0);
+        if (stale && stale()) return null;
+        tick = performance.now();
+      }
+    }
+    const missing = docLayout && docLayout.text === text && docLayout.fontId === font.id ? docLayout.missing : K.checkSupport(hb, text).missing;
+    return (docLayout = { key, text, fontId: font.id, lines, missing });
+  }
+  function docGeometry(o, hb, lines) {
+    const advance = (hb.ascender - hb.descender + Math.max(0, hb.lineGap)) * o.lineHeight * o.size / hb.upem;
+    const perPage = Math.max(1, Math.floor((o.H - 2 * o.margin) / advance));
+    return { perPage, pageCount: Math.ceil(lines.length / perPage) };
+  }
+  function docBuildPage(o, font, hb, lines, perPage, p) {
+    const part = lines.slice(p * perPage, (p + 1) * perPage);
+    const t = K.buildText(hb, part.join('\n'), { size: o.size, lineHeight: o.lineHeight, align: o.align, features: font.feat, color: false });
+    const x = o.align === 'right' ? o.W - o.margin - t.width : o.align === 'center' ? (o.W - t.width) / 2 : o.margin;
+    const y = o.margin - Math.min(0, t.bbox.y);
+    return {
+      W: o.W, H: o.H, mmPerPx: KX.PX2MM,
+      layers: [
+        { role: 'bg', path: [0, 0, 0, 1, o.W, 0, 1, o.W, o.H, 1, 0, o.H, 4], fill: { type: 'solid', color: o.bg } },
+        { role: 'text', path: K.transformPath(t.cmds, 1, x, y), fill: { type: 'solid', color: o.color } }
+      ]
+    };
+  }
+  async function docPrepare(stale) {
     const text = $('#docText').value.replace(/\r\n?/g, '\n');
-    if (!text.trim()) return { pages: [], pageCount: 0, font: null, missing: [] };
+    if (!text.trim()) return null;
     const o = docOptions(), font = fontById(o.fontId);
     if (!font) throw new Error('Choisissez une écriture.');
     await ensureFont(font, true);
-    const hb = hbFor(font), contentW = o.W - 2 * o.margin, contentH = o.H - 2 * o.margin;
-    const lines = [], paragraphs = text.split('\n');
-    for (let i = 0; i < paragraphs.length; i++) {
-      lines.push(...docWrap(hb, paragraphs[i], o.size, contentW, font.feat));
-      if (i && i % 200 === 0) await sleep(0);
+    const hb = hbFor(font), layout = await docLines(o, font, hb, text, stale);
+    if (!layout) return null;
+    return Object.assign({ o, font, hb, lines: layout.lines, missing: layout.missing }, docGeometry(o, hb, layout.lines));
+  }
+  async function docMakePages() {
+    const d = await docPrepare();
+    if (!d) return { pages: [], pageCount: 0 };
+    const pages = [];
+    for (let p = 0; p < d.pageCount; p++) {
+      pages.push(docBuildPage(d.o, d.font, d.hb, d.lines, d.perPage, p));
+      docMessage('Création du PDF : page ' + (p + 1) + ' / ' + d.pageCount);
+      if (p % 2) await sleep(0);
     }
-    const advance = (hb.ascender - hb.descender + Math.max(0, hb.lineGap)) * o.lineHeight * o.size / hb.upem;
-    const perPage = Math.max(1, Math.floor(contentH / advance)), pageCount = Math.ceil(lines.length / perPage), pages = [];
-    const toBuild = previewOnly ? Math.min(1, pageCount) : pageCount;
-    for (let p = 0; p < toBuild; p++) {
-      const part = lines.slice(p * perPage, (p + 1) * perPage);
-      const t = K.buildText(hb, part.join('\n'), { size: o.size, lineHeight: o.lineHeight, align: o.align, features: font.feat, color: false });
-      const x = o.align === 'right' ? o.W - o.margin - t.width : o.align === 'center' ? (o.W - t.width) / 2 : o.margin;
-      const y = o.margin - Math.min(0, t.bbox.y);
-      pages.push({
-        W: o.W, H: o.H, mmPerPx: KX.PX2MM,
-        layers: [
-          { role: 'bg', path: [0, 0, 0, 1, o.W, 0, 1, o.W, o.H, 1, 0, o.H, 4], fill: { type: 'solid', color: o.bg } },
-          { role: 'text', path: K.transformPath(t.cmds, 1, x, y), fill: { type: 'solid', color: o.color } }
-        ]
-      });
-      if (!previewOnly) {
-        docMessage('Création du PDF : page ' + (p + 1) + ' / ' + pageCount);
-        if (p % 2) await sleep(0);
-      }
-    }
-    return { pages, pageCount, font, missing: K.checkSupport(hb, text).missing };
+    return { pages, pageCount: d.pageCount };
+  }
+  function docShowNav(pageCount) {
+    $('#docNav').hidden = pageCount < 2;
+    $('#docPageNo').textContent = 'Page ' + (docPage + 1) + ' / ' + pageCount;
+    $('#docPrev').disabled = docPage <= 0;
+    $('#docNext').disabled = docPage >= pageCount - 1;
   }
   async function docRefresh() {
     const number = ++docRender;
     try {
-      const result = await docMakePages(true);
-      if (number !== docRender) return result;
-      $('#docPages').textContent = result.pageCount ? (result.pageCount + (result.pageCount > 1 ? ' pages · aperçu de la première' : ' page')) + ' · ' + result.font.name : 'Ajoutez un texte pour voir la première page.';
-      $('#docPreview').innerHTML = result.pages.length ? KX.sceneToSVG(result.pages[0], { title: docName }) : '<div class="doc-empty">Votre document apparaîtra ici.</div>';
-      if (result.missing.length) docMessage('Caractères absents de cette police : ' + result.missing.slice(0, 12).join(' ') + (result.missing.length > 12 ? '…' : ''), true);
+      const d = await docPrepare(() => number !== docRender);
+      if (number !== docRender) return;
+      if (!d) {
+        docPage = 0;
+        $('#docPages').textContent = 'Ajoutez un texte pour voir la première page.';
+        $('#docPreview').innerHTML = '<div class="doc-empty">Votre document apparaîtra ici.</div>';
+        docShowNav(0);
+        return;
+      }
+      docPage = Math.max(0, Math.min(docPage, d.pageCount - 1));
+      $('#docPages').textContent = d.pageCount + (d.pageCount > 1 ? ' pages' : ' page') + ' · ' + d.font.name;
+      $('#docPreview').innerHTML = KX.sceneToSVG(docBuildPage(d.o, d.font, d.hb, d.lines, d.perPage, docPage), { title: docName });
+      docShowNav(d.pageCount);
+      if (d.missing.length) docMessage('Caractères absents de cette police : ' + d.missing.slice(0, 12).join(' ') + (d.missing.length > 12 ? '…' : ''), true);
       else if (!$('#docStatus').classList.contains('err')) docMessage('');
-      return result;
     } catch (e) {
       if (number === docRender) docMessage(e.message || 'L’aperçu n’a pas pu être créé.', true);
       throw e;
     }
   }
-  function docSchedule() {
+  // Saisie du texte : court délai. Réglages : à l'image suivante, les lignes déjà coupées sont réutilisées.
+  function docSchedule(delay) {
     clearTimeout(docTimer);
-    docTimer = setTimeout(() => { docRefresh().catch(() => {}); }, 250);
+    cancelAnimationFrame(docRaf);
+    const run = () => { docRefresh().catch(() => {}); };
+    if (delay) docTimer = setTimeout(run, delay);
+    else docRaf = requestAnimationFrame(run);
+  }
+  // Couleurs : appliquées directement sur la page affichée, sans remise en page
+  function docRecolor() {
+    const svg = $('#docPreview svg');
+    if (!svg) return;
+    const text = svg.querySelector('[id="texte"]'), bg = svg.querySelector('[id="fond"]');
+    if (text) text.setAttribute('fill', $('#docColor').value);
+    if (bg) bg.setAttribute('fill', $('#docBg').value);
+  }
+  function docTurn(step) {
+    docPage = Math.max(0, docPage + step);
+    docRefresh().catch(() => {});
   }
   function docBase() { return (docName || 'document').replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) + '-khattat'; }
   function docBusy(busy) {
@@ -231,8 +304,11 @@
     }
     select.value = fontById(S.fontId) && !currentFont().user ? S.fontId : 'aref-ruqaa';
     $('#docFile').addEventListener('change', onDocFile);
-    $('#docText').addEventListener('input', docSchedule);
-    for (const id of ['docFont', 'docSize', 'docAlign', 'docColor', 'docBg', 'docFormat', 'docOrientation']) $('#' + id).addEventListener('input', docSchedule);
+    $('#docText').addEventListener('input', () => docSchedule(150));
+    for (const id of ['docFont', 'docSize', 'docAlign', 'docFormat', 'docOrientation']) $('#' + id).addEventListener('input', () => docSchedule());
+    for (const id of ['docColor', 'docBg']) $('#' + id).addEventListener('input', docRecolor);
+    $('#docPrev').addEventListener('click', () => docTurn(-1));
+    $('#docNext').addEventListener('click', () => docTurn(1));
     $('#docLineHeight').addEventListener('input', () => { $('#docLineHeightVal').textContent = nf1.format(+$('#docLineHeight').value); docSchedule(); });
     $('#docMargin').addEventListener('input', () => { $('#docMarginVal').textContent = $('#docMargin').value + ' mm'; docSchedule(); });
     $('#docPdf').addEventListener('click', docExportPDF);
