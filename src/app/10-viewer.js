@@ -53,7 +53,7 @@
     }
   }
   function cmpList() {
-    let list = cmpSrc === 'fav' ? FONTS.filter(f => isFav(f.id)) : FONTS.filter(f => f.wrap && !f.wrap.hidden);
+    let list = cmpSrc === 'fav' ? FONTS.filter(f => isFav(f.id)) : FONTS.filter(styleVisible);
     if (!list.length && cmpSrc === 'fav') list = FONTS.filter(f => f.fam === (currentFont() || {}).fam);
     return list.slice(0, 24);
   }

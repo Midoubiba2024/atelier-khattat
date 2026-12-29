@@ -193,7 +193,7 @@
   // styles à exporter en lot ou en planche : favoris, sinon styles affichés dans la galerie
   function batchList(max) {
     let list = FONTS.filter(f => isFav(f.id)), src = 'fav';
-    if (!list.length) { list = FONTS.filter(f => f.wrap && !f.wrap.hidden); src = 'filter'; }
+    if (!list.length) { list = FONTS.filter(styleVisible); src = 'filter'; }
     return { list: list.slice(0, max), src, total: list.length };
   }
   function updateBatchLabels() {

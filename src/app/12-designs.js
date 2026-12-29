@@ -9,18 +9,48 @@
     try { return await rasterBlob(sc, 'png', Math.min(1, 360 / Math.max(sc.W, sc.H))); } catch (e) { return null; }
   }
   function stateForSave() { return snapshot(); }
-  async function saveDesign(name) {
-    const f = currentFont(), state = stateForSave();
-    const nm = String(name || '').trim() || (S.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'Création') + ' · ' + (f ? f.name : '');
-    const rec = { id: 'd' + Date.now(), name: nm.slice(0, 80), date: Date.now(), state, bg: S.bg.type === 'image' && bgImage ? bgImage.blob || null : null, bgName: bgImage ? bgImage.name : '', thumb: await thumbBlob() };
-    try { await IDB.put('designs', rec); }
-    catch (e) { status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true); return false; }
-    designs.unshift(rec);
-    savedDesign = rec; syncWorkState();
-    syncDesignsCount();
-    if (dDlg.open) renderDesigns();
-    status('« ' + rec.name + ' » est enregistrée dans Mes créations.');
-    return true;
+  let documentNumber = 0, pendingSave = Promise.resolve();
+  function linkDesign(rec) {
+    savedDesign = rec;
+    openId = rec ? rec.id : '';
+    storeDraft();
+  }
+  function saveDesign(name, copy = false) {
+    const number = documentNumber, f = currentFont(), state = stateForSave();
+    const fallback = (S.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'Création') + ' · ' + (f ? f.name : '');
+    const bg = S.bg.type === 'image' ? bgImage?.blob : null;
+    if (S.bg.type === 'image' && !bg) {
+      status('Photo de fond indisponible. Création non enregistrée.', true);
+      return false;
+    }
+    const bgName = bgImage?.name || '', thumb = thumbBlob(), previous = savedDesign?.name;
+    // Sérialiser les raccourcis rapprochés. Lecture et écriture dans la même
+    // transaction pour ne pas recréer sous son ancien identifiant une fiche supprimée.
+    pendingSave = pendingSave.then(async () => {
+      if (number !== documentNumber) return false;
+      const target = copy ? '' : openId;
+      const rec = { state, bg, bgName, thumb: await thumb, date: Date.now() };
+      await IDB.run('designs', 'readwrite', st => {
+        const q = st.get(target);
+        q.onsuccess = () => {
+          const old = q.result;
+          rec.id = old ? old.id : 'd' + Date.now() + '-' + Math.random().toString(36).slice(2);
+          rec.name = (name.trim() || old?.name || (copy ? (previous || fallback).slice(0, 72) + ' (copie)' : previous || fallback)).slice(0, 80);
+          if (old) st.put(rec); else st.add(rec);
+        };
+        return q;
+      });
+      designs = [rec, ...designs.filter(x => x.id !== target)];
+      if (number === documentNumber) linkDesign(rec);
+      syncDesignsCount();
+      if (dDlg.open) renderDesigns();
+      status('« ' + rec.name + ' » est enregistrée dans Mes créations.');
+      return true;
+    }).catch(() => {
+      status('Ce navigateur ne peut pas enregistrer de création (stockage indisponible).', true);
+      return false;
+    });
+    return pendingSave;
   }
   let dUrls = [];
   function renderDesigns() {
@@ -39,26 +69,35 @@
       c.querySelector('[data-a=open]').addEventListener('click', () => openDesign(d));
       c.querySelector('[data-a=dup]').addEventListener('click', async () => {
         const rec = Object.assign({}, d, { id: 'd' + Date.now(), name: (d.name + ' (copie)').slice(0, 80), date: Date.now() });
-        try { await IDB.put('designs', rec); designs.unshift(rec); syncDesignsCount(); renderDesigns(); } catch (e) { status('Copie impossible.', true); }
+        try { await IDB.run('designs', 'readwrite', st => st.add(rec)); designs.unshift(rec); syncDesignsCount(); renderDesigns(); } catch (e) { status('Copie impossible.', true); }
       });
       const del = c.querySelector('[data-a=del]');
       del.addEventListener('click', () => confirmClick(del, 'Confirmer ?', async () => {
-        await IDB.del('designs', d.id);
+        try { await IDB.run('designs', 'readwrite', st => st.delete(d.id)); }
+        catch (e) { status('Suppression impossible.', true); return; }
         designs = designs.filter(x => x.id !== d.id);
-        if (savedDesign?.id === d.id) { savedDesign = null; syncWorkState(); }
+        if (openId === d.id) linkDesign(null);
         syncDesignsCount(); renderDesigns();
       }));
       g.appendChild(c);
     }
   }
+  function revealVariant() {
+    const f = currentFont();
+    if (f && !styleVisible(f)) {
+      query = ''; $('#q').value = '';
+      setFilter('all');
+    }
+  }
   async function openDesign(d) {
     let o;
     try { o = JSON.parse(d.state); } catch (e) { return status('Cette création est illisible.', true); }
-    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { clearBgImage(); } }
+    if (d.bg instanceof Blob) { try { await setBgImage(d.bg, d.bgName); } catch (e) { return status('Photo illisible. La création reste intacte.', true); } }
     else clearBgImage();
     commitHist();
     replaceState(o);
-    savedDesign = d; syncWorkState();
+    revealVariant();
+    documentNumber++; linkDesign(d);
     await saveBgImage();
     commitHist();
     if (o.fontId && !fontById(o.fontId)) status('La police de cette création n’est plus dans la galerie : un autre style est utilisé.', true);
@@ -102,7 +141,8 @@
     clearBgImage();
     await saveBgImage();
     replaceState(o);
-    savedDesign = null; syncWorkState();
+    revealVariant();
+    documentNumber++; linkDesign(null);
     commitHist();
     if (dDlg.open) closeDialog(dDlg);
     if (o.fontId && !fontById(o.fontId)) status('Création importée, mais sa police (importée sur l’autre appareil) n’est pas ici : un autre style est utilisé.', true);
@@ -165,7 +205,12 @@
       else { out.value = code; out.hidden = false; out.focus(); out.select(); status('Copiez le code affiché (Ctrl+C), puis collez-le dans l’atelier ouvert ailleurs.', true); }
     });
     $('#dcodeOut').addEventListener('focus', e => e.target.select());
-    $('#dsaveForm').addEventListener('submit', e => { e.preventDefault(); saveDesign($('#dname').value); $('#dname').value = ''; });
+    $('#dsaveForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (await saveDesign($('#dname').value, e.submitter?.id === 'saveCopy')) $('#dname').value = '';
+    });
     $('#saveBtn').addEventListener('click', () => saveDesign(''));
-    IDB.all('designs').then(recs => { designs = (recs || []).sort((a, b) => (b.date || 0) - (a.date || 0)); syncDesignsCount(); });
+    IDB.all('designs').then(recs => { designs = (recs || []).sort((a, b) => (b.date || 0) - (a.date || 0));
+      savedDesign = designs.find(d => d.id === openId) || null;
+      syncWorkState(); syncDesignsCount(); });
   }

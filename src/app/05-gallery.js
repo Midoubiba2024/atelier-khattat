@@ -49,6 +49,67 @@
     return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
   let query = '';
+  let recent = [];
+  try {
+    const ids = JSON.parse(localStorage.getItem('khattat:recent'));
+    if (Array.isArray(ids)) recent = [...new Set(ids)].slice(0, 8);
+  } catch (e) { /* session seule */ }
+  function showRecent(id) {
+    if (id) {
+      recent = [id, ...recent.filter(x => x !== id)].slice(0, 8);
+      try { localStorage.setItem('khattat:recent', JSON.stringify(recent)); } catch (e) { /* session seule */ }
+    }
+    const box = $('#recent .tools');
+    box.replaceChildren();
+    for (const key of recent) {
+      const f = fontById(key);
+      if (!f) continue;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = f.name; b.dataset.id = key;
+      b.onclick = () => { selectFont(key); revealVariant(); box.firstChild.focus({ preventScroll: true }); };
+      box.append(b);
+    }
+    $('#recent').hidden = !box.childElementCount;
+  }
+  const families = new Map();
+  function addFamily(f) {
+    const key = f.user ? f.id : f.fname;
+    if (!families.has(key)) families.set(key, []);
+    families.get(key).push(f);
+  }
+  FONTS.forEach(addFamily);
+  function showVariant(group) {
+    const available = group.filter(styleVisible), old = group.find(f => f.wrap);
+    const f = available.find(x => x.id === S.fontId) || (available.includes(old) && old) || available[0] || old || group[0];
+    if (old !== f) {
+      const w = makeCard(f);
+      if (old) {
+        if (io) io.unobserve(old.wrap);
+        old.wrap.replaceWith(w);
+        old.wrap = old.el = old.favEl = null;
+        old.visible = false;
+      } else grid.insertBefore(w, $('#importCard'));
+      if (io) io.observe(w); else ensureFont(f).catch(() => {});
+      renderCard(f);
+    }
+    f.wrap.hidden = !available.length;
+    if (group.length > 1) {
+      let sel = f.wrap.querySelector('select');
+      if (!sel) {
+        sel = document.createElement('select');
+        sel.setAttribute('aria-label', 'Variante de ' + f.fname);
+        sel.onchange = () => {
+          const chosen = fontById(sel.value);
+          selectFont(chosen.id);
+          chosen.wrap.querySelector('select').focus({ preventScroll: true });
+        };
+        f.wrap.append(sel);
+      }
+      sel.replaceChildren(...available.map(x => new Option(x.name.slice(x.fname.length).trim() || 'Normal', x.id)));
+      sel.value = f.id;
+    }
+    return available.length;
+  }
   function syncFilterScroll(box) {
     if (!box) return;
     const more = box.scrollWidth > box.clientWidth + 4;
@@ -97,7 +158,8 @@
       b.addEventListener('click', () => setFilter(fm.id));
       box.appendChild(b);
     }
-    $('#styleCount').textContent = FONTS.length;
+    $('#styleCount').textContent = FONTS.length + ' styles, ' + families.size + ' familles';
+    showRecent();
     setupFilterScroll(box);
   }
   function setFilter(id) {
@@ -112,7 +174,7 @@
   }
   function applyGridFilter() {
     let shown = 0;
-    for (const f of FONTS) if (f.wrap) { const v = styleVisible(f); f.wrap.hidden = !v; if (v) shown++; }
+    for (const group of families.values()) shown += showVariant(group);
     const imp = $('#importCard');
     if (imp) imp.hidden = !((S.filter === 'all' || S.filter === 'mine') && !query);
     $('#gridEmpty').hidden = shown > 0 || (S.filter === 'fav' && !query);
@@ -181,10 +243,6 @@
   }
   function buildGrid() {
     grid.innerHTML = '';
-    for (const f of FONTS) {
-      grid.appendChild(makeCard(f));
-      if (io) io.observe(f.wrap); else ensureFont(f).catch(() => {});
-    }
     const imp = document.createElement('label');
     imp.className = 'card card-import'; imp.id = 'importCard';
     imp.innerHTML = '<input type="file" id="fontFile" accept=".ttf,.otf,font/ttf,font/otf,application/font-sfnt" class="sr"><span class="plus" aria-hidden="true">+</span><strong>Importer une police</strong><span>Thuluth, Diwani, Maghribi… votre fichier .ttf ou .otf</span>';
@@ -193,7 +251,7 @@
     $('#activeStyleFav').addEventListener('click', () => toggleFav(S.fontId));
     $('#activeStyleGo').addEventListener('click', () => {
       const f = currentFont();
-      if (!f || !f.wrap) return;
+      if (!f) return;
       query = ''; $('#q').value = '';
       setFilter('all');
       // Garder la carte sous l’en-tête, même quand l’aperçu mobile se réduit.
@@ -270,11 +328,16 @@
     if (!f) return;
     if (f.state === 'error') f.state = 'idle';
     if (S.fontId !== id) { S.fontId = id; if (!keepWeight) S.wght = null; requestFit('overflow'); }
+    if (!keepWeight) showRecent(id);
     syncCardSelection();
     ensureFont(f, true).then(() => { updateWeightUI(); scheduleBench(); }).catch(() => scheduleBench());
     updateWeightUI(); scheduleBench(); changed();
   }
-  function syncCardSelection() { $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId))); syncActiveStyle(); }
+  function syncCardSelection() {
+    applyGridFilter();
+    $$('#grid .card[data-id]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === S.fontId)));
+    syncActiveStyle();
+  }
   const currentFont = () => fontById(S.fontId);
 
   // ------------------------------------------------------------------ polices importées
@@ -291,8 +354,8 @@
     if (!f) {
       f = { id, file: null, name, fname: name, fam: 'mine', note: 'Police importée', user: true, state: 'ready', hb };
       FONTS.push(f);
-      grid.insertBefore(makeCard(f), $('#importCard'));
-      if (io) io.observe(f.wrap);
+      addFamily(f);
+      showVariant([f]);
     } else { f.hb = hb; f.state = 'ready'; }
     if (persist) IDB.put('fonts', { id, name, buf }).catch(() => status('La police est ajoutée pour cette visite, mais ce navigateur ne peut pas l’enregistrer.', true));
     buildFilters();
@@ -315,6 +378,7 @@
     if (i < 0) return;
     const f = FONTS[i];
     if (f.wrap) f.wrap.remove();
+    families.delete(id);
     FONTS.splice(i, 1);
     IDB.del('fonts', id);
     buildFilters();

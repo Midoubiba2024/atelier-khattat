@@ -542,6 +542,10 @@
   const fxNeedsClipper = () => S.fx.weight !== 0 || S.fx.hollow.on || S.fx.outline.on || S.fx.extrude.on;
   function syncFxWait() { $('#fxWait').hidden = !(fxNeedsClipper() && !window.ClipperLib); }
   function syncTabDots() {
+    for (const b of $$('#fxCards button')) {
+      const key = b.dataset.effect;
+      b.setAttribute('aria-pressed', String(key === 'weight' ? !!S.fx.weight : S.fx[key].on));
+    }
     const fx = S.fx;
     $('#fxDot').hidden = !(fx.weight !== 0 || ['hollow', 'outline', 'extrude', 'glow', 'scatter', 'counters', 'marks', 'dots'].some(k => fx[k].on));
     $('#frDot').hidden = S.frame.type === 'none';
@@ -790,6 +794,7 @@
     buildShapeParams(); buildCompParams();
     updateColorUI(); updateBgUI(); updateFormatUI(); syncPatternUI(); syncFrameUI(); syncFxWait(); syncTabDots(); buildLineInkUI();
     syncCardSelection();
+    if (S.tool === 'effets') refreshEffects();
     renderAllCardsSoon();
     if (tkOpen()) buildTashkilPanel();
     syncPreviewBg();
@@ -826,11 +831,11 @@
     const MOBILE_MQ = window.matchMedia('(max-width:639px)');
     function closeMore(focus) {
       const wasOpen = !moreMenu.hidden;
-      moreMenu.hidden = true; plus.setAttribute('aria-expanded', 'false');
+      railEl.classList.remove('more-open'); moreMenu.hidden = true; plus.setAttribute('aria-expanded', 'false');
       if (wasOpen && focus) plus.focus();
     }
     function openMore() {
-      moreMenu.hidden = false; plus.setAttribute('aria-expanded', 'true');
+      railEl.classList.add('more-open'); moreMenu.hidden = false; plus.setAttribute('aria-expanded', 'true');
       (moreMenu.querySelector('[aria-selected="true"]') || moreMenu.querySelector('.rt')).focus();
     }
     plus.addEventListener('click', () => { if (moreMenu.hidden) openMore(); else closeMore(true); });
@@ -838,6 +843,8 @@
     function syncMobileTools() {
       const mobile = MOBILE_MQ.matches;
       closeMore(false);
+      if (mobile) $('#modelBlocks').append($('#mdNote'));
+      else $('#mdFilters').after($('#mdNote'));
       if (mobile) railEl.appendChild(plus);
       else plus.remove();
       railEl.setAttribute('aria-orientation', STACK_MQ.matches ? 'horizontal' : 'vertical');
@@ -859,6 +866,7 @@
         $('#' + t.getAttribute('aria-controls')).hidden = !on;
         if (on && focus) t.focus();
       }
+      if (id === 'effets') refreshEffects();
       plus.dataset.active = String(MORE_TOOLS.includes(id));
       plus.setAttribute('aria-label', MORE_TOOLS.includes(id) ? 'Plus d’outils, ' + $('#tool-' + id + ' span').textContent : 'Plus d’outils');
       showGTab(id === 'modeles' ? 'models' : 'styles');
@@ -952,6 +960,7 @@
 
     // effets, cadre
     buildFx();
+    buildEffects();
     buildFrameUI();
 
     // fond

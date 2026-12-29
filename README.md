@@ -6,6 +6,9 @@ Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tablea
 
 - **195 styles d'écriture** en 12 familles : naskh, thuluth, diwani, ruqʿa, kufi, maghribi, nastaʿlīq, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
 - **100 modèles de tableaux** en 11 thèmes : shamsa, levha, musanna, mihrab, sceaux, compositions (pyramide, œuf, goutte, médaillon en anneaux, mosaïque, tughra, médaillon ailé, hilye, lettres semées), figures (barque, poisson, oiseau, papillon, mosquée, lampe, lanterne, vase, croissant, étoile, arbre, tulipe, grenade), prénoms, fêtes, mariage, motifs géométriques, découpe…
+- **Styles**. Chaque carte regroupe les variantes d’une police. Les huit derniers styles choisis restent à portée de main. Les favoris gardent la variante précise.
+- **Texte**. « Écrire en lettres latines » propose des mots arabes à relire et insérer au curseur, sans envoi sur Internet. Le thème automatique, clair ou sombre se règle ici et reste sur cet appareil.
+- **Effets**. Les vignettes montrent votre phrase ou un extrait. Un clic active ou désactive un effet. Les ambiances et les réglages détaillés restent disponibles.
 - **Modèles rapides** dans Texte. Six aperçus reprennent votre phrase. Choisissez un modèle ou ouvrez la galerie complète. Les variations et les options sont regroupées dans un volet qui garde votre préférence.
 - **Variations** : six mises en page de votre phrase tirées au sort (écriture, ambiance, forme), appliquées en un clic.
 - **Tashkīl** :
@@ -45,7 +48,7 @@ Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tablea
   - repères (axes, tiers, marges de sécurité, boîte du texte) et cotes en taille réelle ;
   - ce qui dépasse d'un format fixe reste visible en dézoomant, sous un voile.
 - **Organisation** :
-  - « Enregistrer » (Ctrl+S ou Cmd+S dans l’Atelier) ajoute une nouvelle copie dans « Mes créations ». L’état sous l’aperçu sur téléphone ou dans sa barre sur ordinateur distingue le brouillon local, la création enregistrée et les changements ultérieurs ;
+  - « Enregistrer » (Ctrl+S ou Cmd+S dans l’Atelier) met à jour la création ouverte, même après rechargement. « Enregistrer une copie » dans Mes créations ouvre une nouvelle copie. Un lien ou un code importé démarre une nouvelle création. L’état sous l’aperçu sur téléphone ou dans sa barre sur ordinateur distingue le brouillon local, la création enregistrée et les changements ultérieurs ;
   - code de création pour passer d'un appareil à l'autre ;
   - lien de partage : il ouvre la création dans l'atelier en ligne, sur n'importe quel appareil ; partage natif sur téléphone ;
   - annuler / rétablir ;

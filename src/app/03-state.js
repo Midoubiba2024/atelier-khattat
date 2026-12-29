@@ -179,10 +179,14 @@
     return IDB.del('state', BG_IMAGE_STORE);
   }
 
+  let openId = '';
   function loadState() {
     try {
       const raw = localStorage.getItem(STORE);
-      return raw ? sanitize(JSON.parse(raw), true) : clone(DEFAULT);
+      const obj = raw && JSON.parse(raw);
+      const state = obj ? sanitize(obj, true) : clone(DEFAULT);
+      if (typeof obj?.openId === 'string') openId = obj.openId;
+      return state;
     } catch (e) { return clone(DEFAULT); }
   }
   const S = loadState();
@@ -199,11 +203,13 @@
   function saveSoon() {
     if (savedDesign) syncWorkState();
     clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      try { localStorage.setItem(STORE, JSON.stringify(S)); draftStored = true; }
-      catch (e) { draftStored = false; }
-      syncWorkState();
-    }, 300);
+    saveT = setTimeout(storeDraft, 300);
+  }
+  function storeDraft() {
+    clearTimeout(saveT);
+    try { localStorage.setItem(STORE, JSON.stringify({ ...S, openId })); draftStored = true; }
+    catch (e) { draftStored = false; }
+    syncWorkState();
   }
 
   // ------------------------------------------------------------------ historique (annuler / rétablir)

@@ -1,5 +1,13 @@
 [
   {
+    "v": "8.75", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "Les effets montrent votre phrase et les variantes de chaque écriture sont regroupées.",
+      "Retrouvez vos styles récents, choisissez le thème et essayez la saisie en lettres latines.",
+      "Enregistrer met à jour la création ouverte. Vous pouvez aussi enregistrer une copie."
+    ]
+  },
+  {
     "v": "8.65", "date": "2026-12-28", "level": "minime",
     "notes": [
       "La page de l’atelier est plus légère à télécharger."

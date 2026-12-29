@@ -1,3 +1,9 @@
+<script>
+try {
+  const theme = localStorage.getItem('khattat:theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.appearance = theme;
+} catch (e) { /* préférence inaccessible */ }
+</script>
 <title>Atelier Khattat</title>
 <meta name="description" content="Écrivez une phrase en arabe, choisissez parmi près de 200 styles calligraphiques et des dizaines de modèles de tableaux, ajoutez le tashkīl, puis téléchargez en vectoriel (SVG, PDF, EPS, DXF) ou en image.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,11 +64,18 @@
           <textarea id="txt" dir="rtl" lang="ar" rows="2" spellcheck="false" autocomplete="off">الخط العربي</textarea>
         </div>
         <div class="tools">
+          <select id="appearance" aria-label="Thème de l’atelier" title="Thème de l’atelier"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select>
           <button class="chip kbd-toggle" id="kbdBtn" type="button" aria-expanded="false" aria-controls="kbd">Clavier arabe</button>
           <button class="chip" id="libBtn" type="button">Bibliothèque de textes</button>
           <span class="label">Exemples :</span>
           <span id="samples" class="tools"></span>
         </div>
+        <details class="model-options" id="phonetic">
+          <summary>Écrire en lettres latines</summary>
+          <p class="hint">Propositions à relire avant insertion. Tout reste sur cet appareil.</p>
+          <input id="latin" placeholder="salam, bismillah, 3, 7, 9…" aria-label="Saisie phonétique" maxlength="120" autocomplete="off" spellcheck="false">
+          <div id="suggestions" class="tools" aria-live="polite"></div>
+        </details>
         <div id="kbd" class="kbd" hidden></div>
         <section class="quick-models" aria-labelledby="quickModelsTitle">
           <div class="strip-head"><h3 id="quickModelsTitle">Modèles rapides</h3><button class="linkbtn" id="quickModelsAll" type="button">Tous les modèles</button></div>
@@ -133,6 +146,7 @@
           <button class="fav" id="activeStyleFav" type="button" aria-label="Ajouter le style actif aux favoris">☆</button>
           <button class="mini" id="activeStyleGo" type="button">Voir dans la liste</button>
         </section>
+        <section id="recent" hidden><h3 class="pn-sub">Styles récents</h3><div class="tools"></div></section>
         <div class="gtools">
           <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" id="q" placeholder="Rechercher : kufi, thuluth, gras, Amiri…" aria-label="Rechercher un style" autocomplete="off"></div>
           <label class="check-l"><input type="checkbox" id="cardColors"> Aperçus en couleurs</label>
@@ -214,6 +228,8 @@
       </div>
       <div class="pn" role="tabpanel" id="pn-effets" aria-labelledby="tool-effets" hidden>
         <div class="pn-head"><h2>Effets</h2></div>
+        <div id="fxCards" class="mgrid"></div>
+        <details class="model-options" id="fxMoods"><summary>Ambiances</summary><div class="mgrid"></div></details>
         <div class="tp" id="tp-fx">
           <p class="hint" id="fxWait" hidden>Chargement de la bibliothèque d’effets…</p>
           <div class="row"><label for="fxWeight">Épaisseur des lettres</label>
@@ -436,7 +452,7 @@
   <div class="dlg">
     <h2 id="designsTitle">Mes créations</h2>
     <p>Vos créations restent enregistrées dans ce navigateur : texte, style, forme, couleurs, effets, cadre, fond, photo et format.</p>
-    <form class="dsave" id="dsaveForm"><input type="text" id="dname" maxlength="80" placeholder="Nom de la création" aria-label="Nom de la création" autocomplete="off"><button type="submit" class="btn primary">Enregistrer la création actuelle</button></form>
+    <form class="dsave" id="dsaveForm"><input type="text" id="dname" maxlength="80" placeholder="Nom de la création" aria-label="Nom de la création" autocomplete="off"><button type="submit" class="btn primary">Enregistrer</button><button type="submit" class="btn" id="saveCopy">Enregistrer une copie</button></form>
     <div class="dgrid" id="dgrid"></div>
     <p class="note-line" id="dempty">Aucune création enregistrée pour l’instant.</p>
     <section class="dtransfer" aria-labelledby="dtransferTitle">

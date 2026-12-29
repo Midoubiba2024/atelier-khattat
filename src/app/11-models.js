@@ -124,6 +124,7 @@
     const st = lookInto(clone(S), m.look);
     st.text = withExample && m.ex ? m.ex : keepText;
     replaceState(st);
+    if (m.look.font) showRecent(S.fontId);
     // Le modèle et son ajustement automatique forment une seule étape d’historique.
     commitHist();
     const f = currentFont();
@@ -179,7 +180,8 @@
         if (!card.isConnected) continue;
         if (fxLookNeedsClipper(m.look)) await ensureClipper();
         try {
-          const sc = modelScene(m, card._quick ? (S.text.trim() ? S.text : 'الخط العربي') : previewText(m));
+          if (card._effect && (!card._vis && mio || card._m !== m)) continue;
+          const sc = modelScene(m, card._effect ? Array.from(S.text.trim() || 'الخط العربي').slice(0, 32).join('') : card._quick ? (S.text.trim() ? S.text : 'الخط العربي') : previewText(m));
           card._dirty = false;
           art.innerHTML = sc && !sc.empty ? KX.sceneToSVG(sc, { inline: true, idPrefix: 'md' + (++mdSeq) }) : '';
         } catch (e) { console.warn(e); card._dirty = false; art.innerHTML = ''; }
@@ -188,6 +190,40 @@
     } finally { mBusy = false; }
   }
   const fxLookNeedsClipper = L => !!(L.fx && (L.fx.weight || (L.fx.hollow && L.fx.hollow.on) || (L.fx.outline && L.fx.outline.on) || (L.fx.extrude && L.fx.extrude.on))) || !!(L.frame && L.frame.type && L.frame.type !== 'none');
+  function buildEffects() {
+    const items = [{ k: 'weight', label: 'Épaisseur' }, ...FX_UI];
+    for (const item of [...items, ...MOODS]) {
+      const b = document.createElement('button'), key = item.k;
+      b.type = 'button'; b.className = 'mc-apply'; b._effect = true;
+      b.innerHTML = '<span class="mc-art"></span><span class="mc-name">' + esc(item.label || item.name) + '</span>';
+      const active = () => key === 'weight' ? !!S.fx.weight : S.fx[key].on;
+      if (key) b.dataset.effect = key;
+      b.onclick = () => {
+        commitHist();
+        if (key) {
+          if (key === 'weight') S.fx.weight = active() ? 0 : 3;
+          else S.fx[key].on = !active();
+          afterStateChange();
+        } else applyMood(item);
+        commitHist();
+      };
+      const refresh = () => {
+        if (key) b.setAttribute('aria-pressed', String(active()));
+        const look = key ? { fill: S.fill, bg: S.bg, fx: { [key]: key === 'weight' ? S.fx.weight || 3 : { ...S.fx[key], on: true } } }
+          : { ...item, fill: item.ink, stroke: item.stroke && { ...item.stroke, on: true } };
+        b._m = { look: { ...look, font: S.fontId, wght: S.wght } };
+        b._dirty = true;
+        if (!mio || b._vis) queueModel(b);
+      };
+      (key ? $('#fxCards') : $('#fxMoods .mgrid')).append(b);
+      refresh();
+      if (mio) mio.observe(b);
+      b._refresh = refresh;
+    }
+  }
+  function refreshEffects() {
+    for (const b of $$('#pn-effets .mc-apply')) b._refresh();
+  }
   function modelCard(m, quick) {
     const w = document.createElement('div');
     w.className = 'mc' + (quick ? ' quick' : '');

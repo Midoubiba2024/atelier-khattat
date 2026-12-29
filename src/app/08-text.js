@@ -462,3 +462,47 @@
       tkCtl = null;
     }
   }
+
+  // Propositions locales, sans vocalisation ni substitution automatique.
+  const words = Object.assign(Object.create(null), {
+    salam: 'سلام', assalam: 'السلام', salamalaikum: 'السلام عليكم', salam3alaykom: 'السلام عليكم',
+    salamalaykoum: 'السلام عليكم', assalamualaikum: 'السلام عليكم', assalamalaykoum: 'السلام عليكم', assalamualaykum: 'السلام عليكم',
+    assalamoualaykoum: 'السلام عليكم', salam3likom: 'السلام عليكم', waalaykumsalam: 'وعليكم السلام',
+    bismillah: 'بسم الله', bismillahirrahmanirrahim: 'بسم الله الرحمن الرحيم',
+    bismillahalrahmanalrahim: 'بسم الله الرحمن الرحيم', bismillahrahmanrahim: 'بسم الله الرحمن الرحيم',
+    alhamdulillah: 'الحمد لله', alhamdoulillah: 'الحمد لله', al7amdulillah: 'الحمد لله',
+    mashallah: 'ما شاء الله', machallah: 'ما شاء الله', mashaallah: 'ما شاء الله', inshallah: 'إن شاء الله', inshaallah: 'إن شاء الله',
+    subhanallah: 'سبحان الله', allahuakbar: 'الله أكبر', allah: 'الله',
+    shukran: 'شكرا', choukran: 'شكرا', marhaba: 'مرحبا', nour: 'نور', qalb: 'قلب', '9alb': 'قلب',
+    '7ob': 'حب', '3ali': 'علي', muhammad: 'محمد', mohamed: 'محمد'
+  });
+  const sounds = { ch:'ش', sh:'ش', kh:'خ', gh:'غ', th:'ث', dh:'ذ', ou:'و', aa:'ا', ee:'ي',
+    2:'ء', 3:'ع', 5:'خ', 6:'ط', 7:'ح', 8:'غ', 9:'ق', a:'ا', b:'ب', c:'ك', d:'د', e:'ي', f:'ف',
+    g:'ج', h:'ه', i:'ي', j:'ج', k:'ك', l:'ل', m:'م', n:'ن', o:'و', p:'ب', q:'ق', r:'ر', s:'س',
+    t:'ت', u:'و', v:'ف', w:'و', x:'كس', y:'ي', z:'ز' };
+  $('#latin').addEventListener('input', e => {
+    const box = $('#suggestions'), value = fold(e.target.value).trim().replace(/[^a-z2-9 ]/g, '');
+    box.replaceChildren();
+    const key = value.replace(/ /g, '');
+    const choices = new Set([words[key]]);
+    if (key === 'salam') choices.add(words.salamalaikum);
+    if (key === 'bismillah') choices.add(words.bismillahirrahmanirrahim);
+    if (!words[key]) {
+      for (const short of [false, true]) choices.add(value.split(/\s+/).map(w => words[w] ||
+        w.replace(/ch|sh|kh|gh|th|dh|ou|aa|ee|./g, (s, i) => short && i && /^[aeiou]$/.test(s) ? '' : sounds[s])).join(' '));
+    }
+    for (const choice of choices) if (choice) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.lang = 'ar'; b.dir = 'rtl'; b.className = 'chip'; b.textContent = choice;
+      b.onclick = () => { commitHist(); insertText(choice); commitHist(); };
+      box.append(b);
+    }
+  });
+
+  const appearance = $('#appearance'), root = document.documentElement;
+  appearance.value = root.dataset.appearance || 'auto';
+  appearance.onchange = () => {
+    if (appearance.value === 'auto') delete root.dataset.appearance;
+    else root.dataset.appearance = appearance.value;
+    try { localStorage.setItem('khattat:theme', appearance.value); } catch (e) { /* session seule */ }
+  };

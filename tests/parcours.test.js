@@ -138,7 +138,7 @@ async function shortcut(p, metaKey = false) {
     await p.click('#undoBtn');
     console.log('4–7 · style, filtres, options persistantes et import local');
     await p.click('#tool-texte');
-    await p.waitForFunction(() => document.querySelector('#workState').textContent === 'Brouillon gardé sur cet appareil');
+    await p.waitForFunction(() => document.querySelector('#workState').textContent === 'Enregistrée');
     assert(await p.isHidden('#tkLevels') && await p.isVisible('#tkToggle'));
     await p.click('#tkLevelsToggle');
     assert.equal(await p.locator('#tkLevels button:visible').count(), 8);
@@ -180,8 +180,11 @@ async function shortcut(p, metaKey = false) {
     await p.click('#tool-texte');
     await p.focus('#txt');
     for (const meta of [false, true]) {
+      await p.fill('#txt', meta ? 'نور' : 'قلم');
+      await p.waitForFunction(() => document.querySelector('#workState').textContent.startsWith('Modifiée'));
       assert(await shortcut(p, meta));
-      await p.waitForFunction(n => document.querySelector('#designsCount').textContent === String(n), meta ? 3 : 2);
+      await p.waitForFunction(() => document.querySelector('#workState').textContent === 'Enregistrée');
+      await p.waitForFunction(n => document.querySelector('#designsCount').textContent === String(n), 1);
     }
     assert.equal(await p.textContent('#workState'), 'Enregistrée');
     await p.fill('#txt', 'سلام');
