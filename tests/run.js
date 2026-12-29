@@ -7,7 +7,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { ROOT, PORT, out } = require('./env');
 
-const NODE_TESTS = ['exports.node.js', 'formes.node.js', 'kashida.node.js', 'decoupe.node.js', 'tatweel.node.js', 'compositions.node.js', 'figures.node.js', 'tashkil.node.js', 'versions.node.js', 'lint.node.js', 'dev-serve.node.js', 'types.node.js'];
+const NODE_TESTS = ['exports.node.js', 'formes.node.js', 'kashida.node.js', 'decoupe.node.js', 'tatweel.node.js', 'compositions.node.js', 'figures.node.js', 'tashkil.node.js', 'versions.node.js', 'catalogue.node.js', 'lint.node.js', 'dev-serve.node.js', 'types.node.js'];
 const BROWSER_TESTS = ['atelier.test.js', 'atelier-effets.test.js', 'atelier-modeles.test.js', 'atelier-texte.test.js', 'confort.test.js', 'construction.test.js', 'fumee.test.js', 'interface.test.js', 'csp-et-polices.test.js', 'formes-interface.test.js',
   'couleurs-interface.test.js', 'telechargements.test.js', 'claude-simule.test.js', 'apprendre.test.js', 'ecrans.test.js', 'nouveautes.test.js', 'tashkil-niveaux.test.js', 'figures.test.js', 'fiabilite.test.js', 'parcours.test.js'];
 const EXTRA = process.argv.includes('--tout') ? ['rendu-moteurs.node.js'] : [];

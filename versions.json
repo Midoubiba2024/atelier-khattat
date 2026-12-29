@@ -1,5 +1,13 @@
 [
   {
+    "v": "8.85", "date": "2026-12-29", "level": "moyenne",
+    "notes": [
+      "Deux nouvelles familles d’écritures arabes : le koufi carré (Satare Kufic, Rack Kufi) et le tahrīrī manuscrit (IR DastNevis, IR Davat, IR Shiraz, IR Tabassom, IR Ferdosi).",
+      "45 nouveaux styles en tout (240 styles en 119 familles) : Maghribi Assile, IranNastaliq, Beaconhouse Nastaliq, Firjar, Farangis, XB Yas, IR Nazanin, IR Lotus et des styles décoratifs et modernes.",
+      "Quatre nouveaux modèles de tableaux (Koufi carré, Maghribi Assile, Nastaʿlīq d’Iran et Manuscrit tahrīrī) et un essai direct du koufi carré depuis Apprendre."
+    ]
+  },
+  {
     "v": "8.75", "date": "2026-12-29", "level": "moyenne",
     "notes": [
       "Les effets montrent votre phrase et les variantes de chaque écriture sont regroupées.",

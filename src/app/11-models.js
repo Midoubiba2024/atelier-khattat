@@ -44,7 +44,7 @@
   // ------------------------------------------------------------------ variations : propositions tirées au sort pour la phrase
   // une police, une ambiance et une forme qui conviennent à la longueur du texte ; jamais deux fois la même police
   // ni la même ambiance dans une série
-  const VAR_FONTS = ['layla-thuluth', 'layla-diwani', 'aref-ruqaa-bold', 'amiri-bold', 'kitab-bold', 'reem-kufi-bold', 'kufam-black', 'qahiri', 'bouazzi-maghribi', 'gulzar', 'mirza-bold', 'el-messiri-bold', 'lalezar', 'rakkas', 'marhey-bold', 'noto-naskh-bold'];
+  const VAR_FONTS = ['layla-thuluth', 'layla-diwani', 'aref-ruqaa-bold', 'amiri-bold', 'kitab-bold', 'reem-kufi-bold', 'kufam-black', 'qahiri', 'satare-kufic-bold', 'rack-kufi', 'firjar-bold', 'bouazzi-maghribi', 'maghribi-assile-bold', 'gulzar', 'iran-nastaliq', 'ir-dastnevis', 'mirza-bold', 'el-messiri-bold', 'lalezar', 'ir-titr', 'arabic-calligraphy', 'rakkas', 'marhey-bold', 'noto-naskh-bold'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   function variationLooks(n) {
     const t = S.text.trim() || 'الخط العربي';

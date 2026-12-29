@@ -28,8 +28,10 @@
     { id: 'diwani', fr: 'Diwani', ar: 'الديواني', note: 'Diwani : l’écriture de la chancellerie ottomane, aux lettres enlacées et penchées.' },
     { id: 'ruqaa', fr: 'Ruqʿa', ar: 'الرقعة', note: 'Ruqʿa : l’écriture rapide du quotidien, née à l’époque ottomane, aux traits courts et serrés.' },
     { id: 'kufi', fr: 'Kufi', ar: 'الكوفي', note: 'Kufi : la plus ancienne des écritures, anguleuse et monumentale, celle des inscriptions.' },
+    { id: 'kufi-carre', fr: 'Koufi carré', ar: 'الكوفي المربع', note: 'Koufi carré (bannāʾī) : lettres géométriques en briques et angles droits, comme sur les murs et les coupoles.' },
     { id: 'maghribi', fr: 'Maghribi', ar: 'المغربي', note: 'Maghribi : l’écriture d’Afrique du Nord et d’Andalousie, aux courbes généreuses et aux boucles ouvertes.' },
     { id: 'nastaliq', fr: 'Nastaʿlīq', ar: 'النستعليق', note: 'Nastaʿlīq : l’écriture « suspendue » persane, dont les mots descendent en cascade.' },
+    { id: 'tahriri', fr: 'Tahrīrī', ar: 'التحريري', note: 'Tahrīrī et manuscrit : écritures cursives au calame ou à la main, fluides et poétiques, entre naskh et shikasta.' },
     { id: 'soudani', fr: 'Soudani', ar: 'السوداني', note: 'Soudani : les écritures d’Afrique de l’Ouest, héritières du maghribi, au calame épais.' },
     { id: 'deco', fr: 'Décoratif', ar: 'زخرفي', note: 'Décoratif : styles d’affiche et de titrage, lettres ombrées, ajourées, pixel, pour les enseignes et les visuels.' },
     { id: 'couleur', fr: 'Couleur', ar: 'ملوّن', note: 'Polices en couleur : chaque lettre porte ses propres teintes, conservées dans tous les formats vectoriels.' },
@@ -71,6 +73,9 @@
   fam('naskh', 'Dehalvi Khush Khat', 'Khush khat de Delhi, tracé fin', 'dehalvikhushkhat', [['dehalvi-khushkhat', 'dehalvi-khushkhat', null]]);
   fam('naskh', 'Urdu Khush Khati', 'Khush khat ourdou, souple', 'urdukhushkhati', [['urdu-khushkhati', 'urdu-khushkhati', null]]);
   fam('naskh', 'Qurran Arabic', 'Naskh coranique d’Asie du Sud', 'qurranarabic', [['qurran-arabic', 'qurran-arabic', null]]);
+  fam('naskh', 'IR Nazanin', 'Naskh persan classique des livres', 'irnazanin', [['ir-nazanin', 'ir-nazanin', null], ['ir-nazanin-bold', 'ir-nazanin-bold', null, 'Gras'], ['ir-nazanin-italic', 'ir-nazanin-italic', null, 'Italique']]);
+  fam('naskh', 'IR Lotus', 'Naskh d’édition raffiné', 'irlotus', [['ir-lotus', 'ir-lotus', null], ['ir-lotus-bold', 'ir-lotus-bold', null, 'Gras'], ['ir-lotus-italic', 'ir-lotus-italic', null, 'Italique']]);
+  fam('naskh', 'XB Yas', 'Naskh persan équilibré et net', 'xbyas', [['xb-yas', 'xb-yas', null], ['xb-yas-bold', 'xb-yas-bold', null, 'Gras'], ['xb-yas-italic', 'xb-yas-italic', null, 'Italique'], ['xb-yas-bolditalic', 'xb-yas-bolditalic', null, 'Gras italique']]);
   // Thuluth, Diwani
   fam('thuluth', 'Layla Thuluth', 'Thuluth aux hampes hautes et aux courbes amples', 'layla', [['layla-thuluth', 'layla-thuluth', null]], NOLIGA);
   fam('diwani', 'Layla Diwani', 'Diwani ottoman, lettres enlacées et penchées', 'layla', [['layla-diwani', 'layla-diwani', null]], NOLIGA);
@@ -84,11 +89,25 @@
   fam('kufi', 'Kufam', 'Kufi contemporain', 'kufam', [['kufam', 'kufam', 400], ['kufam-black', 'kufam', 900], ['kufam-italic', 'kufam-italic', 400, 'Italique'], ['kufam-black-italic', 'kufam-italic', 900, 'Noir italique']]);
   fam('kufi', 'Noto Kufi Arabic', 'Kufi typographique', 'notokufiarabic', [['noto-kufi-thin', 'noto-kufi', 100], ['noto-kufi', 'noto-kufi', 400], ['noto-kufi-black', 'noto-kufi', 900]]);
   fam('kufi', 'Layla Koufi', 'Kufi géométrique en blocs', 'layla', [['layla-koufi', 'layla-koufi', null]], NOLIGA);
+  fam('kufi', 'Firjar', 'Kufi contemporain à largeur variable', 'firjar', [['firjar', 'firjar', 400, null, { wdth: 100 }], ['firjar-thin', 'firjar', 100, null, { wdth: 100 }], ['firjar-bold', 'firjar', 700, null, { wdth: 100 }], ['firjar-condensed', 'firjar', 400, 'Étroit', { wdth: 75 }], ['firjar-wide-bold', 'firjar', 700, 'Large gras', { wdth: 125 }]]);
+  fam('kufi', 'Farangis', 'Kufi d’affiche très noir, pour bannières et enseignes', 'farangis', [['farangis', 'farangis', null]]);
+  // Koufi carré (bannāʾī)
+  fam('kufi-carre', 'Satare Kufic', 'Koufi carré architectural, angles à 90°', 'satarekufic', [['satare-kufic', 'satare-kufic', 400], ['satare-kufic-thin', 'satare-kufic', 100], ['satare-kufic-light', 'satare-kufic', 300], ['satare-kufic-bold', 'satare-kufic', 700], ['satare-kufic-black', 'satare-kufic', 900]]);
+  fam('kufi-carre', 'Rack Kufi', 'Koufi carré épais et massif, pour titres et logos', 'rackkufi', [['rack-kufi', 'rack-kufi', null]]);
   // Maghribi
   fam('maghribi', 'Bouazzi Maghribi', 'Maghribi d’Afrique du Nord, d’après Ahmed Bouazzi', 'bouazzimaghribi', [['bouazzi-maghribi', 'bouazzi-maghribi', null]]);
+  fam('maghribi', 'Maghribi Assile', 'Maghribi marocain contemporain aux traits amples', 'maghribiassile', [['maghribi-assile', 'maghribi-assile', 400], ['maghribi-assile-thin', 'maghribi-assile', 100], ['maghribi-assile-light', 'maghribi-assile', 300], ['maghribi-assile-bold', 'maghribi-assile', 700], ['maghribi-assile-black', 'maghribi-assile', 900]]);
   // Nastaʿlīq
   fam('nastaliq', 'Gulzar', 'Nastaʿlīq de Lahore, lignes en cascade', 'gulzar', [['gulzar', 'gulzar', null]]);
   fam('nastaliq', 'Noto Nastaliq Urdu', 'Nastaʿlīq ourdou', 'notonastaliqurdu', [['noto-nastaliq', 'noto-nastaliq', 400], ['noto-nastaliq-bold', 'noto-nastaliq', 700]]);
+  fam('nastaliq', 'IranNastaliq', 'Nastaʿlīq iranien classique, courbes suspendues', 'irannastaliq', [['iran-nastaliq', 'iran-nastaliq', null]]);
+  fam('nastaliq', 'Beaconhouse Nastaliq', 'Nastaʿlīq de Lahore, fin et régulier', 'beaconhousenastaliq', [['beaconhouse-nastaliq', 'beaconhouse-nastaliq', null]]);
+  // Tahrīrī et manuscrit
+  fam('tahriri', 'IR DastNevis', 'Écriture manuscrite cursive au calame, esprit shikasta', 'irdastnevis', [['ir-dastnevis', 'ir-dastnevis', null]]);
+  fam('tahriri', 'IR Davat', 'Calligraphie à l’encrier, terminaisons acérées', 'irdavat', [['ir-davat', 'ir-davat', null]]);
+  fam('tahriri', 'IR Shiraz', 'Écriture poétique de Chiraz, trait fin et fluide', 'irshiraz', [['ir-shiraz', 'ir-shiraz', null]]);
+  fam('tahriri', 'IR Tabassom', 'Cursive souple aux hampes élancées', 'irtabassom', [['ir-tabassom', 'ir-tabassom', null]]);
+  fam('tahriri', 'IR Ferdosi', 'Écriture littéraire fine, inspirée des manuscrits poétiques', 'irferdosi', [['ir-ferdosi', 'ir-ferdosi', null]]);
   // Soudani
   fam('soudani', 'Alkalami', 'Style de Kano (Nigeria)', 'alkalami', [['alkalami', 'alkalami', null]]);
   fam('soudani', 'Ruwudu', 'Style manga du Niger', 'ruwudu', [['ruwudu', 'ruwudu', null], ['ruwudu-bold', 'ruwudu-bold', null, 'Gras']]);
@@ -115,6 +134,15 @@
   fam('deco', 'SI47ASH Sole', 'Blocs géométriques, esprit pochoir', 'si47ashsole', [['sole-light', 'sole-light', null, 'Léger'], ['sole-bold', 'sole-bold', null, 'Gras']]);
   fam('deco', 'Sorena', 'Lettres pixel', 'sorena', [['sorena', 'sorena', null], ['sorena-pixel', 'sorena-pixel', null, 'Pixel']]);
   fam('deco', 'Rooyin', 'Pixel arrondi', 'rooyin', [['rooyin', 'rooyin', null], ['rooyin-bold', 'rooyin-bold', null, 'Gras']]);
+  fam('deco', 'Arabic Calligraphy', 'Titrage calligraphique en ruban, traits souples', 'arabiccalligraphy', [['arabic-calligraphy', 'arabic-calligraphy', null]]);
+  fam('deco', 'IR Titr', 'Titrage calligraphique monumental, très noir', 'irtitr', [['ir-titr', 'ir-titr', null]]);
+  fam('deco', 'IR Homa', 'Affiche calligraphique aux courbes rondes', 'irhoma', [['ir-homa', 'ir-homa', null]]);
+  fam('deco', 'IR Farnaz', 'Titrage penché au calame large', 'irfarnaz', [['ir-farnaz', 'ir-farnaz', null]]);
+  fam('deco', 'IR Entezar', 'Calligraphie ornée aux courbes dansantes', 'irentezar', [['ir-entezar', 'ir-entezar', null]]);
+  fam('deco', 'IR Khorasan', 'Style du Khorassan, contrasté et vif', 'irkhorasan', [['ir-khorasan', 'ir-khorasan', null]]);
+  fam('deco', 'IR Elham', 'Écriture d’affiche au pinceau', 'irelham', [['ir-elham', 'ir-elham', null]]);
+  fam('deco', 'IR Amir', 'Titrage gras aux angles doux', 'iramir', [['ir-amir', 'ir-amir', null]]);
+  fam('deco', 'IR Zeytoon', 'Affiche géométrique dense', 'irzeytoon', [['ir-zeytoon', 'ir-zeytoon', null]]);
   // Couleur (COLR)
   fam('couleur', 'Cairo Play', 'Points et signes en couleur', 'cairoplay', [['cairo-play-light', 'cairo-play', 200, 'Léger'], ['cairo-play', 'cairo-play', 400], ['cairo-play-black', 'cairo-play', 900], ['cairo-play-slant', 'cairo-play', 700, 'Gras penché', { slnt: 11 }]]);
   fam('couleur', 'Reem Kufi Fun', 'Kufi aux ornements colorés', 'reemkufifun', [['reem-kufi-fun', 'reem-kufi-fun', 400], ['reem-kufi-fun-bold', 'reem-kufi-fun', 700]]);
@@ -156,6 +184,8 @@
   fam('moderne', 'Ganjnameh Sans', 'Moderne persane géométrique', 'ganjnameh', [['ganjnameh', 'ganjnameh', null]]);
   fam('moderne', 'Nika', 'Moderne persane aux terminaisons vives', 'nika', [['nika', 'nika', null]]);
   fam('moderne', 'Shahab', 'Moderne persane de titrage', 'shahab', [['shahab', 'shahab', null]]);
+  fam('moderne', 'Milad Azad', 'Moderne persane lumineuse et souple', 'miladazad', [['milad-azad', 'milad-azad', null]]);
+  fam('moderne', 'Vizheh Azad', 'Moderne géométrique épurée', 'vizhehazad', [['vizheh-azad', 'vizheh-azad', null]]);
 
   // ------------------------------------------------------------------ couleurs, ambiances
   // couleurs régulièrement espacées → arrêts de dégradé

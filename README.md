@@ -1,11 +1,11 @@
 # Atelier Khattat
 
-Une phrase en arabe, près de 200 styles calligraphiques, 100 modèles de tableaux, le tashkīl, et des fichiers nets à toutes les tailles : SVG, PDF, EPS et DXF en vectoriel, PNG, JPG et WEBP en image.
+Une phrase en arabe, 240 styles calligraphiques, 104 modèles de tableaux, le tashkīl, et des fichiers nets à toutes les tailles : SVG, PDF, EPS et DXF en vectoriel, PNG, JPG et WEBP en image.
 
 ## Ce que fait l'atelier
 
-- **195 styles d'écriture** en 12 familles : naskh, thuluth, diwani, ruqʿa, kufi, maghribi, nastaʿlīq, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
-- **100 modèles de tableaux** en 11 thèmes : shamsa, levha, musanna, mihrab, sceaux, compositions (pyramide, œuf, goutte, médaillon en anneaux, mosaïque, tughra, médaillon ailé, hilye, lettres semées), figures (barque, poisson, oiseau, papillon, mosquée, lampe, lanterne, vase, croissant, étoile, arbre, tulipe, grenade), prénoms, fêtes, mariage, motifs géométriques, découpe…
+- **240 styles d'écriture** en 14 familles : naskh, thuluth, diwani, ruqʿa, kufi, koufi carré, maghribi, nastaʿlīq, tahrīrī, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
+- **104 modèles de tableaux** en 11 thèmes : shamsa, levha, musanna, mihrab, sceaux, compositions (pyramide, œuf, goutte, médaillon en anneaux, mosaïque, tughra, médaillon ailé, hilye, lettres semées), figures (barque, poisson, oiseau, papillon, mosquée, lampe, lanterne, vase, croissant, étoile, arbre, tulipe, grenade), prénoms, fêtes, mariage, motifs géométriques, découpe…
 - **Styles**. Chaque carte regroupe les variantes d’une police. Les huit derniers styles choisis restent à portée de main. Les favoris gardent la variante précise.
 - **Texte**. « Écrire en lettres latines » propose des mots arabes à relire et insérer au curseur, sans envoi sur Internet. Le thème automatique, clair ou sombre se règle ici et reste sur cet appareil.
 - **Effets**. Les vignettes montrent votre phrase ou un extrait. Un clic active ou désactive un effet. Les ambiances et les réglages détaillés restent disponibles.

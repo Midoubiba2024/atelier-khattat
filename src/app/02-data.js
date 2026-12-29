@@ -136,6 +136,12 @@
     { font: 'layla-diwani', fx: { weight: 1.5 }, shape: { type: 'bridge', height: 30 }, fill: LIN(GOLD2), bg: RAD(['#6B1A2C', '#2A0810']), frame: { type: 'cartouche', width: 1.6, double: true, pad: 16 }, format: 'landscape' });
   M('classique', 'nastaliq', 'Nastaʿlīq persan', 'L’écriture suspendue des poètes persans, sur papier crème moucheté d’or.', 'الصبر مفتاح الفرج',
     { font: 'gulzar', fill: SOL('#22303C'), bg: RAD(['#FBF6EC', '#EFE2C8']), pattern: { type: 'dots', color: '#b08a52', opacity: 0.18, scale: 5 }, frame: { type: 'round', width: 1, pad: 18 }, format: 'landscape' });
+  M('classique', 'nastaliq-iran', 'Nastaʿlīq d’Iran', 'IranNastaliq en or sur bleu nuit, dans un cartouche à double filet.', 'الصبر مفتاح الفرج',
+    { font: 'iran-nastaliq', fill: LIN(GOLD2), bg: RAD(['#1B2A5C', '#070B1A']), frame: { type: 'cartouche', width: 1.5, double: true, pad: 18 }, format: 'landscape' });
+  M('classique', 'maghribi-assile', 'Maghribi Assile', 'Écriture marocaine contemporaine aux courbes amples, or sur vert profond.', 'الحمد لله',
+    { font: 'maghribi-assile-bold', fill: LIN(GOLD2), bg: SOL('#0B3B2E'), frame: { type: 'round', width: 1.4, double: true, pad: 18 }, format: 'landscape' });
+  M('classique', 'tahriri-poeme', 'Manuscrit tahrīrī', 'Écriture cursive au calame sur parchemin, encre sépia et double filet fin.', 'العلم نور',
+    { font: 'ir-dastnevis', fill: SOL('#3B2616'), bg: LIN(PARCH), frame: { type: 'rect', width: 1, double: true, pad: 20 }, format: 'landscape' });
   // Médaillons et sceaux
   M('medaillon', 'medaillon-or', 'Médaillon d’or', 'Un seul mot au centre d’un médaillon double, or sur noir : pour le nom de Dieu ou un prénom.', 'الله',
     { font: 'aref-ruqaa-bold', fill: LIN(GOLD2), bg: SOL('#0D0D0D'), frame: { type: 'circle', width: 2, double: true, pad: 30 }, shadow: SHADOW(0.6, 4, 8), format: 'square' });
@@ -295,6 +301,8 @@
     { font: 'alexandria-black', fill: SOL('#FFFFFF'), bg: SOL('#1F6F78'), pattern: { type: 'chevrons', color: '#ffffff', opacity: 0.12, scale: 8 }, format: 'landscape' });
   M('geometrique', 'losanges', 'Losanges', 'Kufi rouge sur trame de losanges, esprit tapis.', 'بركة',
     { font: 'kufam-black', fill: SOL('#9E2A2B'), bg: SOL('#F2E6C9'), pattern: { type: 'diamonds', color: '#9e2a2b', opacity: 0.12, scale: 8 }, frame: { type: 'diamond', width: 2, pad: 18, panelOn: true, panel: '#f2e6c9' }, format: 'square' });
+  M('geometrique', 'koufi-carre', 'Koufi carré', 'Lettres géométriques à angle droit (bannāʾī), turquoise sur ivoire, dans un double carré.', 'بسم الله',
+    { font: 'satare-kufic-bold', fill: SOL('#0F5E4A'), bg: SOL('#FAF4E4'), pattern: { type: 'hex', color: '#1b7f79', opacity: 0.08, scale: 8 }, frame: { type: 'rect', width: 2.2, double: true, pad: 18, panelOn: true, panel: '#faf4e4' }, format: 'square' });
   // Moderne
   M('moderne', 'graffiti', 'Calligraffiti', 'Lettres massives bombées sur un dégradé crépuscule, ombre douce.', 'حرية',
     { font: 'jomhuria', shape: { type: 'bulge', intensity: 35 }, fill: SOL('#FFFFFF'), bg: LIN(['#2E1A47', '#8E3B5E', '#E07A5F', '#F2B66D']), shadow: SHADOW(0.45, 5, 10), format: 'landscape' });

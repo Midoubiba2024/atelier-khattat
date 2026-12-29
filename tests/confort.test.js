@@ -38,7 +38,7 @@ const old = require('./confort-865.json');
     assert.equal(await p.locator('#fxMoods svg').count(), await p.locator('#moods button').count());
     await click('#tool-styles');
     assert(await p.isHidden('#recent'));
-    assert.equal(await p.textContent('#styleCount'), '195 styles, 93 familles');
+    assert.equal(await p.textContent('#styleCount'), '240 styles, 119 familles');
     await p.fill('#q', 'amiri gras');
     const sel = '[aria-label="Variante de Amiri"]';
     assert.equal(await p.inputValue(sel), 'amiri-bold');
