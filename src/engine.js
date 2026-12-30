@@ -77,6 +77,12 @@
     return String.fromCharCode((t >>> 24) & 255, (t >>> 16) & 255, (t >>> 8) & 255, t & 255);
   }
 
+  // matrices [a b c d e f] : x' = a·x + c·y + e, y' = b·x + d·y + f ; matMul(A, B) applique B puis A
+  function matMul(A, B) {
+    return [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3],
+      A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  }
+
   let dfuncs = 0, drawOut = null, langAr = 0;
   const ARAB = tag('Arab');
 
@@ -113,6 +119,7 @@
       const p = ex.malloc(bytes.length); sync();
       U8.set(bytes, p);
       this.size = bytes.length;
+      this.data = p;
       this.blob = ex.hb_blob_create(p, bytes.length, 2, 0, 0);
       this.face = ex.hb_face_create(this.blob, 0);
       this.upem = ex.hb_face_get_upem(this.face) || 1000;
@@ -236,14 +243,107 @@
       if (c === undefined) { c = ex.hb_ot_layout_get_glyph_class ? ex.hb_ot_layout_get_glyph_class(this.face, gid) : 0; this._gc.set(gid, c); }
       return c;
     }
-    // polices en couleur (COLR v0) : calques [{glyph, color '#rrggbb' | null = couleur de l'encre}]
+    // polices en couleur : calques [{glyph, color '#rrggbb' | null = couleur de l'encre}] (COLR v0),
+    // avec en plus une matrice m et une peinture en dégradé (COLR v1)
     get hasColorLayers() {
-      if (this._hcl === undefined) this._hcl = !!(ex.hb_ot_color_has_layers && ex.hb_ot_color_has_layers(this.face));
+      if (this._hcl === undefined) this._hcl = !!(ex.hb_ot_color_has_layers && ex.hb_ot_color_has_layers(this.face)) || !!this._colr1();
       return this._hcl;
+    }
+    // vue sur une table de la police (null si elle est absente ou tronquée)
+    _table(name) {
+      sync();
+      const v = new DataView(U8.buffer, this.data, this.size), n = v.getUint16(4);
+      for (let i = 0; i < n; i++) {
+        const o = 12 + i * 16, off = v.getUint32(o + 8), len = v.getUint32(o + 12);
+        if (v.getUint32(o) === tag(name)) return off + len <= this.size ? new DataView(U8.slice(this.data + off, this.data + off + len).buffer) : null;
+      }
+      return null;
+    }
+    // COLR v1 : glyphes de base et liste des calques
+    _colr1() {
+      if (this._c1 !== undefined) return this._c1;
+      this._c1 = null;
+      try {
+        const v = this._table('COLR');
+        if (v && v.getUint16(0) >= 1 && v.getUint32(14)) {
+          const bo = v.getUint32(14), base = new Map();
+          for (let i = 0, n = v.getUint32(bo); i < n; i++) base.set(v.getUint16(bo + 4 + i * 6), bo + v.getUint32(bo + 6 + i * 6));
+          if (base.size) this._c1 = { v, base, layers: v.getUint32(18) };
+        }
+      } catch (e) { /* table illisible : la police reste monochrome */ }
+      return this._c1;
+    }
+    // déroule l'arbre de peinture d'un glyphe en calques simples, du fond vers le dessus
+    _paintLayers(gid) {
+      const C = this._colr1(), v = C.v, pal = this.palette(), out = [];
+      const f14 = o => v.getInt16(o) / 16384, f16 = o => v.getInt32(o) / 65536, s16 = o => v.getInt16(o);
+      const u24 = o => (v.getUint8(o) << 16) | v.getUint16(o + 1);
+      const color = (i, a) => ({ c: pal[i] || '#000000', o: Math.min(1, Math.max(0, a * (pal[i] ? this._palA[i] : 1))) });
+      const stopsAt = (o, vary) => {
+        const n = v.getUint16(o + 1), step = vary ? 10 : 6, s = [];
+        for (let i = 0; i < n; i++) { const q = o + 3 + i * step; s.push(Object.assign({ p: f14(q) }, color(v.getUint16(q + 2), f14(q + 4)))); }
+        return s.sort((a, b) => a.p - b.p);
+      };
+      // rotation, échelle ou inclinaison autour d'un point
+      const around = (m, x, y) => matMul(matMul([1, 0, 0, 1, x, y], m), [1, 0, 0, 1, -x, -y]);
+      const skew = o => [1, Math.tan(f14(o + 2) * Math.PI), Math.tan(-f14(o) * Math.PI), 1, 0, 0];
+      const turn = o => { const a = f14(o) * Math.PI; return [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]; };
+      const walk = (p, m, clip, depth) => {
+        if (depth > 32 || out.length > 400) return; // arbre circulaire ou démesuré
+        const f = v.getUint8(p), next = t => walk(p + u24(p + 1), t ? matMul(m, t) : m, clip, depth + 1);
+        const fill = q => { if (clip) out.push(Object.assign({ glyph: clip.g, m: clip.m }, q)); };
+        const grad = (type, n) => {
+          const s = stopsAt(p + u24(p + 1), f & 1); // les formats impairs réservent la place des variations
+          if (!s.length) return;
+          let c = [];
+          for (let i = 0; i < 6; i++) c.push(type === 'radial' && (i === 2 || i === 5) ? v.getUint16(p + 4 + i * 2) : s16(p + 4 + i * 2));
+          // positions ramenées de 0 à 1 : la géométrie suit
+          const a = s[0].p, b = s[s.length - 1].p;
+          if (b - a < 1e-6) { fill({ color: null, paint: { type, c, m, stops: s.map(x => Object.assign({}, x, { p: Math.min(1, Math.max(0, x.p)) })) } }); return; }
+          if (a < 0 || b > 1) {
+            for (const x of s) x.p = (x.p - a) / (b - a);
+            if (type === 'linear') {
+              const dx = c[2] - c[0], dy = c[3] - c[1];
+              c = [c[0] + dx * a, c[1] + dy * a, c[0] + dx * b, c[1] + dy * b, c[4] + dx * a, c[5] + dy * a];
+            } else {
+              const at = t => [0, 1, 2].map(i => c[i] + (c[i + 3] - c[i]) * t), A = at(a), B = at(b);
+              c = [A[0], A[1], Math.max(0, A[2]), B[0], B[1], Math.max(0, B[2])];
+            }
+          }
+          fill({ color: null, paint: { type, c, m, stops: s } });
+        };
+        const plain = q => fill(q.o < 0.999 ? { color: null, paint: { type: 'linear', c: [0, 0, 1, 0, 0, 1], m, stops: [Object.assign({ p: 0 }, q), Object.assign({ p: 1 }, q)] } } : { color: q.c });
+        if (f === 1) {
+          const n = v.getUint8(p + 1), i0 = v.getUint32(p + 2);
+          for (let i = 0; i < n; i++) walk(C.layers + v.getUint32(C.layers + 4 + (i0 + i) * 4), m, clip, depth + 1);
+        } else if (f === 2 || f === 3) {
+          const i = v.getUint16(p + 1);
+          if (i === 0xFFFF) fill({ color: null }); else plain(color(i, f14(p + 3)));
+        } else if (f === 4 || f === 5) grad('linear');
+        else if (f === 6 || f === 7) grad('radial');
+        else if (f === 8 || f === 9) { const s = stopsAt(p + u24(p + 1), f & 1); if (s.length) plain(s[0]); } // dégradé conique : première couleur
+        else if (f === 10) walk(p + u24(p + 1), m, { g: v.getUint16(p + 4), m }, depth + 1);
+        else if (f === 11) { const b = C.base.get(v.getUint16(p + 1)); if (b) walk(b, m, clip, depth + 1); }
+        else if (f === 12 || f === 13) { const t = p + u24(p + 4); next([0, 4, 8, 12, 16, 20].map(k => f16(t + k))); }
+        else if (f === 14 || f === 15) next([1, 0, 0, 1, s16(p + 4), s16(p + 6)]);
+        else if (f === 16 || f === 17) next([f14(p + 4), 0, 0, f14(p + 6), 0, 0]);
+        else if (f === 18 || f === 19) next(around([f14(p + 4), 0, 0, f14(p + 6), 0, 0], s16(p + 8), s16(p + 10)));
+        else if (f === 20 || f === 21) next([f14(p + 4), 0, 0, f14(p + 4), 0, 0]);
+        else if (f === 22 || f === 23) next(around([f14(p + 4), 0, 0, f14(p + 4), 0, 0], s16(p + 6), s16(p + 8)));
+        else if (f === 24 || f === 25) next(turn(p + 4));
+        else if (f === 26 || f === 27) next(around(turn(p + 4), s16(p + 6), s16(p + 8)));
+        else if (f === 28 || f === 29) next(skew(p + 4));
+        else if (f === 30 || f === 31) next(around(skew(p + 4), s16(p + 8), s16(p + 10)));
+        else if (f === 32) { walk(p + u24(p + 5), m, clip, depth + 1); next(); } // composition : fond, puis dessus
+      };
+      const start = C.base.get(gid);
+      if (start === undefined) return null;
+      try { walk(start, [1, 0, 0, 1, 0, 0], null, 0); } catch (e) { return null; }
+      return out.length ? out : null;
     }
     palette() {
       if (this._pal) return this._pal;
-      const pal = [];
+      const pal = [], alpha = this._palA = [];
       if (ex.hb_ot_color_palette_get_colors) {
         const n = ex.hb_ot_color_palette_get_colors(this.face, 0, 0, 0, 0);
         if (n) {
@@ -253,6 +353,7 @@
           for (let i = 0; i < U32[cp >> 2]; i++) {
             const v = U32[(ap >> 2) + i]; // hb_color_t = BGRA
             const b = (v >>> 24) & 255, g = (v >>> 16) & 255, r = (v >>> 8) & 255;
+            alpha.push((v & 255) / 255);
             pal.push('#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join(''));
           }
           ex.free(ap); ex.free(cp);
@@ -264,8 +365,8 @@
       if (!this.hasColorLayers) return null;
       if (!this._cl) this._cl = new Map();
       if (this._cl.has(gid)) return this._cl.get(gid);
-      let out = null;
-      const n = ex.hb_ot_color_glyph_get_layers(this.face, gid, 0, 0, 0);
+      let out = this._colr1() ? this._paintLayers(gid) : null;
+      const n = out ? 0 : ex.hb_ot_color_glyph_get_layers(this.face, gid, 0, 0, 0);
       if (n) {
         const cp = ex.malloc(4), lp = ex.malloc(8 * n); sync();
         U32[cp >> 2] = n;
@@ -597,13 +698,14 @@
     const spans = [];
     const lineBase = [], lineX = [];
     const useColor = o.color !== false && font.hasColorLayers;
-    const pushOutline = (ol, gx, gy, base) => {
+    const pushOutline = (ol, gx, gy, base, m) => {
       for (let i = 0; i < ol.length;) {
         const op = ol[i++];
         cmds.push(op);
         const nc = op === 0 || op === 1 ? 1 : op === 2 ? 2 : op === 3 ? 3 : 0;
         for (let c = 0; c < nc; c++) {
-          cmds.push((gx + ol[i]) * s, (base - (gy + ol[i + 1])) * s);
+          const x = m ? m[0] * ol[i] + m[2] * ol[i + 1] + m[4] : ol[i], y = m ? m[1] * ol[i] + m[3] * ol[i + 1] + m[5] : ol[i + 1];
+          cmds.push((gx + x) * s, (base - (gy + y)) * s);
           i += 2;
         }
       }
@@ -630,12 +732,21 @@
         const info = { lb: (base - c.dy) * s, raised: Math.abs(c.dy) > font.upem * 0.05, mark, line: li, gid: g[k], color: null };
         const layers = useColor ? font.colorLayers(g[k]) : null;
         if (layers && layers.length) {
+          const toPx = [s, 0, 0, -s, gx * s, (base - gy) * s];
+          let prev = null, under = null, stack = 0;
           for (const L of layers) {
             const ol = font.outline(L.glyph);
             if (!ol.length) continue;
             const i0 = cmds.length;
-            pushOutline(ol, gx, gy, base);
-            spans.push(Object.assign({ i0, i1: cmds.length }, info, { color: L.color }));
+            pushOutline(ol, gx, gy, base, L.m);
+            // « over » : même tracé que le calque du dessous (dégradé posé par-dessus), « under » : dernière couleur unie posée dessous, « stack » : n° du calque du dessous
+            const over = !!(L.m && prev && prev.glyph === L.glyph && prev.m.every((v, i) => v === L.m[i]));
+            if (!L.paint && L.color) under = L.color;
+            if (!over) stack = spans.length;
+            prev = L.m ? L : null;
+            const sp = Object.assign({ i0, i1: cmds.length }, info, { color: L.color });
+            if (L.paint) Object.assign(sp, { over, under, stack, paint: { type: L.paint.type, c: L.paint.c, stops: L.paint.stops, m: matMul(toPx, L.paint.m) } });
+            spans.push(sp);
           }
           continue;
         }
@@ -840,5 +951,5 @@
     return { text: out, missing: Array.from(missing) };
   }
 
-  root.Khatt = { checkSupport, isMark, HB, Font, bidiRuns, stripMarks, TASHKIL_LEVELS, tashkilLevel, tashkilCoverage, hasTashkil, addKashida, layoutText, buildText, pathBBox, transformPath, toSVGPath, toCubic, flatten, num, splitContours, polyArea, winding, dotContours };
+  root.Khatt = { matMul, checkSupport, isMark, HB, Font, bidiRuns, stripMarks, TASHKIL_LEVELS, tashkilLevel, tashkilCoverage, hasTashkil, addKashida, layoutText, buildText, pathBBox, transformPath, toSVGPath, toCubic, flatten, num, splitContours, polyArea, winding, dotContours };
 })(typeof self !== 'undefined' ? self : globalThis);

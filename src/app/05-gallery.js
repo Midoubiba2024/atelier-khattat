@@ -302,7 +302,14 @@
     const paint = colored ? cardPaint(pid) : { defs: '', fill: 'currentColor' };
     // calques d'une police en couleur : groupés par couleur
     const groups = new Map();
+    let inkDefs = '', inkPaths = '', inkN = 0;
     for (const s of r.spans) {
+      if (s.paint) {
+        const id = pid + 'i' + (++inkN);
+        inkDefs += KX.svgGradient(id, KX.glyphPaint(s.paint));
+        inkPaths += '<path d="' + K.toSVGPath(r.cmds.slice(s.i0, s.i1), 1) + '" fill="url(#' + id + ')"/>';
+        continue;
+      }
       const key = s.color || '';
       if (!groups.has(key)) groups.set(key, []);
       const g = groups.get(key);
@@ -312,7 +319,7 @@
     for (const [c, cmds] of groups) paths += '<path d="' + K.toSVGPath(cmds, 1) + '" fill="' + (c || paint.fill) + '"/>';
     const b = r.bbox, p = Math.max(2, b.h * 0.04);
     art.innerHTML = '<svg viewBox="' + [b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p].map(v => v.toFixed(1)).join(' ') +
-      '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + (paint.defs ? '<defs>' + paint.defs + '</defs>' : '') + paths + '</svg>';
+      '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + (paint.defs || inkDefs ? '<defs>' + paint.defs + inkDefs + '</defs>' : '') + paths + inkPaths + '</svg>';
   }
   function renderAllCards() {
     for (const f of FONTS) {

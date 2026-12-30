@@ -39,7 +39,7 @@ function pdfFixture(text) {
     await page.waitForSelector('#stage svg path');
     await page.selectOption('#spaceSel', 'documents');
     await page.waitForSelector('#documents:not([hidden])');
-    assert(await page.$eval('#docFont', select => select.options.length === 305));
+    assert(await page.$eval('#docFont', select => select.options.length === 341));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
     await page.setInputFiles('#docFile', { name: 'texte.txt', mimeType: 'text/plain', buffer: Buffer.from('السلام عليكم', 'utf8') });

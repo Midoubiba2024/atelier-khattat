@@ -18,7 +18,12 @@
   // licences autres que la SIL Open Font License
   const LICNAME = {
     tanha: 'licences Bitstream Vera et Apache 2.0, modifications dans le domaine public',
-    nahid: 'licences Bitstream Vera et Apache 2.0, modifications dans le domaine public'
+    nahid: 'licences Bitstream Vera et Apache 2.0, modifications dans le domaine public',
+    sahlnaskh: 'licence Apache 2.0',
+    droidarabicnaskh: 'licence Apache 2.0',
+    droidarabickufi: 'licence Apache 2.0',
+    dejavusans: 'licence Bitstream Vera, modifications dans le domaine public',
+    dejavusansmono: 'licence Bitstream Vera, modifications dans le domaine public'
   };
   const FAMILIES = [
     { id: 'all', fr: 'Tous', note: 'Toutes les écritures disponibles, de la plus classique à la plus moderne.' },
@@ -77,6 +82,11 @@
   fam('naskh', 'IR Lotus', 'Naskh d’édition raffiné', 'irlotus', [['ir-lotus', 'ir-lotus', null], ['ir-lotus-bold', 'ir-lotus-bold', null, 'Gras'], ['ir-lotus-italic', 'ir-lotus-italic', null, 'Italique']]);
   fam('naskh', 'XB Yas', 'Naskh persan équilibré et net', 'xbyas', [['xb-yas', 'xb-yas', null], ['xb-yas-bold', 'xb-yas-bold', null, 'Gras'], ['xb-yas-italic', 'xb-yas-italic', null, 'Italique'], ['xb-yas-bolditalic', 'xb-yas-bolditalic', null, 'Gras italique']]);
   fam('naskh', 'Old Madina', 'Calligraphie coranique du mushaf de Médine (DigitalKhatt)', 'oldmadina', [['old-madina', 'old-madina', null]]);
+  fam('naskh', 'New Madina', 'Naskh coranique fin du mushaf de Médine actuel (DigitalKhatt)', 'newmadina', [['new-madina', 'new-madina', null]]);
+  fam('naskh', 'Sahl Naskh', 'Naskh de livre doux et régulier', 'sahlnaskh', [['sahl-naskh', 'sahl-naskh', null], ['sahl-naskh-bold', 'sahl-naskh-bold', null, 'Gras']]);
+  fam('naskh', 'Droid Arabic Naskh', 'Naskh moderne équilibré', 'droidarabicnaskh', [['droid-naskh', 'droid-naskh', null], ['droid-naskh-bold', 'droid-naskh-bold', null, 'Gras']]);
+  fam('naskh', 'IR Zar', 'Naskh persan classique de l’édition', 'irzar', [['ir-zar', 'ir-zar', null], ['ir-zar-bold', 'ir-zar-bold', null, 'Gras'], ['ir-zar-italic', 'ir-zar-italic', null, 'Italique']]);
+  fam('naskh', 'Noto Naskh Arabic UI', 'Naskh compact, aux lignes serrées', 'notonaskharabicui', [['noto-naskh-ui', 'noto-naskh-ui', null], ['noto-naskh-ui-bold', 'noto-naskh-ui-bold', null, 'Gras']]);
   fam('naskh', 'ParsiMatn', 'Naskh d’édition classique, équilibré et net', 'parsimatn', [['parsimatn', 'parsimatn', null], ['parsimatn-bold', 'parsimatn-bold', null, 'Gras'], ['parsimatn-italic', 'parsimatn-italic', null, 'Italique'], ['parsimatn-bolditalic', 'parsimatn-bolditalic', null, 'Gras italique']]);
   fam('naskh', 'IR Badr', 'Naskh traditionnel aux courbes souples', 'irbadr', [['ir-badr', 'ir-badr', null], ['ir-badr-bold', 'ir-badr-bold', null, 'Gras']]);
   fam('naskh', 'IR Compset', 'Naskh d’imprimerie classique', 'ircompset', [['ir-compset', 'ir-compset', null], ['ir-compset-bold', 'ir-compset-bold', null, 'Gras']]);
@@ -100,6 +110,7 @@
   fam('kufi', 'Qahiri', 'Kufi mamelouk du Caire', 'qahiri', [['qahiri', 'qahiri', null]]);
   fam('kufi', 'Kufam', 'Kufi contemporain', 'kufam', [['kufam', 'kufam', 400], ['kufam-black', 'kufam', 900], ['kufam-italic', 'kufam-italic', 400, 'Italique'], ['kufam-black-italic', 'kufam-italic', 900, 'Noir italique']]);
   fam('kufi', 'Noto Kufi Arabic', 'Kufi typographique', 'notokufiarabic', [['noto-kufi-thin', 'noto-kufi', 100], ['noto-kufi', 'noto-kufi', 400], ['noto-kufi-black', 'noto-kufi', 900]]);
+  fam('kufi', 'Droid Arabic Kufi', 'Kufi géométrique contemporain', 'droidarabickufi', [['droid-kufi', 'droid-kufi', null], ['droid-kufi-bold', 'droid-kufi-bold', null, 'Gras']]);
   fam('kufi', 'Layla Koufi', 'Kufi géométrique en blocs', 'layla', [['layla-koufi', 'layla-koufi', null]], NOLIGA);
   fam('kufi', 'Firjar', 'Kufi contemporain à largeur variable', 'firjar', [['firjar', 'firjar', 400, null, { wdth: 100 }], ['firjar-thin', 'firjar', 100, null, { wdth: 100 }], ['firjar-bold', 'firjar', 700, null, { wdth: 100 }], ['firjar-condensed', 'firjar', 400, 'Étroit', { wdth: 75 }], ['firjar-wide-bold', 'firjar', 700, 'Large gras', { wdth: 125 }]]);
   fam('kufi', 'Farangis', 'Kufi d’affiche très noir, pour bannières et enseignes', 'farangis', [['farangis', 'farangis', null]]);
@@ -114,6 +125,7 @@
   // Nastaʿlīq
   fam('nastaliq', 'Gulzar', 'Nastaʿlīq de Lahore, lignes en cascade', 'gulzar', [['gulzar', 'gulzar', null]]);
   fam('nastaliq', 'Noto Nastaliq Urdu', 'Nastaʿlīq ourdou', 'notonastaliqurdu', [['noto-nastaliq', 'noto-nastaliq', 400], ['noto-nastaliq-bold', 'noto-nastaliq', 700]]);
+  fam('nastaliq', 'Nastaliq Khodkar', 'Nastaʿlīq fin, comme au stylo', 'nastaliqkhodkar', [['nastaliq-khodkar', 'nastaliq-khodkar', null]]);
   fam('nastaliq', 'IranNastaliq', 'Nastaʿlīq iranien classique, courbes suspendues', 'irannastaliq', [['iran-nastaliq', 'iran-nastaliq', null]]);
   fam('nastaliq', 'Beaconhouse Nastaliq', 'Nastaʿlīq de Lahore, fin et régulier', 'beaconhousenastaliq', [['beaconhouse-nastaliq', 'beaconhouse-nastaliq', null]]);
   // Tahrīrī et manuscrit
@@ -167,12 +179,24 @@
   fam('deco', 'IR Aban', 'Affiche ronde et affirmée', 'iraban', [['ir-aban', 'ir-aban', null]]);
   fam('deco', 'IR Koodak', 'Écriture ronde et joyeuse', 'irkoodak', [['ir-koodak', 'ir-koodak', null]]);
   fam('deco', 'IR Pooya', 'Titrage expressif au pinceau', 'irpooya', [['ir-pooya', 'ir-pooya', null]]);
+  fam('deco', 'IR Arshia', 'Titrage étroit et condensé', 'irarshia', [['ir-arshia', 'ir-arshia', null]]);
   fam('deco', 'KharBokhar', 'Affiche ronde et généreuse', 'kharbokhar', [['kharbokhar', 'kharbokhar', 400], ['kharbokhar-light', 'kharbokhar', 300]]);
   fam('deco', 'Unixel', 'Lettres pixel géométriques', 'unixel', [['unixel', 'unixel', null]]);
   // Couleur (COLR)
+  fam('couleur', 'Amiri Quran Colored', 'Naskh coranique : voyelles rouges, hamzas orange, signes de pause bleus', 'amiriqurancolored', [['amiri-quran-colored', 'amiri-quran-colored', null]]);
+  fam('couleur', 'Aref Ruqaa Ink', 'Ruqʿa à l’encre rouge et bleue, en dégradé', 'arefruqaaink', [['aref-ruqaa-ink', 'aref-ruqaa-ink', null], ['aref-ruqaa-ink-bold', 'aref-ruqaa-ink-bold', null, 'Gras']]);
+  fam('couleur', 'Reem Kufi Ink', 'Kufi à l’encre rouge sombre, en dégradé', 'reemkufiink', [['reem-kufi-ink', 'reem-kufi-ink', null]]);
+  fam('couleur', 'Blaka Ink', 'Gothique arabe aux plis bronze', 'blakaink', [['blaka-ink', 'blaka-ink', null]]);
   fam('couleur', 'Cairo Play', 'Points et signes en couleur', 'cairoplay', [['cairo-play-light', 'cairo-play', 200, 'Léger'], ['cairo-play', 'cairo-play', 400], ['cairo-play-black', 'cairo-play', 900], ['cairo-play-slant', 'cairo-play', 700, 'Gras penché', { slnt: 11 }]]);
   fam('couleur', 'Reem Kufi Fun', 'Kufi aux ornements colorés', 'reemkufifun', [['reem-kufi-fun', 'reem-kufi-fun', 400], ['reem-kufi-fun-bold', 'reem-kufi-fun', 700]]);
   // Moderne
+  fam('moderne', 'Vazir', 'Persane moderne, très lisible', 'vazir', [['vazir-light', 'vazir-light', null, 'Léger'], ['vazir', 'vazir', null], ['vazir-medium', 'vazir-medium', null, 'Medium'], ['vazir-bold', 'vazir-bold', null, 'Gras']]);
+  fam('moderne', 'Iranian Sans', 'Sans-serif persane d’édition', 'iraniansans', [['iranian-sans', 'iranian-sans', null], ['iranian-sans-bold', 'iranian-sans-bold', null, 'Gras']]);
+  fam('moderne', 'Google Sans', 'Géométrique épurée', 'googlesans', [['google-sans', 'google-sans', null], ['google-sans-bold', 'google-sans-bold', null, 'Gras']]);
+  fam('moderne', 'Noto Sans Arabic UI', 'Sans-serif compacte', 'notosansarabicui', [['noto-sans-ui', 'noto-sans-ui', null], ['noto-sans-ui-bold', 'noto-sans-ui-bold', null, 'Gras']]);
+  fam('moderne', 'DejaVu Sans', 'Universelle et très complète', 'dejavusans', [['dejavu-sans', 'dejavu-sans', null], ['dejavu-sans-bold', 'dejavu-sans-bold', null, 'Gras'], ['dejavu-sans-condensed', 'dejavu-sans-condensed', null, 'Condensé']]);
+  fam('moderne', 'DejaVu Sans Mono', 'Chasse fixe, sobre', 'dejavusansmono', [['dejavu-mono', 'dejavu-mono', null], ['dejavu-mono-bold', 'dejavu-mono-bold', null, 'Gras']]);
+  fam('moderne', 'Cascadia Code', 'Chasse fixe aux liaisons souples', 'cascadiacode', [['cascadia-code', 'cascadia-code', null], ['cascadia-code-bold', 'cascadia-code-bold', null, 'Gras']]);
   fam('moderne', 'El Messiri', 'Moderne aux courbes rondes', 'elmessiri', [['el-messiri', 'el-messiri', 400], ['el-messiri-bold', 'el-messiri', 700]]);
   fam('moderne', 'Cairo', 'Sans-serif contemporaine', 'cairo', [['cairo-extralight', 'cairo', 200], ['cairo', 'cairo', 400], ['cairo-black', 'cairo', 1000]]);
   fam('moderne', 'Alyamama', 'Moderne aux pleins marqués', 'alyamama', [['alyamama-light', 'alyamama', 300], ['alyamama', 'alyamama', 400], ['alyamama-black', 'alyamama', 900]]);
