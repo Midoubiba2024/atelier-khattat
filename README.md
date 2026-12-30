@@ -13,10 +13,10 @@ Une phrase en arabe, plus de 300 styles calligraphiques, 242 modèles de tableau
 - **Variations** : six mises en page de votre phrase tirées au sort (écriture, ambiance, forme), appliquées en un clic.
 - **Tashkīl** :
   - les niveaux apparaissent dès que la phrase contient des signes ou à l’ouverture des réglages du tashkīl,
-  - 8 niveaux : complet, sans soukoun, partiel (allégé), sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Le texte garde son tashkīl complet ; chaque niveau en dessine une partie selon des règles fixes, sans jamais changer une lettre. Sur un texte sans voyelles, choisir un niveau vocalise d’abord le texte (bibliothèque, ou Claude dans la version Claude), sinon ouvre l’éditeur lettre par lettre ;
+  - 8 niveaux : complet, sans soukoun, partiel (allégé), sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Le texte garde son tashkīl complet ; chaque niveau en dessine une partie selon des règles fixes, sans jamais changer une lettre. Sur un texte sans voyelles, choisir un niveau vocalise d’abord le texte (voir plus bas) ;
   - un bouton qui ajoute le tashkīl aux textes de la bibliothèque et des modèles, dont l'atelier connaît la vocalisation, ou le complète quand il n'y en a qu'une partie ;
   - éditeur lettre par lettre, harakat en couleur ;
-  - vocalisation automatique de n'importe quelle phrase dans la version Claude de l'atelier.
+  - vocalisation automatique, dans cet ordre : bibliothèque de l'atelier ; Coran, par recherche exacte dans le texte du projet Tanzil ; autres phrases, calculées sur l'appareil par le modèle libre ichkil (5,7 Mo, téléchargés au premier usage) ou par Claude dans la version Claude. Les lettres ne changent jamais, une hamza oubliée est proposée à part, et les lettres douteuses sont signalées.
 - **Mise en forme** :
   - 26 formes : arc, cercle, sceau, cœur, vague, spirale, loupe, tughra… ;
   - compositions par lignes : remplir une forme (pyramide, ovale, œuf, goutte, mihrab…), anneaux concentriques, mosaïque de tuiles colorées, tughra, médaillon ailé, panneau hilye ;
@@ -152,7 +152,7 @@ Pour le mettre à jour :
 
 - **Dans Claude**, la vocalisation automatique et « Imiter un tableau » font appel à Claude. Les téléchargements passent par la confirmation de Claude.
 - **Dans l'application Claude sur ordinateur**, l'enregistrement direct n'est pas possible. La fenêtre « Votre fichier est prêt » propose alors d'ouvrir l'atelier dans le navigateur, avec le code de la création, ou de copier l'image ou le SVG.
-- **Sur un site classique** (GitHub Pages, serveur local), les téléchargements sont directs. La vocalisation automatique est masquée. « Reprendre les couleurs d’une image » relève uniquement les couleurs dans votre navigateur.
+- **Sur un site classique** (GitHub Pages, serveur local), les téléchargements sont directs. La vocalisation automatique se fait sur l'appareil, sans envoyer le texte (`src/voc.js`, données et licences dans `site/voc/`). « Reprendre les couleurs d’une image » relève uniquement les couleurs dans votre navigateur.
 
 ## Licences
 

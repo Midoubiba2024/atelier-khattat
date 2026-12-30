@@ -14,6 +14,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
         await new Promise(r => setTimeout(r, 250));
         if (mode === 'refused') throw { code: 'refused', message: 'refused' };
         if (String(input).includes('قلم')) return { text: 'قَلَمٌ أَزْرَقُ' };
+        if (String(input).includes('بيت كبير')) return { text: 'بَيْتٌ كَبِيرٌ' };
         if (String(input).includes('diacritics')) return { text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' };
         return { name: 'Thuluth doré', description: 'Thuluth or sur noir, dans un médaillon.', script: 'thuluth', styleId: 'layla-thuluth', text: 'بسم الله\nالرحمن الرحيم',
           shape: 'arc', repeat: 'none', ink: { colors: ['#f3d688', '#9a7420'], gradient: true }, background: { type: 'solid', colors: ['#0a0a0a'] },
@@ -33,17 +34,25 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
     // --- vocalisation automatique
     await page.waitForFunction(() => !document.querySelector('#tkAuto').hidden, null, { timeout: 5000 }).catch(() => {});
     ok(await page.$eval('#tkAuto', b => !b.hidden), mode + ' : bouton de vocalisation visible');
-    await page.fill('#txt', 'بسم الله الرحمن الرحيم');
+    await page.fill('#txt', 'بيت كبير');
     await page.waitForTimeout(400);
     await page.click('#tkAuto');
     await page.waitForFunction(() => !document.querySelector('#tkAuto').disabled && document.querySelector('#tkStatus').textContent.length > 0 && !/en cours/.test(document.querySelector('#tkStatus').textContent), null, { timeout: 8000 });
     const tk = await page.evaluate(() => ({ v: document.querySelector('#txt').value, s: document.querySelector('#tkStatus').textContent, calls: window.__calls.slice() }));
-    if (mode === 'refused') ok(tk.v === 'بسم الله الرحمن الرحيم' && /pas pu être vocalisé/.test(tk.s), mode + ' : refus signalé, texte intact (' + tk.s + ')');
+    if (mode === 'refused') ok(tk.v === 'بيت كبير' && /pas pu être vocalisé/.test(tk.s), mode + ' : refus signalé, texte intact (' + tk.s + ')');
     else {
-      ok(/ِ/.test(tk.v) && tk.v.replace(/[ً-ٰٟ]/g, '') === 'بسم الله الرحمن الرحيم', mode + ' : tashkīl appliqué sans toucher aux lettres : ' + tk.v);
+      ok(/ِ/.test(tk.v) && tk.v.replace(/[ً-ٰٟ]/g, '') === 'بيت كبير', mode + ' : tashkīl appliqué sans toucher aux lettres : ' + tk.v);
       ok(tk.calls[0] && tk.calls[0].tier === 'default' && tk.calls[0].signal && tk.calls[0].images === 0, mode + ' : appel texte seul, niveau default, annulable');
       await page.click('#undoBtn'); await page.waitForTimeout(300);
-      ok(await page.$eval('#txt', t => t.value) === 'بسم الله الرحمن الرحيم', mode + ' : « Annuler » retire la vocalisation');
+      ok(await page.$eval('#txt', t => t.value) === 'بيت كبير', mode + ' : « Annuler » retire la vocalisation');
+    }
+    // --- verset : trouvé dans le Coran sans interroger Claude
+    if (mode === 'ok') {
+      const before = await page.evaluate(() => window.__calls.length);
+      await page.fill('#txt', 'فاذكروني أذكركم واشكروا لي'); await page.waitForTimeout(400);
+      await page.click('#tkAuto');
+      await page.waitForFunction(() => document.querySelector('#tkStop').hidden && /Coran/.test(document.querySelector('#tkStatus').textContent), null, { timeout: 8000 }).catch(() => {});
+      ok(await page.$eval('#txt', t => t.value) === 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي' && await page.evaluate(() => window.__calls.length) === before, mode + ' : verset pris dans le Coran, sans appel à Claude');
     }
     // --- niveau choisi sur une phrase inconnue sans voyelles : Claude la vocalise, puis le niveau s'applique
     if (mode === 'ok') {

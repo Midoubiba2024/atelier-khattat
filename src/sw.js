@@ -14,7 +14,15 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all([
-    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('khattat-') && key !== CACHE).map(key => caches.delete(key)))),
+    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('khattat-') && key !== CACHE).map(async key => {
+      // vocalisation (6 Mo, fichiers numérotés) : reprise d'une version à l'autre sans nouveau téléchargement
+      const old = await caches.open(key), cache = await caches.open(CACHE);
+      for (const url of ASSETS.filter(a => a.startsWith('voc/'))) {
+        const hit = await old.match(url);
+        if (hit && !(await cache.match(url))) await cache.put(url, hit);
+      }
+      return caches.delete(key);
+    }))),
     self.clients.claim()
   ]));
 });

@@ -3,6 +3,7 @@
 // Produit :
 //   site/index.html      page complète, à servir telle quelle (GitHub Pages, serveur local, tout hébergeur statique)
 //   site/manifest.webmanifest et site/sw.js : application installable et hors connexion
+//   site/voc.js          vocalisation hors ligne (Worker), avec ses données dans site/voc/
 //   site/vendor/         lecteurs Word / PDF et création de documents Word
 //   artifact/index.html  même page sans l'enveloppe <html>/<head>, pour la publier comme artefact Claude
 // Les polices, harfbuzz.wasm, hb-fallback.js et clipper.js sont déjà dans site/ et ne changent pas.
@@ -103,7 +104,7 @@ function assemble(dev = false) {
     ]
   }, null, 2) + '\n';
   const assets = Array.from(new Set(siteFiles().filter(file => file !== 'sw.js' && file !== 'manifest.webmanifest')
-    .concat(['vendor/documents.js', 'vendor/pdf.worker.js']))).sort();
+    .concat(['vendor/documents.js', 'vendor/pdf.worker.js', 'voc.js']))).sort();
   const sw = script('src/sw.js', rd('src/sw.js')
     .replace('/*@VERSION@*/', versions[0].v)
     .replace('/*@ASSETS@*/[]', JSON.stringify(assets)));
@@ -120,16 +121,18 @@ function assemble(dev = false) {
     '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(icon) + '">' +
     '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
     'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
-  return { site: head + html + '</body></html>\n', artifact: html, version: versions[0].v, manifest, sw };
+  const voc = script('src/voc.js', rd('src/voc.js'));
+  return { voc, site: head + html + '</body></html>\n', artifact: html, version: versions[0].v, manifest, sw };
 }
 
 module.exports = { assemble, styles };
 if (require.main === module) {
   const dev = process.argv.includes('--dev');
-  const { site, artifact, version, manifest, sw } = assemble(dev);
+  const { site, artifact, version, manifest, sw, voc } = assemble(dev);
   fs.writeFileSync(path.join(ROOT, 'site/index.html'), site);
   fs.writeFileSync(path.join(ROOT, 'site/manifest.webmanifest'), manifest);
   fs.writeFileSync(path.join(ROOT, 'site/sw.js'), sw);
+  fs.writeFileSync(path.join(ROOT, 'site/voc.js'), voc);
   if (!dev) {
     const docs = documentLibraries();
     fs.mkdirSync(path.join(ROOT, 'site/vendor'), { recursive: true });
