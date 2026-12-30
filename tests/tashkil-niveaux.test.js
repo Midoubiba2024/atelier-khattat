@@ -60,6 +60,14 @@ const { launch, BASE, out } = require('./env');
   ok(val === 'ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ' && await page.$eval('#tkLevels .chip[data-v="nosukun"]', b => b.getAttribute('aria-pressed') === 'true') && /relisez/.test(await status()), 'phrase inconnue vocalisée sur l’appareil : ' + val);
   await page.click('#undoBtn'); await settle(400);
   ok((await page.$eval('#txt', t => t.value)) === 'ذهب الولد إلى المدرسة' && await page.isHidden('#tkVoc'), 'Annuler rend la phrase nue');
+  // tashkīl demandé dès la frappe, moteur déjà chargé : « Annuler » rend quand même la phrase tapée
+  for (const [t, sel] of [['كتب الولد', '#tkToggle'], ['كتب الرجل', '#tkLevels .chip[data-v="nosukun"]'], ['الخط العربي', '#tkToggle']]) {
+    await page.evaluate(([t, sel]) => { const x = document.querySelector('#txt'); x.value = t; x.dispatchEvent(new Event('input')); document.querySelector(sel).click(); }, [t, sel]);
+    await vocDone(); await settle(100);
+    const got = await page.$eval('#txt', x => x.value);
+    await page.click('#undoBtn'); await settle(300);
+    ok(/[\u064E-\u0650]/.test(got) && (await page.$eval('#txt', x => x.value)) === t, 'tashkīl demandé aussitôt : Annuler rend « ' + t + ' »');
+  }
   // Coran : exact, même sans hamza ; les lettres ne changent qu'à la demande
   await page.fill('#txt', 'ان مع العسر\nيسرا'); await settle(300);
   await page.click('#tkToggle'); await vocDone(); await settle(300);

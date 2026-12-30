@@ -244,7 +244,7 @@
     $('#tkEdit').addEventListener('click', () => showTkPanel($('#tkPanel').hidden));
     $('#tkLevelsToggle').addEventListener('click', () => { tkLevelsUserOpen = !tkLevelsUserOpen; syncTkLevels(); });
     $('#tkToggle').addEventListener('click', tkToggle);
-    $('#tkAuto').addEventListener('click', () => vocalise());
+    $('#tkAuto').addEventListener('click', () => { commitHist(); vocalise(); });
     $('#tkStop').addEventListener('click', () => { if (tkCtl) tkCtl.abort(); });
     // vocalisation automatique : disponible quand l'atelier peut interroger Claude
     sampleP.then(fn => { tkClaude = !!fn; $('#tkAuto').hidden = !fn; syncTkUI(); });
@@ -288,6 +288,7 @@
   // niveau choisi par l'utilisateur : un niveau ne montre que des signes déjà écrits, donc un texte sans voyelles est
   // d'abord vocalisé (tashkīl remis, bibliothèque, Coran, sinon par calcul ou par Claude)
   function chooseTkLevel(v) {
+    commitHist(); // texte tapé à l'instant : enregistré avant d'être vocalisé, pour qu'« Annuler » le rende
     if (v === 'none' || !S.text.trim() || tkCtl) { tkStatus(''); setTkLevel(v); return; }
     const p = tkPlan();
     if (p.m === 'has' || p.m === 'fill') { tkStatus(''); setTkLevel(v); return; }
@@ -455,7 +456,7 @@
     if (p.m === 'restore' || p.m === 'complete' || (p.m === 'catalog' && p.all)) applyTkPlan(p);
     else if (p.m !== 'none' && p.m !== 'has') { textChanged(true); vocalise(p.m === 'catalog' ? p.v : ''); }
   }
-  function tkToggle() { runTkPlan(tkPlan()); }
+  function tkToggle() { commitHist(); runTkPlan(tkPlan()); }
   const sampleP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   let tkCtl = null;
   // replace les signes de la réponse sur le texte d'origine : lettres, espaces et retours à la ligne restent ceux de l'utilisateur
