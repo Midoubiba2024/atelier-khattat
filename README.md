@@ -13,7 +13,7 @@ Une phrase en arabe, plus de 300 styles calligraphiques, 242 modèles de tableau
 - **Variations** : six mises en page de votre phrase tirées au sort (écriture, ambiance, forme), appliquées en un clic.
 - **Tashkīl** :
   - les niveaux apparaissent dès que la phrase contient des signes ou à l’ouverture des réglages du tashkīl,
-  - 8 niveaux : complet, sans soukoun, partiel (allégé), sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Le texte garde son tashkīl complet ; chaque niveau en dessine une partie selon des règles fixes, sans jamais changer une lettre ;
+  - 8 niveaux : complet, sans soukoun, partiel (allégé), sans les fins de mots (lecture à la pause), fins de mots (iʿrāb), chadda et tanwīn, chadda seule, aucun. Le texte garde son tashkīl complet ; chaque niveau en dessine une partie selon des règles fixes, sans jamais changer une lettre. Sur un texte sans voyelles, choisir un niveau vocalise d’abord le texte (bibliothèque, ou Claude dans la version Claude), sinon ouvre l’éditeur lettre par lettre ;
   - un bouton qui ajoute le tashkīl aux textes de la bibliothèque et des modèles, dont l'atelier connaît la vocalisation, ou le complète quand il n'y en a qu'une partie ;
   - éditeur lettre par lettre, harakat en couleur ;
   - vocalisation automatique de n'importe quelle phrase dans la version Claude de l'atelier.

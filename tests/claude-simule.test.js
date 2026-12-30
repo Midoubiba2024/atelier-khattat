@@ -13,6 +13,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
         window.__calls.push({ head: String(input).slice(0, 60), images: opts && opts.images ? opts.images.length : 0, tier: opts && opts.modelTier, signal: !!(opts && opts.signal) });
         await new Promise(r => setTimeout(r, 250));
         if (mode === 'refused') throw { code: 'refused', message: 'refused' };
+        if (String(input).includes('قلم')) return { text: 'قَلَمٌ أَزْرَقُ' };
         if (String(input).includes('diacritics')) return { text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' };
         return { name: 'Thuluth doré', description: 'Thuluth or sur noir, dans un médaillon.', script: 'thuluth', styleId: 'layla-thuluth', text: 'بسم الله\nالرحمن الرحيم',
           shape: 'arc', repeat: 'none', ink: { colors: ['#f3d688', '#9a7420'], gradient: true }, background: { type: 'solid', colors: ['#0a0a0a'] },
@@ -43,6 +44,15 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++
       ok(tk.calls[0] && tk.calls[0].tier === 'default' && tk.calls[0].signal && tk.calls[0].images === 0, mode + ' : appel texte seul, niveau default, annulable');
       await page.click('#undoBtn'); await page.waitForTimeout(300);
       ok(await page.$eval('#txt', t => t.value) === 'بسم الله الرحمن الرحيم', mode + ' : « Annuler » retire la vocalisation');
+    }
+    // --- niveau choisi sur une phrase inconnue sans voyelles : Claude la vocalise, puis le niveau s'applique
+    if (mode === 'ok') {
+      await page.fill('#txt', 'قلم أزرق'); await page.waitForTimeout(400);
+      if (await page.isHidden('#tkLevels')) await page.click('#tkLevelsToggle');
+      await page.click('#tkLevels .chip[data-v="ends"]');
+      await page.waitForFunction(() => document.querySelector('#txt').value === 'قَلَمٌ أَزْرَقُ', null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      ok(await page.$eval('#txt', t => t.value) === 'قَلَمٌ أَزْرَقُ' && await page.$eval('#tkLevels .chip[data-v="ends"]', b => b.getAttribute('aria-pressed') === 'true'), mode + ' : niveau choisi sur une phrase inconnue : vocalisée puis filtrée');
     }
     // --- imiter un tableau
     await page.click('#tool-modeles'); await page.waitForTimeout(500);
