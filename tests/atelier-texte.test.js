@@ -37,11 +37,11 @@ require('./atelier-base')(async ({ page, ok, settle, PV, tool, OUT, fs }) => {
   ok((await page.$eval('#tkToggle', b => b.textContent)) === 'Ajouter le tashkīl', 'bouton : Ajouter (texte connu)');
   await page.click('#tkToggle'); await settle(300);
   ok((await page.$eval('#txt', t => t.value)) === 'الْخَطُّ\nالْعَرَبِيُّ', 'tashkīl ajouté, retour à la ligne gardé');
-  // texte inconnu : « Ajouter » ouvre l'éditeur lettre par lettre
+  // texte inconnu : « Ajouter » le vocalise sur l'appareil, sans changer ses lettres
   await page.fill('#txt', 'قلم أزرق'); await settle(400);
-  await page.click('#tkToggle'); await settle(300);
-  ok(await page.$eval('#tkPanel', p => !p.hidden), 'texte inconnu : éditeur ouvert');
-  await page.click('#tkEdit');
+  await page.click('#tkToggle');
+  await page.waitForFunction(() => /[\u064E-\u0650]/.test(document.querySelector('#txt').value), null, { timeout: 40000 }).catch(() => {});
+  ok(/^قَلَم/.test(await page.$eval('#txt', t => t.value)) && (await page.$eval('#txt', t => t.value.replace(/[ً-ْ]/g, ''))) === 'قلم أزرق', 'texte inconnu : vocalisé, lettres gardées');
 
   // --- bibliothèque
   await page.click('#libBtn'); await settle(300);

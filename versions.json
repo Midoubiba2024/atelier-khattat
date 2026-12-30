@@ -1,5 +1,13 @@
 [
   {
+    "v": "9.47", "date": "2026-12-30", "level": "moyenne",
+    "notes": [
+      "Tashkīl automatique pour n’importe quelle phrase, sur votre appareil et sans rien envoyer. Le premier usage télécharge 5,7 Mo ; ensuite, cela marche hors connexion.",
+      "Versets du Coran : les voyelles viennent du texte officiel du projet Tanzil, même si vous oubliez les hamzas. La sourate et le verset sont indiqués.",
+      "Quand l’atelier hésite, surtout sur les fins de mots, il signale les lettres à vérifier et propose un signe dans l’éditeur."
+    ]
+  },
+  {
     "v": "9.37", "date": "2026-12-30", "level": "minime",
     "notes": [
       "Niveaux du tashkīl : sur un texte sans voyelles, toucher un niveau ajoute maintenant les voyelles puis applique ce niveau. Avant, rien ne changeait.",

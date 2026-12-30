@@ -48,15 +48,55 @@ const { launch, BASE, out } = require('./env');
   await page.click('#tkToggle'); await settle(500);
   ok((await page.$eval('#txt', t => t.value)) === 'أَهْلًا وَسَهْلًا' && !(await page.$('#tkLvNote .tk-warn')), 'tashkīl complété : أَهْلًا وَسَهْلًا');
 
-  // 3. sans tashkīl : un exemple montre le niveau, le texte reste tel quel
-  await page.fill('#txt', 'قلم أزرق'); await settle(400);
+  // 3. phrase inconnue de l'atelier : les niveaux sont repliés ; en choisir un la vocalise sur l'appareil, puis l'applique
+  const status = () => page.textContent('#tkStatus');
+  const vocDone = () => page.waitForFunction(() => document.querySelector('#tkStop').hidden, null, { timeout: 40000 });
+  await page.fill('#txt', 'ذهب الولد إلى المدرسة'); await settle(400);
   ok(await page.isHidden('#tkLevels'), 'sans signes, les niveaux sont repliés');
   await page.click('#tkLevelsToggle');
-  await page.click('#tkLevels .chip[data-v="shaddatanwin"]'); await settle(300);
-  ok((await page.$eval('#tkLvNote .tk-sample', e => e.textContent)) === 'الكتاب مفيدٌ جدًّا' && (await page.$eval('#txt', t => t.value)) === 'قلم أزرق', 'sans tashkīl : exemple du niveau');
-
-  ok(await page.$eval('#tkLevels .chip[data-v="none"]', b => b.getAttribute('aria-pressed') === 'true') && await page.isVisible('#tkPanel') && /lettre par lettre/.test(await page.textContent('#tkStatus')), 'texte inconnu sans voyelles : « Aucun » affiché, éditeur ouvert, explication');
+  ok(await page.$eval('#tkLevels .chip[data-v="none"]', b => b.getAttribute('aria-pressed') === 'true'), 'sans signes : « Aucun » affiché');
+  await page.click('#tkLevels .chip[data-v="nosukun"]'); await vocDone(); await settle(300);
+  let val = await page.$eval('#txt', t => t.value);
+  ok(val === 'ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ' && await page.$eval('#tkLevels .chip[data-v="nosukun"]', b => b.getAttribute('aria-pressed') === 'true') && /relisez/.test(await status()), 'phrase inconnue vocalisée sur l’appareil : ' + val);
+  await page.click('#undoBtn'); await settle(400);
+  ok((await page.$eval('#txt', t => t.value)) === 'ذهب الولد إلى المدرسة' && await page.isHidden('#tkVoc'), 'Annuler rend la phrase nue');
+  // Coran : exact, même sans hamza ; les lettres ne changent qu'à la demande
+  await page.fill('#txt', 'ان مع العسر\nيسرا'); await settle(300);
+  await page.click('#tkToggle'); await vocDone(); await settle(300);
+  val = await page.$eval('#txt', t => t.value);
+  ok(val.replace(/[ً-ْ]/g, '') === 'ان مع العسر\nيسرا' && /sourate 94, verset 6/.test(await page.textContent('#tkVoc')) && !!(await page.$('#tkVoc a[href="https://tanzil.net/"]')), 'verset sans hamza reconnu, lettres gardées, source citée');
+  await page.click('#tkVoc .chip[lang="ar"]'); await settle(400);
+  val = await page.$eval('#txt', t => t.value);
+  ok(val.normalize('NFC') === 'إِنَّ مَعَ الْعُسْرِ\nيُسْرًا'.normalize('NFC') && await page.isVisible('#tkVoc'), 'hamza écrite à la demande : ' + val.replace(/\n/g, ' / '));
+  // lettres douteuses : signalées, puis réglées une à une dans l'éditeur
+  await page.fill('#txt', 'بيتنا الجميل'); await settle(300);
+  await page.click('#tkToggle'); await vocDone(); await settle(300);
+  await page.click('#tkVoc .chip'); await settle(300);
+  const doubts = await page.$$eval('#tkLetters .doubt', b => b.length);
+  ok(doubts > 0 && await page.$eval('#tkLetters .tkl[aria-selected="true"]', b => b.classList.contains('doubt')) && !!(await page.$('#tkMarks .propose')), 'lettres à vérifier montrées dans l’éditeur : ' + doubts);
+  await page.click('#tkMarks .propose'); await settle(300);
+  ok((await page.$$eval('#tkLetters .doubt', b => b.length)) === doubts - 1, 'une lettre réglée n’est plus signalée');
   await page.click('#tkEdit'); await settle(200);
+  // moteur inaccessible : expliqué, éditeur ouvert, texte intact ; un nouvel essai repart
+  await page.evaluate(() => { window.__W = window.Worker; window.Worker = function () { throw new Error('interdit'); }; });
+  const p2 = await ctx.newPage();
+  await p2.addInitScript(() => { delete window.Worker; });
+  await p2.goto(BASE + 'index.html'); await p2.waitForSelector('#stage svg', { timeout: 20000 });
+  await p2.fill('#txt', 'مرحبا بكم في بيتنا'); await p2.waitForTimeout(300);
+  await p2.click('#tkToggle');
+  await p2.waitForFunction(() => /بَيْتِنَا/.test(document.querySelector('#txt').value), null, { timeout: 40000 }).catch(() => {});
+  ok((await p2.$eval('#txt', t => t.value)) === 'مَرْحَبًا بِكُمْ فِي بَيْتِنَا', 'sans Worker : le calcul se fait dans la page');
+  await p2.close();
+  const cut = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }), p3 = await cut.newPage();
+  await p3.route('**/voc/**', r => r.abort());
+  await p3.goto(BASE + 'index.html'); await p3.waitForSelector('#stage svg', { timeout: 20000 });
+  await p3.fill('#txt', 'مرحبا بكم في بيتنا'); await p3.waitForTimeout(300);
+  await p3.click('#tkToggle'); await p3.waitForFunction(() => document.querySelector('#tkStatus').classList.contains('err'), null, { timeout: 20000 });
+  ok(/connexion/.test(await p3.textContent('#tkStatus')) && await p3.isVisible('#tkPanel') && (await p3.$eval('#txt', t => t.value)) === 'مرحبا بكم في بيتنا', 'fichiers inaccessibles : expliqué, éditeur ouvert, texte intact');
+  await p3.unroute('**/voc/**'); await p3.click('#tkToggle');
+  await p3.waitForFunction(() => /بَيْتِنَا/.test(document.querySelector('#txt').value), null, { timeout: 40000 }).catch(() => {});
+  ok(/بَيْتِنَا/.test(await p3.$eval('#txt', t => t.value)), 'connexion revenue : un nouvel essai aboutit');
+  await cut.close();
 
   // 3 bis. texte sans voyelles que l'atelier connaît : chaque niveau vocalise puis s'applique, même « Complet » déjà choisi
   const PLAIN = 'بسم الله الرحمن الرحيم', VOC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', dead = [];

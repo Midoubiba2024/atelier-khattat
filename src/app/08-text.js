@@ -162,7 +162,9 @@
       b.type = 'button'; b.className = 'tkl'; b.dataset.i = i; b.lang = 'ar';
       b.setAttribute('role', 'option');
       b.textContent = c.base + c.marks;
-      b.setAttribute('aria-label', 'Lettre ' + c.base + (c.marks ? ' avec signes' : ''));
+      const doubt = vocDoubt(i);
+      if (doubt) { b.classList.add('doubt'); b.title = 'À vérifier. Proposition : ' + c.base + doubt.m; }
+      b.setAttribute('aria-label', 'Lettre ' + c.base + (c.marks ? ' avec signes' : '') + (doubt ? ', à vérifier' : ''));
       b.setAttribute('aria-selected', String(i === tkSel));
       b.addEventListener('click', () => { tkSel = i; syncTkSel(true); });
       b.addEventListener('keydown', tkKey);
@@ -180,10 +182,11 @@
       if (on && focus) b.focus({ preventScroll: false });
     });
     const c = clusters(S.text)[tkSel];
-    const marks = c ? c.marks : '';
+    const marks = c ? c.marks : '', doubt = vocDoubt(tkSel);
     $$('#tkMarks .tkm').forEach(b => {
       const m = b.dataset.m;
       b.disabled = !c;
+      b.classList.toggle('propose', !!(c && doubt && m !== 'none' && doubt.m.includes(m) && (m !== SHADDA || !marks.includes(m))));
       b.setAttribute('aria-pressed', String(m === 'none' ? !marks : m === SHADDA ? marks.includes(SHADDA) : marks.includes(m)));
     });
   }
@@ -198,7 +201,10 @@
     const cs = clusters(S.text), c = cs[tkSel];
     if (!c) return;
     let marks = c.marks;
-    if (m === 'none') marks = Array.from(marks).filter(ch => !VOWELS.includes(ch) && ch !== SHADDA).join('');
+    const doubt = vocDoubt(tkSel);
+    // lettre à vérifier : toucher le signe proposé le confirme, même s'il est déjà posé
+    if (doubt && marks.includes(m) && doubt.m.includes(m)) { /* signe gardé */ }
+    else if (m === 'none') marks = Array.from(marks).filter(ch => !VOWELS.includes(ch) && ch !== SHADDA).join('');
     else if (m === SHADDA) marks = marks.includes(SHADDA) ? marks.replace(SHADDA, '') : SHADDA + marks;
     else {
       const had = marks.includes(m);
@@ -206,12 +212,15 @@
       if (!had) marks = marks.includes(SHADDA) ? marks.replace(SHADDA, SHADDA + m) : marks + m;
     }
     c.marks = marks;
+    if (m !== SHADDA) vocSettle(tkSel);
     const v = joinClusters(cs);
     txt.value = v; S.text = v;
     showTashkil();
     textChanged(true);
-    // passe à la lettre suivante après une voyelle
-    if (m !== SHADDA && m !== 'none') {
+    // passe à la lettre suivante après une voyelle, ou à la prochaine lettre à vérifier
+    const nextDoubt = doubt && m !== SHADDA && vocNow() && (vocNow().doubts.find(d => d.i > tkSel) || vocNow().doubts[0]);
+    if (nextDoubt) tkSel = nextDoubt.i;
+    else if (m !== SHADDA && m !== 'none') {
       const idx = tkLetterIdx(), p = idx.indexOf(tkSel);
       if (p >= 0 && p < idx.length - 1) tkSel = idx[p + 1];
     }
@@ -235,7 +244,7 @@
     $('#tkEdit').addEventListener('click', () => showTkPanel($('#tkPanel').hidden));
     $('#tkLevelsToggle').addEventListener('click', () => { tkLevelsUserOpen = !tkLevelsUserOpen; syncTkLevels(); });
     $('#tkToggle').addEventListener('click', tkToggle);
-    $('#tkAuto').addEventListener('click', autoTashkil);
+    $('#tkAuto').addEventListener('click', () => vocalise());
     $('#tkStop').addEventListener('click', () => { if (tkCtl) tkCtl.abort(); });
     // vocalisation automatique : disponible quand l'atelier peut interroger Claude
     sampleP.then(fn => { tkClaude = !!fn; $('#tkAuto').hidden = !fn; syncTkUI(); });
@@ -254,7 +263,7 @@
   // Un seul bouton pour vocaliser, dont l'action suit le texte :
   //   texte connu de l'atelier (bibliothèque, modèles, exemples) → « Ajouter » ; vocalisé en partie → « Compléter » ;
   //   tashkīl retiré par une version précédente → « Remettre » ;
-  //   autre texte → « Ajouter » ouvre l'éditeur lettre par lettre (avec Claude : « Vocaliser automatiquement »).
+  //   autre texte → « Ajouter » le vocalise (08-vocalisation.js) ; avec Claude, c'est « Vocaliser automatiquement ».
   let tkClaude = false;
   // niveaux : identifiant (moteur), nom, nom arabe, ce que le niveau garde
   const TK_LEVELS = [
@@ -277,21 +286,13 @@
     return true;
   }
   // niveau choisi par l'utilisateur : un niveau ne montre que des signes déjà écrits, donc un texte sans voyelles est
-  // d'abord vocalisé (tashkīl remis, bibliothèque, sinon Claude s'il est là) ; à défaut, l'éditeur s'ouvre
+  // d'abord vocalisé (tashkīl remis, bibliothèque, Coran, sinon par calcul ou par Claude)
   function chooseTkLevel(v) {
     if (v === 'none' || !S.text.trim() || tkCtl) { tkStatus(''); setTkLevel(v); return; }
     const p = tkPlan();
-    if (p.m === 'has') { tkStatus(''); setTkLevel(v); return; }
+    if (p.m === 'has' || p.m === 'fill') { tkStatus(''); setTkLevel(v); return; }
     S.tkLevel = v; S.harakat = true;
-    const bare = p.m === 'add' || (p.m === 'catalog' && !p.all);
-    if (bare && tkClaude) { textChanged(true); autoTashkil(); return; }
-    if (p.m === 'add') {
-      textChanged(true);
-      showTkPanel(true, true);
-      tkStatus('Ce texte n’a pas de voyelles et l’atelier ne le connaît pas : ajoutez-les lettre par lettre ci-dessous, le niveau choisi s’appliquera aussitôt.');
-      return;
-    }
-    applyTkPlan(p);
+    runTkPlan(p);
   }
   function buildTkLevels() {
     const box = $('#tkLevels');
@@ -327,12 +328,11 @@
     let html = '<p><b>' + L[1] + '</b> · <span lang="ar">' + L[2] + '</span> — ' + L[3] + '</p>';
     if (has) {
       html += '<p class="tk-ex"><span>Votre texte :</span> <span class="tk-sample" lang="ar" dir="rtl">' + esc(tkSample(K.tashkilLevel(S.text, S.tkLevel))) + '</span></p>';
-      if (K.tashkilCoverage(S.text) < 0.6) html += '<p class="tk-warn">Votre texte n’a qu’une partie du tashkīl : chaque niveau garde seulement les signes déjà écrits.' +
-        (tkPlan().m === 'complete' ? ' « Compléter le tashkīl » le vocalise en entier.' : ' Complétez-le avec l’éditeur lettre par lettre' + (tkClaude ? ' ou la vocalisation automatique.' : '.')) + '</p>';
+      if (K.tashkilCoverage(S.text) < 0.6 && !vocNow()) html += '<p class="tk-warn">Votre texte n’a qu’une partie du tashkīl : chaque niveau garde seulement les signes déjà écrits.' +
+        (tkPlan().m === 'complete' || !tkClaude ? ' « Compléter le tashkīl » le vocalise en entier.' : ' Complétez-le avec l’éditeur lettre par lettre ou la vocalisation automatique.') + '</p>';
     } else {
       html += '<p class="tk-ex"><span>Exemple :</span> <span class="tk-sample" lang="ar" dir="rtl">' + esc(K.tashkilLevel(TK_REF, S.tkLevel)) + '</span></p>';
-      if (S.text.trim()) html += '<p>' + (tkPlan().m !== 'add' || tkClaude ? 'Votre texte n’a pas encore de tashkīl : touchez un niveau, l’atelier ajoute les voyelles et l’applique.'
-        : 'Votre texte n’a pas encore de tashkīl et l’atelier ne le connaît pas : ajoutez les voyelles avec l’éditeur lettre par lettre, le niveau choisi s’appliquera aussitôt.') + '</p>';
+      if (S.text.trim()) html += '<p>' + 'Votre texte n’a pas encore de tashkīl : touchez un niveau, l’atelier ajoute les voyelles et l’applique.</p>';
     }
     $('#tkLvNote').innerHTML = html;
   }
@@ -420,23 +420,27 @@
   function tkPlan() {
     const t = S.text;
     if (!t.trim()) return { m: 'none' };
-    if (K.hasTashkil(t)) { const c = completeMarks(t); return c ? Object.assign({ m: 'complete' }, c) : { m: 'has' }; }
+    if (K.hasTashkil(t)) {
+      const c = completeMarks(t);
+      return c ? Object.assign({ m: 'complete' }, c) : { m: K.tashkilCoverage(t) < 0.6 && !vocNow() ? 'fill' : 'has' };
+    }
     const back = S.tkBackup ? carryMarks(t, S.tkBackup) : null;
     if (back) return Object.assign({ m: 'restore' }, back);
     const cat = catalogMarks(t);
     if (cat) return Object.assign({ m: 'catalog' }, cat);
     return { m: 'add' };
   }
-  const TK_LABEL = { restore: 'Remettre le tashkīl', catalog: 'Ajouter le tashkīl', complete: 'Compléter le tashkīl', add: 'Ajouter le tashkīl' };
+  const TK_LABEL = { restore: 'Remettre le tashkīl', catalog: 'Ajouter le tashkīl', complete: 'Compléter le tashkīl', fill: 'Compléter le tashkīl', add: 'Ajouter le tashkīl' };
   function syncTkUI() {
     const b = $('#tkToggle');
     if (!b) return;
     const p = tkPlan();
     // texte déjà vocalisé : les niveaux suffisent ; sans signe ni texte connu, la vocalisation de Claude (bouton voisin) fait l'ajout
-    b.hidden = p.m === 'none' || p.m === 'has' || (p.m === 'add' && tkClaude);
+    b.hidden = p.m === 'none' || p.m === 'has' || ((p.m === 'add' || p.m === 'fill') && tkClaude);
     b.textContent = TK_LABEL[p.m] || TK_LABEL.add;
     b.dataset.mode = p.m;
-    b.classList.toggle('prim', p.m === 'restore' || p.m === 'catalog' || p.m === 'complete');
+    b.classList.toggle('prim', !b.hidden);
+    syncVoc();
   }
   function applyTkPlan(p) {
     txt.value = p.v; S.text = p.v; showTashkil();
@@ -446,14 +450,12 @@
       ' (texte de la bibliothèque ou des modèles). Vérifiez-le ; « Annuler » revient au texte d’avant.', 'ok');
     commitHist();
   }
-  function tkToggle() {
-    const p = tkPlan();
-    if (p.m === 'restore' || p.m === 'catalog' || p.m === 'complete') applyTkPlan(p);
-    else if (p.m === 'add') {
-      showTkPanel(true);
-      tkStatus('Ce texte n’est pas dans la bibliothèque de l’atelier : ajoutez les signes lettre par lettre ci-dessous.');
-    }
+  // texte connu en entier : tout de suite ; sinon ce que la bibliothèque connaît, puis la vocalisation automatique
+  function runTkPlan(p) {
+    if (p.m === 'restore' || p.m === 'complete' || (p.m === 'catalog' && p.all)) applyTkPlan(p);
+    else if (p.m !== 'none' && p.m !== 'has') { textChanged(true); vocalise(p.m === 'catalog' ? p.v : ''); }
   }
+  function tkToggle() { runTkPlan(tkPlan()); }
   const sampleP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   let tkCtl = null;
   // replace les signes de la réponse sur le texte d'origine : lettres, espaces et retours à la ligne restent ceux de l'utilisateur
@@ -470,41 +472,18 @@
     }
     return joinClusters(A);
   }
-  async function autoTashkil() {
+  // vocalisation par Claude : rend le texte vocalisé, ou une erreur dont le code est expliqué par VOC_ERR
+  async function claudeMarks(src, ctl) {
     const sample = await sampleP;
-    if (!sample) return;
-    const src = S.text.trim() ? S.text : '';
-    if (!src) return tkStatus('Écrivez d’abord une phrase en arabe.', 'err');
-    if (src.length > 1500) return tkStatus('Texte trop long pour la vocalisation automatique (1 500 caractères au plus).', 'err');
-    const btn = $('#tkAuto');
-    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-    $('#tkStop').hidden = false;
+    if (!sample) throw { code: 'not_granted' };
     tkStatus('Vocalisation en cours… (Claude vérifie la grammaire de la phrase)');
-    tkCtl = new AbortController();
     const prompt = 'You are an expert in Arabic grammar and orthography. Add complete and correct diacritics (tashkīl: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn) to the Arabic text below, including case endings (iʿrāb) according to the grammar of the sentence. If the text is a verse of the Qurʾān, follow the standard Ḥafṣ vocalization. ' +
       'Keep the text EXACTLY as written: the same letters, the same hamza forms, the same spaces, punctuation and line breaks. Never add, remove, replace or reorder a letter or a word, never use alef waṣla (ٱ), and keep any diacritic that is already present. ' +
       'Reply with only this JSON object: {"text": "<the fully vocalized text, with \\n for line breaks>"}\n\nText:\n<<<\n' + src + '\n>>>';
-    try {
-      const res = await sample.json(prompt, { signal: tkCtl.signal, modelTier: 'default' });
-      const out = res && typeof res.text === 'string' ? res.text : '';
-      const merged = out ? remapMarks(S.text, out) : null;
-      if (!merged) { tkStatus('La proposition modifiait des lettres : elle n’a pas été appliquée. Réessayez ou utilisez l’éditeur lettre par lettre.', 'err'); return; }
-      txt.value = merged; S.text = merged; showTashkil();
-      textChanged(true); commitHist();
-      tkStatus('Tashkīl ajouté. Vérifiez-le et corrigez une lettre au besoin avec l’éditeur ; « Annuler » revient au texte d’avant.', 'ok');
-    } catch (e) {
-      const c = e && e.code;
-      if (c === 'cancelled') tkStatus('Vocalisation arrêtée.');
-      else if (c === 'not_granted' || c === 'sampling_disabled' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed') { tkStatus('La vocalisation automatique n’est pas autorisée ici. L’éditeur lettre par lettre reste disponible.', 'err'); $('#tkAuto').hidden = true; tkClaude = false; syncTkUI(); }
-      else if (c === 'rate_limited') tkStatus('Trop de demandes pour le moment : réessayez dans un instant.', 'err');
-      else if (c === 'session_expired') tkStatus('Votre session Claude a expiré : reconnectez-vous puis réessayez.', 'err');
-      else if (c === 'refused') tkStatus('Ce texte n’a pas pu être vocalisé.', 'err');
-      else tkStatus('La vocalisation a échoué (' + (c || 'erreur') + '). Réessayez.', 'err');
-    } finally {
-      btn.removeAttribute('aria-busy'); btn.disabled = false;
-      $('#tkStop').hidden = true;
-      tkCtl = null;
-    }
+    const res = await sample.json(prompt, { signal: ctl.signal, modelTier: 'default' });
+    const out = res && typeof res.text === 'string' ? remapMarks(src, res.text) : null;
+    if (!out) throw { code: 'letters' };
+    return out;
   }
 
   // Propositions locales, sans vocalisation ni substitution automatique.

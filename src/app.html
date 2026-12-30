@@ -94,6 +94,7 @@ try {
           <button class="chip" id="tkLevelsToggle" type="button" aria-expanded="false" aria-controls="tkLevelsBlock">Niveaux du tashkīl</button>
         </div>
         <p class="tk-status" id="tkStatus" role="status" aria-live="polite"></p>
+        <div class="tk-voc" id="tkVoc" hidden></div>
         <div id="tkLevelsBlock" hidden>
           <div class="tk-lv" role="group" aria-labelledby="tkLvLbl">
             <span class="label" id="tkLvLbl">Niveau du tashkīl :</span>
@@ -489,6 +490,7 @@ try {
     <p>Pour une police importée, vérifiez sa propre licence avant un usage commercial. Les polices importées restent dans votre navigateur et ne sont envoyées nulle part.</p>
     <ul id="licList"></ul>
     <p class="note-line">Logiciels : HarfBuzz (licence MIT), harfbuzzjs (MIT), Clipper d'Angus Johnson (licence Boost) pour la fusion des contours et les effets.</p>
+    <p class="note-line">Vocalisation : les versets viennent du <a href="https://tanzil.net/" target="_blank" rel="noopener">projet Tanzil</a> (Tanzil Quran Text, licence CC BY 3.0, texte joint sans modification) ; les autres phrases sont calculées sur votre appareil par le modèle <a href="https://github.com/Ichkil/ichkil" target="_blank" rel="noopener">ichkil</a> (© 2026 Maaouia BenHamed, licence MIT). Le résultat du calcul est à relire.</p>
     <p class="note-line">Mise en forme des lettres : HarfBuzz, le moteur des navigateurs et d'Android. · <span id="engineInfo"></span> · Polices sous licences libres (SIL OFL, Apache, Bitstream Vera).</p>
     <button class="close" type="button" id="aboutClose">Fermer</button>
   </div>
