@@ -57,7 +57,7 @@
     const hb = benchHB(f);
     const chk = K.checkSupport(hb, textFor(hb));
     const sc = KX.buildScene(hb, chk.text, sceneSettings(), null, { quality: quality || 'preview' });
-    sc.missing = chk.missing;
+    sc.missing = chk.missing; sc.noMarks = chk.marks;
     sc.font = f;
     return sc;
   }
@@ -313,7 +313,9 @@
     else ph.textContent = isA4() ? 'Le format A4 fixe déjà la taille réelle (21 × 29,7 cm).' : 'Pour une enseigne, une gravure ou une découpe : le PDF, l’EPS, le SVG et le DXF sortent à cette largeur exacte.';
     $('#overflow').hidden = !sc.overflow;
     const ms = $('#missing');
-    ms.hidden = !sc.missing.length;
+    const lost = sc.noMarks || [];
+    ms.hidden = !sc.missing.length && !lost.length;
     if (sc.missing.length) ms.textContent = 'Cette police ne contient pas : ' + sc.missing.join(' ') + '. Ces caractères n’apparaissent pas.';
+    else if (lost.length) ms.textContent = 'Cette police ne dessine pas ' + (lost.length === 1 ? 'ce signe du tashkīl : ' : 'ces signes du tashkīl : ') + lost.map(c => '◌' + c).join(' ') + '. Choisissez un autre style pour les voir.';
     if (viewerOpen()) refreshViewer();
   }

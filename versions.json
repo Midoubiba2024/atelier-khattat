@@ -1,5 +1,13 @@
 [
   {
+    "v": "9.37", "date": "2026-12-30", "level": "minime",
+    "notes": [
+      "Niveaux du tashkīl : sur un texte sans voyelles, toucher un niveau ajoute maintenant les voyelles puis applique ce niveau. Avant, rien ne changeait.",
+      "Les textes connus de l’atelier sont reconnus même avec un point, des guillemets ou les parenthèses d’un verset.",
+      "Une police qui ne dessine pas certaines voyelles le signale sous l’aperçu."
+    ]
+  },
+  {
     "v": "9.36", "date": "2026-12-30", "level": "moyenne",
     "notes": [
       "19 nouvelles familles d’écriture (341 styles en 173 familles) : New Madina, le naskh fin du mushaf de Médine actuel, Amiri Quran Colored aux voyelles rouges, Nastaliq Khodkar, IR Zar, Sahl Naskh, Droid Naskh et Kufi, et d’autres.",

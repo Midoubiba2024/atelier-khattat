@@ -55,6 +55,40 @@ const { launch, BASE, out } = require('./env');
   await page.click('#tkLevels .chip[data-v="shaddatanwin"]'); await settle(300);
   ok((await page.$eval('#tkLvNote .tk-sample', e => e.textContent)) === 'الكتاب مفيدٌ جدًّا' && (await page.$eval('#txt', t => t.value)) === 'قلم أزرق', 'sans tashkīl : exemple du niveau');
 
+  ok(await page.$eval('#tkLevels .chip[data-v="none"]', b => b.getAttribute('aria-pressed') === 'true') && await page.isVisible('#tkPanel') && /lettre par lettre/.test(await page.textContent('#tkStatus')), 'texte inconnu sans voyelles : « Aucun » affiché, éditeur ouvert, explication');
+  await page.click('#tkEdit'); await settle(200);
+
+  // 3 bis. texte sans voyelles que l'atelier connaît : chaque niveau vocalise puis s'applique, même « Complet » déjà choisi
+  const PLAIN = 'بسم الله الرحمن الرحيم', VOC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', dead = [];
+  for (const l of levels) {
+    await page.fill('#txt', PLAIN); await settle(250);
+    if (await page.isHidden('#tkLevels')) await page.click('#tkLevelsToggle');
+    const before = await paths();
+    await page.click('#tkLevels .chip[data-v="' + l + '"]'); await settle();
+    const a = await paths(), v = await page.$eval('#txt', t => t.value), want = await page.evaluate(([t, lv]) => window.Khatt.tashkilLevel(t, lv), [VOC, l]);
+    if (l === 'none' ? (a !== before || v !== PLAIN) : (a === before || v !== VOC)) dead.push(l);
+    await page.fill('#txt', want); await settle(300);
+    await page.evaluate(() => { const c = document.querySelector('#tkLevels .chip[data-v="full"]'); if (c.getAttribute('aria-pressed') !== 'true' && window.Khatt.hasTashkil(document.querySelector('#txt').value)) c.click(); }); await settle(400);
+    if (l !== 'none' && (await page.$eval('#txt', t => t.value)) === want && (await paths()) !== a) dead.push(l + ' (dessin)');
+  }
+  ok(!dead.length, 'texte connu sans voyelles : les 8 niveaux agissent' + (dead.length ? ' — ' + dead.join(', ') : ''));
+  // ponctuation, versets entre ﴿ ﴾, plusieurs lignes : reconnus, ponctuation intacte
+  for (const [t, w] of [[PLAIN + '.', VOC + '.'], ['﴿' + PLAIN + '﴾', '﴿' + VOC + '﴾'], ['الخط العربي!\n' + PLAIN, 'الْخَطُّ الْعَرَبِيُّ!\n' + VOC], ['أهلاً وسهلاً!', 'أَهْلًا وَسَهْلًا!']]) {
+    await page.fill('#txt', t); await settle(250);
+    if (await page.isHidden('#tkLevels')) await page.click('#tkLevelsToggle');
+    await page.click('#tkLevels .chip[data-v="full"]'); await settle(300);
+    const v = await page.$eval('#txt', x => x.value);
+    ok(v === w, 'avec ponctuation : ' + v.replace(/\n/g, ' / '));
+  }
+  await page.fill('#txt', PLAIN); await settle(800);
+  if (await page.isHidden('#tkLevels')) await page.click('#tkLevelsToggle');
+  await page.click('#tkLevels .chip[data-v="ends"]'); await settle(500);
+  await page.click('#undoBtn'); await settle(500);
+  ok((await page.$eval('#txt', t => t.value)) === PLAIN, '« Annuler » rend le texte sans voyelles');
+  // police sans voyelles : signalé
+  await page.fill('#txt', VOC); await page.evaluate(() => document.querySelector('#grid .card[data-id="sole-light"], #grid .card[data-id^="sole"]').click()); await settle(1500);
+  ok(await page.isVisible('#missing') && /tashkīl/.test(await page.textContent('#missing')), 'police qui ne dessine pas les voyelles : signalé');
+
   // 4. réglage d'une version précédente (« Afficher les voyelles » décoché) : niveau Aucun ; création enregistrée avec un niveau : repris
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('khattat:v1')); delete s.tkLevel; s.harakat = false; s.text = 'كَتَبَ'; localStorage.setItem('khattat:v1', JSON.stringify(s)); });
   await page.reload(); await page.waitForSelector('#stage svg', { timeout: 20000 }); await settle(700);

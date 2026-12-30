@@ -938,17 +938,17 @@
 
   // Retire les signes (harakat) que la police ne sait pas dessiner et liste les caractères manquants
   function checkSupport(font, text) {
-    const missing = new Set();
+    const missing = new Set(), marks = new Set();
     let out = '';
     for (const ch of text) {
       const c = ch.codePointAt(0);
       if (c <= 0x20 || c === 0x200C || c === 0x200D || c === 0x200E || c === 0x200F || c === 0xA0) { out += ch; continue; }
       if (font.hasChar(c)) { out += ch; continue; }
-      if (isMark(c)) continue;
+      if (isMark(c)) { if ((c >= 0x064B && c <= 0x0652) || c === 0x0670) marks.add(ch); continue; }
       missing.add(ch);
       out += ch;
     }
-    return { text: out, missing: Array.from(missing) };
+    return { text: out, missing: Array.from(missing), marks: Array.from(marks) };
   }
 
   root.Khatt = { matMul, checkSupport, isMark, HB, Font, bidiRuns, stripMarks, TASHKIL_LEVELS, tashkilLevel, tashkilCoverage, hasTashkil, addKashida, layoutText, buildText, pathBBox, transformPath, toSVGPath, toCubic, flatten, num, splitContours, polyArea, winding, dotContours };

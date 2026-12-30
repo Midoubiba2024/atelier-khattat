@@ -242,10 +242,10 @@
     buildTkLevels();
     syncTkUI();
   }
-  function showTkPanel(open) {
+  function showTkPanel(open, keepFocus) {
     $('#tkPanel').hidden = !open;
     $('#tkEdit').setAttribute('aria-expanded', String(open));
-    if (open) { buildTashkilPanel(); const b = $('#tkLetters .tkl[aria-selected="true"]'); if (b) b.focus(); }
+    if (open) { buildTashkilPanel(); const b = $('#tkLetters .tkl[aria-selected="true"]'); if (b && !keepFocus) b.focus(); }
     syncTkLevels();
   }
 
@@ -271,9 +271,27 @@
   // signes ajoutés ou modifiés alors que le niveau « Aucun » les cache : on les montre
   function showTashkil() { if (S.tkLevel === 'none') S.tkLevel = 'full'; S.harakat = true; }
   function setTkLevel(v) {
-    if (S.tkLevel === v) return;
+    if (S.tkLevel === v) return false;
     S.tkLevel = v; S.harakat = v !== 'none';
     textChanged(true);
+    return true;
+  }
+  // niveau choisi par l'utilisateur : un niveau ne montre que des signes déjà écrits, donc un texte sans voyelles est
+  // d'abord vocalisé (tashkīl remis, bibliothèque, sinon Claude s'il est là) ; à défaut, l'éditeur s'ouvre
+  function chooseTkLevel(v) {
+    if (v === 'none' || !S.text.trim() || tkCtl) { tkStatus(''); setTkLevel(v); return; }
+    const p = tkPlan();
+    if (p.m === 'has') { tkStatus(''); setTkLevel(v); return; }
+    S.tkLevel = v; S.harakat = true;
+    const bare = p.m === 'add' || (p.m === 'catalog' && !p.all);
+    if (bare && tkClaude) { textChanged(true); autoTashkil(); return; }
+    if (p.m === 'add') {
+      textChanged(true);
+      showTkPanel(true, true);
+      tkStatus('Ce texte n’a pas de voyelles et l’atelier ne le connaît pas : ajoutez-les lettre par lettre ci-dessous, le niveau choisi s’appliquera aussitôt.');
+      return;
+    }
+    applyTkPlan(p);
   }
   function buildTkLevels() {
     const box = $('#tkLevels');
@@ -281,7 +299,7 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.v = id; b.textContent = name;
       b.title = ar + ' : ' + desc.replace(/<[^>]+>/g, '');
-      b.addEventListener('click', () => setTkLevel(id));
+      b.addEventListener('click', () => chooseTkLevel(id));
       box.appendChild(b);
     }
     syncTkLevels();
@@ -298,9 +316,11 @@
   function syncTkLevels() {
     const box = $('#tkLevels');
     if (!box || !box.children.length) return;
-    syncSeg(box, S.tkLevel);
+    const has = K.hasTashkil(S.text);
+    // texte sans aucun signe : c'est « Aucun » qui est montré, quel que soit le niveau gardé pour la suite
+    syncSeg(box, has ? S.tkLevel : 'none');
     const L = TK_LEVELS.find(l => l[0] === S.tkLevel) || TK_LEVELS[0];
-    const has = K.hasTashkil(S.text), show = has || tkLevelsUserOpen || tkOpen();
+    const show = has || tkLevelsUserOpen || tkOpen();
     $('#tkLevelsBlock').hidden = !show;
     $('#tkLevelsToggle').hidden = has || tkOpen();
     $('#tkLevelsToggle').setAttribute('aria-expanded', String(show));
@@ -311,7 +331,8 @@
         (tkPlan().m === 'complete' ? ' « Compléter le tashkīl » le vocalise en entier.' : ' Complétez-le avec l’éditeur lettre par lettre' + (tkClaude ? ' ou la vocalisation automatique.' : '.')) + '</p>';
     } else {
       html += '<p class="tk-ex"><span>Exemple :</span> <span class="tk-sample" lang="ar" dir="rtl">' + esc(K.tashkilLevel(TK_REF, S.tkLevel)) + '</span></p>';
-      if (S.text.trim()) html += '<p>Votre texte n’a pas encore de tashkīl : le niveau choisi s’appliquera dès qu’il en aura.</p>';
+      if (S.text.trim()) html += '<p>' + (tkPlan().m !== 'add' || tkClaude ? 'Votre texte n’a pas encore de tashkīl : touchez un niveau, l’atelier ajoute les voyelles et l’applique.'
+        : 'Votre texte n’a pas encore de tashkīl et l’atelier ne le connaît pas : ajoutez les voyelles avec l’éditeur lettre par lettre, le niveau choisi s’appliquera aussitôt.') + '</p>';
     }
     $('#tkLvNote').innerHTML = html;
   }
@@ -332,15 +353,32 @@
     const cat = tkCatalogue(), whole = cat.get(bareKey(t));
     const w = whole ? remapMarks(t, whole) : null;
     if (w) return { v: w, all: true };
-    let n = 0, m = 0;
+    let n = 0, m = 0, some = false;
     const v = t.split('\n').map(line => {
       if (!line.trim()) return line;
       m++;
       const voc = hasMarks(line) ? null : cat.get(bareKey(line)), r = voc ? remapMarks(line, voc) : null;
-      if (r) n++;
-      return r || line;
+      if (r) { n++; return r; }
+      const seg = hasMarks(line) ? null : segmentMarks(line, (s, voc2) => remapMarks(s, voc2));
+      if (seg) { some = true; if (seg.all) n++; return seg.v; }
+      return line;
     }).join('\n');
-    return n ? { v, all: n === m } : null;
+    return n || some ? { v, all: n === m } : null;
+  }
+  // ligne ponctuée (« السلام عليكم! », ﴿…﴾) : chaque morceau entre deux signes de ponctuation est cherché dans le catalogue.
+  // Un mot isolé au milieu d'une phrase n'est pas vocalisé : sa désinence dépend du reste.
+  function segmentMarks(line, place) {
+    const cat = tkCatalogue(), parts = line.split(/([^\p{L}\p{M}\sـ\u200C\u200D]+)/u);
+    const words = parts.filter((x, i) => i % 2 === 0 && x.trim());
+    if (parts.length < 2 || !words.length) return null;
+    let n = 0;
+    const v = parts.map((x, i) => {
+      if (i % 2 || !x.trim()) return x;
+      const key = bareKey(x), voc = words.length === 1 || key.includes(' ') ? cat.get(key) : null, r = voc ? place(x, voc) : null;
+      if (r) n++;
+      return r || x;
+    }).join('');
+    return n ? { v, all: n === words.length } : null;
   }
   // tashkīl retiré puis remis : à l'identique si les lettres n'ont pas changé, sinon sur les mots restés les mêmes
   function carryMarks(t, voc) {
@@ -364,16 +402,20 @@
   // La vocalisation du catalogue remplace celle du texte (deux conventions ne se mélangent pas : شكراً / شُكْرًا)
   function completeMarks(t) {
     const cat = tkCatalogue();
-    const fuller = s => { const voc = cat.get(bareKey(s)); return voc && tkCount(voc) > tkCount(s) ? remapMarks(K.stripMarks(s), voc) : null; };
-    const w = fuller(t);
+    const place = (s, voc) => tkCount(voc) > tkCount(s) ? remapMarks(K.stripMarks(s), voc) : null;
+    const known = s => cat.get(bareKey(s));
+    const whole = known(t), w = whole ? place(t, whole) : null;
     if (w && w !== t) return { v: w, all: true };
-    let n = 0;
+    let n = 0, m = 0, full = 0;
     const v = t.split('\n').map(line => {
-      const r = line.trim() ? fuller(line) : null;
-      if (r && r !== line) { n++; return r; }
-      return line;
+      if (!line.trim()) return line;
+      m++;
+      const voc = known(line), seg = voc ? { v: place(line, voc), all: true } : segmentMarks(line, place);
+      if (!seg || !seg.v || seg.v === line) return line;
+      n++; if (seg.all) full++;
+      return seg.v;
     }).join('\n');
-    return n ? { v, all: false } : null;
+    return n ? { v, all: full === m } : null;
   }
   function tkPlan() {
     const t = S.text;
@@ -396,19 +438,21 @@
     b.dataset.mode = p.m;
     b.classList.toggle('prim', p.m === 'restore' || p.m === 'catalog' || p.m === 'complete');
   }
+  function applyTkPlan(p) {
+    txt.value = p.v; S.text = p.v; showTashkil();
+    textChanged(true);
+    if (p.m === 'restore') tkStatus(p.all ? 'Tashkīl remis.' : 'Tashkīl remis sur les mots qui n’ont pas changé.', 'ok');
+    else tkStatus((p.m === 'complete' ? (p.all ? 'Tashkīl complété' : 'Tashkīl complété sur les lignes que l’atelier connaît') : (p.all ? 'Tashkīl ajouté' : 'Tashkīl ajouté sur les lignes que l’atelier connaît')) +
+      ' (texte de la bibliothèque ou des modèles). Vérifiez-le ; « Annuler » revient au texte d’avant.', 'ok');
+    commitHist();
+  }
   function tkToggle() {
-    const p = tkPlan(), before = S.text;
-    if (p.m === 'restore' || p.m === 'catalog' || p.m === 'complete') {
-      txt.value = p.v; S.text = p.v; showTashkil();
-      textChanged(true);
-      if (p.m === 'restore') tkStatus(p.all ? 'Tashkīl remis.' : 'Tashkīl remis sur les mots qui n’ont pas changé.', 'ok');
-      else tkStatus((p.m === 'complete' ? (p.all ? 'Tashkīl complété' : 'Tashkīl complété sur les lignes que l’atelier connaît') : (p.all ? 'Tashkīl ajouté' : 'Tashkīl ajouté sur les lignes que l’atelier connaît')) +
-        ' (texte de la bibliothèque ou des modèles). Vérifiez-le ; « Annuler » revient au texte d’avant.', 'ok');
-    } else if (p.m === 'add') {
+    const p = tkPlan();
+    if (p.m === 'restore' || p.m === 'catalog' || p.m === 'complete') applyTkPlan(p);
+    else if (p.m === 'add') {
       showTkPanel(true);
       tkStatus('Ce texte n’est pas dans la bibliothèque de l’atelier : ajoutez les signes lettre par lettre ci-dessous.');
     }
-    if (before !== S.text) commitHist();
   }
   const sampleP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   let tkCtl = null;
