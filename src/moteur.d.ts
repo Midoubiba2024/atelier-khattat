@@ -9,15 +9,19 @@ interface PoliceMoteur {
   };
   outline(gid: number): Trace;
   glyphClass(gid: number): number;
-  colorLayers(gid: number): {glyph: number; color: string | null}[] | null;
+  colorLayers(gid: number): {glyph: number; color: string | null; m?: number[]; paint?: PeintureGlyphe}[] | null;
   hasChar(cp: number): boolean;
 }
+// dégradé propre à un glyphe : c = 3 points (linéaire) ou 2 cercles (circulaire), m = matrice vers les pixels
+interface PeintureGlyphe { type: 'linear' | 'radial'; c: number[]; m: number[]; stops: { c: string; p?: number; o?: number }[] }
+interface GeomDegrade { radial?: boolean; x1?: number; y1?: number; x2?: number; y2?: number; x0?: number; y0?: number; r0?: number; cx?: number; cy?: number; r?: number; ky?: number; m?: number[] }
 interface Boite { x: number; y: number; w: number; h: number }
-interface Glyphe { i0: number; i1: number; lb: number; line: number; raised: boolean; gid?: number; mark?: boolean; color?: string }
+interface Glyphe { i0: number; i1: number; lb: number; line: number; raised: boolean; gid?: number; mark?: boolean; color?: string; paint?: PeintureGlyphe; over?: boolean; under?: string | null; stack?: number }
 interface Peinture {
   type: 'solid' | 'linear' | 'radial' | 'none' | 'image';
   color?: string;
-  stops?: { c: string; p?: number }[];
+  stops?: { c: string; p?: number; o?: number }[];
+  geom?: GeomDegrade; // géométrie imposée (dégradé d'un glyphe)
   angle?: number;
   c1?: string; c2?: string; // anciens dégradés
   veil?: number; veilColor?: 'light' | 'dark';
@@ -63,6 +67,7 @@ interface Reglages {
 }
 interface Calque {
   role: string; path: Trace; box?: Boite; fill?: Peinture; stroke?: { color: string; width: number };
+  grp?: string; under?: string | null; // dégradés superposés d'une même lettre
   opacity?: number; blur?: number; dx?: number; dy?: number; evenodd?: boolean;
   fallback?: 'sharp' | 'skip' | 'rings'; image?: boolean;
   _bb?: Boite; _svg?: string; _pdf?: string; _p2d?: Path2D;

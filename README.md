@@ -4,7 +4,7 @@ Une phrase en arabe, plus de 300 styles calligraphiques, 242 modèles de tableau
 
 ## Ce que fait l'atelier
 
-- **305 styles d'écriture** en 14 familles : naskh, thuluth, diwani, ruqʿa, kufi, koufi carré, maghribi, nastaʿlīq, tahrīrī, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
+- **341 styles d'écriture** en 14 familles : naskh, thuluth, diwani, ruqʿa, kufi, koufi carré, maghribi, nastaʿlīq, tahrīrī, soudani, décoratif, couleur, moderne. Toutes les polices sont sous licence libre.
 - **242 modèles de tableaux** en 11 thèmes : shamsa, levha, musanna, mihrab, sceaux, compositions (pyramide, œuf, goutte, médaillon en anneaux, mosaïque, tughra, médaillon ailé, hilye, lettres semées), figures (barque, poisson, oiseau, papillon, mosquée, lampe, lanterne, vase, croissant, étoile, arbre, tulipe, grenade), prénoms, fêtes, mariage, motifs géométriques, découpe…
 - **Styles**. Chaque carte regroupe les variantes d’une police. Les huit derniers styles choisis restent à portée de main. Les favoris gardent la variante précise.
 - **Texte**. « Écrire en lettres latines » propose des mots arabes à relire et insérer au curseur, sans envoi sur Internet. Le thème automatique, clair ou sombre se règle ici et reste sur cet appareil.
@@ -157,6 +157,6 @@ Pour le mettre à jour :
 ## Licences
 
 - Code de l'atelier : tous droits réservés.
-- Polices : licences libres (SIL Open Font License 1.1, Apache 2.0, Bitstream Vera, domaine public). Le texte de chaque licence est dans `site/fonts/licenses/`, et les auteurs dans `copyrights.json`. Certaines polices ont un nom réservé (Reserved Font Name) : elles sont livrées sans modification.
+- Polices : licences libres (SIL Open Font License 1.1, Apache 2.0, Bitstream Vera, domaine public). Le texte de chaque licence est dans `site/fonts/licenses/`, et les auteurs dans `copyrights.json`. Certaines polices ont un nom réservé (Reserved Font Name) : elles sont livrées sans modification. Quelques-unes sont allégées, sans changer le tracé, quand leur licence le permet : New Madina (axe d’étirement et variantes de justification retirés, 13,2 Mo → 1,2 Mo), Google Sans (arabe et latin seulement), et les trois polices « Ink » (table SVG en double retirée).
 - HarfBuzz : licence MIT (« Old MIT »).
 - Clipper (Angus Johnson) : Boost Software License 1.0.

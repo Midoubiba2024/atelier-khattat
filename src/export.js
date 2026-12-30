@@ -41,9 +41,11 @@
       : [{ c: pt.c1 || pt.color || '#000000', p: 0 }, { c: pt.c2 || pt.color || '#000000', p: 1 }];
     s = s.map((x, i, a) => {
       const p = x.p == null || isNaN(+x.p) ? (a.length > 1 ? i / (a.length - 1) : 0) : Math.min(1, Math.max(0, +x.p));
-      return { c: x.c || '#000000', p: Math.round(p * 1e4) / 1e4 };
+      const o = { c: x.c || '#000000', p: Math.round(p * 1e4) / 1e4 };
+      if (x.o != null && x.o < 1) o.o = Math.max(0, x.o);
+      return o;
     }).sort((a, b) => a.p - b.p);
-    if (s.length === 1) s.push({ c: s[0].c, p: 1 });
+    if (s.length === 1) s.push(Object.assign({}, s[0], { p: 1 }));
     return s;
   }
   function sampleStops(s, t) {
@@ -55,6 +57,7 @@
   }
   // linéaire : segment traversant le cadre selon l'angle ; circulaire : ellipse centrée passant par les coins
   function gradGeom(box, pt) {
+    if (pt.geom) return pt.geom;
     if (pt.type === 'radial') {
       const rx = Math.max(1, box.w) / Math.SQRT2, ry = Math.max(1, box.h) / Math.SQRT2;
       return { radial: true, cx: box.x + box.w / 2, cy: box.y + box.h / 2, r: rx, ky: ry / rx };
@@ -63,9 +66,48 @@
   }
   // l'ellipse = cercle de rayon r aplati verticalement autour du centre
   function ellipseMatrix(g) { return Math.abs(g.ky - 1) > 1e-4 ? [1, 0, 0, g.ky, 0, g.cy * (1 - g.ky)] : null; }
+  // Dégradé propre à un glyphe (police en couleur) : sa peinture suit la déformation M du glyphe.
+  // Linéaire : les trois points sont déplacés, puis p2 donne la direction des bandes ; circulaire : deux cercles et une matrice.
+  /** @returns {Peinture} */
+  function glyphPaint(paint, M) {
+    const m = M ? K.matMul(M, paint.m) : paint.m, c = paint.c;
+    if (paint.type === 'radial') return { type: 'radial', stops: paint.stops, geom: { radial: true, x0: c[0], y0: c[1], r0: c[2], cx: c[3], cy: c[4], r: c[5], m } };
+    const at = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    const p0 = at(c[0], c[1]), p1 = at(c[2], c[3]), p2 = at(c[4], c[5]);
+    const nx = p2[1] - p0[1], ny = p0[0] - p2[0], n2 = nx * nx + ny * ny;
+    const k = n2 > 1e-12 ? ((p1[0] - p0[0]) * nx + (p1[1] - p0[1]) * ny) / n2 : 0;
+    return { type: 'linear', stops: paint.stops, geom: n2 > 1e-12 ? { x1: p0[0], y1: p0[1], x2: p0[0] + nx * k, y2: p0[1] + ny * k } : { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1] } };
+  }
+  const hasAlpha = pt => isGrad(pt) && !!pt.geom && pt.stops.some(s => s.o != null && s.o < 0.999);
+  // couleur et opacité d'un dégradé de glyphe en un point
+  function gradAt(pt, x, y) {
+    const g = pt.geom, s = gradStops(pt);
+    let t;
+    if (g.radial) {
+      const m = g.m, D = m[0] * m[3] - m[1] * m[2] || 1e-9, ux = x - m[4], uy = y - m[5];
+      const X = (m[3] * ux - m[2] * uy) / D - g.x0, Y = (m[0] * uy - m[1] * ux) / D - g.y0;
+      // plus grand t dont le cercle (rayon positif) passe par le point
+      const dx = g.cx - g.x0, dy = g.cy - g.y0, dr = g.r - g.r0, a = dx * dx + dy * dy - dr * dr, b = X * dx + Y * dy + g.r0 * dr, c = X * X + Y * Y - g.r0 * g.r0;
+      let sol = [];
+      if (Math.abs(a) < 1e-9) sol = Math.abs(b) > 1e-9 ? [c / (2 * b)] : [];
+      else { const d = b * b - a * c; if (d >= 0) { const q = Math.sqrt(d); sol = [(b + q) / a, (b - q) / a].sort((u, v) => v - u); } }
+      t = sol.find(v => g.r0 + v * dr >= 0);
+      if (t === undefined) return { c: s[0].c, o: 0 };
+    } else {
+      const dx = g.x2 - g.x1, dy = g.y2 - g.y1;
+      t = ((x - g.x1) * dx + (y - g.y1) * dy) / (dx * dx + dy * dy || 1e-9);
+    }
+    const op = v => v.o == null ? 1 : v.o;
+    let o = op(s[s.length - 1]);
+    if (t <= s[0].p) o = op(s[0]);
+    else for (let i = 1; i < s.length; i++) if (t <= s[i].p) { const a = s[i - 1], b = s[i]; o = op(a) + (op(b) - op(a)) * (b.p - a.p > 1e-9 ? (t - a.p) / (b.p - a.p) : 1); break; }
+    return { c: sampleStops(s, t), o };
+  }
+  const cssStop = s => { if (s.o == null) return s.c; const c = hex2rgb(s.c); return `rgba(${c[0]},${c[1]},${c[2]},${f3(s.o)})`; };
   function svgGradient(id, pt, box) {
     const g = gradGeom(box, pt);
-    const stops = gradStops(pt).map(s => `<stop offset="${K.num(s.p, 4)}" stop-color="${s.c}"/>`).join('');
+    const stops = gradStops(pt).map(s => `<stop offset="${K.num(s.p, 4)}" stop-color="${s.c}"${s.o == null ? '' : ` stop-opacity="${f3(s.o)}"`}/>`).join('');
+    if (g.radial && g.m) return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f2(g.cx)}" cy="${f2(g.cy)}" r="${f2(g.r)}" fx="${f2(g.x0)}" fy="${f2(g.y0)}"${g.r0 ? ` fr="${f2(g.r0)}"` : ''} gradientTransform="matrix(${g.m.map(v => K.num(v, 5)).join(' ')})">${stops}</radialGradient>`;
     if (g.radial) {
       const m = ellipseMatrix(g);
       const tr = m ? ` gradientTransform="matrix(1 0 0 ${K.num(m[3], 5)} 0 ${f2(m[5])})"` : '';
@@ -78,8 +120,20 @@
     const g = gradGeom(box, pt), s = gradStops(pt);
     if (!g.radial) {
       const lg = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2);
-      for (const x of s) lg.addColorStop(x.p, x.c);
+      for (const x of s) lg.addColorStop(x.p, cssStop(x));
       ctx.fillStyle = lg; ctx.fill(path, rule || 'nonzero');
+      return;
+    }
+    if (g.m) {
+      const D = g.m[0] * g.m[3] - g.m[1] * g.m[2];
+      if (Math.abs(D) < 1e-12) return;
+      const rm = ctx.createRadialGradient(g.x0, g.y0, g.r0, g.cx, g.cy, g.r), q = new Path2D();
+      for (const x of s) rm.addColorStop(x.p, cssStop(x));
+      q.addPath(path, new DOMMatrix(g.m).inverse());
+      ctx.save();
+      ctx.transform(g.m[0], g.m[1], g.m[2], g.m[3], g.m[4], g.m[5]);
+      ctx.fillStyle = rm; ctx.fill(q, rule || 'nonzero');
+      ctx.restore();
       return;
     }
     const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r);
@@ -92,28 +146,34 @@
     ctx.restore();
   }
   // fonction PDF/PostScript : type 2 (deux couleurs) ou type 3 (assemblage de types 2)
-  function shadingFunction(stops) {
+  // mask : l'opacité des arrêts en niveaux de gris, pour le masque de transparence du PDF
+  function shadingFunction(stops, mask) {
     const s = stops.slice();
-    if (s[0].p > 0) s.unshift({ c: s[0].c, p: 0 });
-    if (s[s.length - 1].p < 1) s.push({ c: s[s.length - 1].c, p: 1 });
+    if (s[0].p > 0) s.unshift(Object.assign({}, s[0], { p: 0 }));
+    if (s[s.length - 1].p < 1) s.push(Object.assign({}, s[s.length - 1], { p: 1 }));
+    const val = x => mask ? f3(x.o == null ? 1 : x.o) : rgbf(x.c).map(f3).join(' ');
     const seg = [];
     for (let i = 0; i < s.length - 1; i++) if (s[i + 1].p - s[i].p > 5e-5) seg.push([s[i], s[i + 1]]);
-    const t2 = (a, b) => `<< /FunctionType 2 /Domain [0 1] /C0 [${rgbf(a).map(f3).join(' ')}] /C1 [${rgbf(b).map(f3).join(' ')}] /N 1 >>`;
-    if (!seg.length) { const c = s[s.length - 1].c; return t2(c, c); }
-    if (seg.length === 1) return t2(seg[0][0].c, seg[0][1].c);
-    return `<< /FunctionType 3 /Domain [0 1] /Functions [${seg.map(x => t2(x[0].c, x[1].c)).join(' ')}] /Bounds [${seg.slice(1).map(x => K.num(x[0].p, 4)).join(' ')}] /Encode [${seg.map(() => '0 1').join(' ')}] >>`;
+    const t2 = (a, b) => `<< /FunctionType 2 /Domain [0 1] /C0 [${val(a)}] /C1 [${val(b)}] /N 1 >>`;
+    if (!seg.length) { const c = s[s.length - 1]; return t2(c, c); }
+    if (seg.length === 1) return t2(seg[0][0], seg[0][1]);
+    return `<< /FunctionType 3 /Domain [0 1] /Functions [${seg.map(x => t2(x[0], x[1])).join(' ')}] /Bounds [${seg.slice(1).map(x => K.num(x[0].p, 4)).join(' ')}] /Encode [${seg.map(() => '0 1').join(' ')}] >>`;
   }
   // dictionnaire de dégradé (identique en PDF et en PostScript) + matrice éventuelle de l'ellipse
-  function shadingDict(pt, box) {
-    const g = gradGeom(box, pt), fn = shadingFunction(gradStops(pt));
+  function shadingDict(pt, box, mask) {
+    const g = gradGeom(box, pt), fn = shadingFunction(gradStops(pt), mask), cs = mask ? '/DeviceGray' : '/DeviceRGB';
+    if (g.radial && g.m) {
+      return { dict: `<< /ShadingType 3 /ColorSpace ${cs} /Coords [${[g.x0, g.y0, g.r0, g.cx, g.cy, g.r].map(f2).join(' ')}] /Extend [true true] /Function ${fn} >>`, m: g.m, full: true };
+    }
     if (g.radial) {
       return {
         dict: `<< /ShadingType 3 /ColorSpace /DeviceRGB /Coords [${f2(g.cx)} ${f2(g.cy)} 0 ${f2(g.cx)} ${f2(g.cy)} ${f2(g.r)}] /Extend [true true] /Function ${fn} >>`,
         m: ellipseMatrix(g)
       };
     }
-    return { dict: `<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [${f2(g.x1)} ${f2(g.y1)} ${f2(g.x2)} ${f2(g.y2)}] /Extend [true true] /Function ${fn} >>`, m: null };
+    return { dict: `<< /ShadingType 2 /ColorSpace ${cs} /Coords [${f2(g.x1)} ${f2(g.y1)} ${f2(g.x2)} ${f2(g.y2)}] /Extend [true true] /Function ${fn} >>`, m: null };
   }
+  const shadeMat = d => d.full ? d.m.map(v => K.num(v, 6)).join(' ') : matStr(d.m);
   const matStr = m => m.map((v, i) => i === 3 ? K.num(v, 6) : f3(v)).join(' ');
 
   // ---------------------------------------------------------------------------
@@ -155,7 +215,28 @@
   function moveLayer(l, tx, ty) {
     l.path = K.transformPath(l.path, 1, tx, ty);
     if (l.box) l.box = { x: l.box.x + tx, y: l.box.y + ty, w: l.box.w, h: l.box.h };
+    const g = l.fill && l.fill.geom;
+    if (g) {
+      if (g.m) g.m = K.matMul([1, 0, 0, 1, tx, ty], g.m);
+      else { g.x1 += tx; g.x2 += tx; g.y1 += ty; g.y2 += ty; }
+    }
     l._bb = null;
+  }
+  // Repères d'un glyphe à dégradé : trois points (coins de sa boîte) déformés avec lui, qui disent ensuite comment placer sa peinture
+  function withMarks(path) {
+    const b = K.pathBBox(path), x1 = b.x + b.w, y1 = b.y + b.h;
+    return { path: path.concat([0, b.x, b.y, 4, 0, x1, b.y, 4, 0, b.x, y1, 4]), b };
+  }
+  // une forme ou une rosace peut répéter le glyphe : [{ path, M }] pour chaque exemplaire
+  function readMarks(path, n, b) {
+    const ctrs = K.splitContours(path), out = [];
+    if (!n || ctrs.length % (n + 3)) return [{ path, M: null }];
+    for (let k = 0; k < ctrs.length; k += n + 3) {
+      const [p, q, r] = ctrs.slice(k + n, k + n + 3), w = b.w || 1, h = b.h || 1;
+      const a = (q[1] - p[1]) / w, c = (q[2] - p[2]) / w, d = (r[1] - p[1]) / h, e = (r[2] - p[2]) / h;
+      out.push({ path: ctrs.slice(k, k + n).reduce((o, x) => pushAll(o, x), []), M: [a, c, d, e, p[1] - a * b.x - d * b.y, p[2] - c * b.x - e * b.y] });
+    }
+    return out;
   }
   // couleur moyenne d'un fond (EPS : simulation de la transparence)
   function bgAverage(bg) {
@@ -242,20 +323,38 @@
     const tol = Math.max(0.03, size * (fine ? 0.0006 : 0.0018));
     const t = K.buildText(font, text, { size, lineHeight: st.lineHeight, align: st.align, features, wordSpace: st.wordSpace, color: st.colorFont !== false });
     // 1. forme
-    let cmds = t.cmds, ranges = t.spans.map(s => [s.i0, s.i1]), rings = [], shapeInfo = {}, panels = [], lineRings = null;
+    // polices à dégradés : chaque glyphe peint emporte ses repères dans la déformation
+    const inks = t.spans.some(s => s.paint) && !!st.shape && !!SHP();
+    let src = t.cmds, spans = t.spans, inkBox = [];
+    if (inks) {
+      src = [];
+      spans = t.spans.map((s, i) => {
+        let seg = t.cmds.slice(s.i0, s.i1);
+        if (s.paint) { const w = withMarks(seg); seg = w.path; inkBox[i] = w.b; }
+        const i0 = src.length;
+        pushAll(src, seg);
+        return Object.assign({}, s, { i0, i1: src.length });
+      });
+    }
+    let cmds = src, ranges = spans.map(s => [s.i0, s.i1]), rings = [], shapeInfo = {}, panels = [], lineRings = null;
     if (st.shape && SHP() && cmds.length) {
-      const r = SHP().applyShape(t.cmds, st.shape, size, t.baseline, t.spans, t);
+      const r = SHP().applyShape(src, st.shape, size, t.baseline, spans, t);
       cmds = r.cmds; ranges = r.ranges; rings = r.rings || []; shapeInfo = r.info || {}; panels = r.panels || [];
       lineRings = r.lineRings || null;
     }
     // 2. parties : encre, harakat, points, calques d'une police en couleur
     const wantMarks = !!(fx.marks && fx.marks.on), wantDots = !!(fx.dots && fx.dots.on);
-    const base = [], marks = [], dots = [], colors = new Map(), lineParts = new Map();
+    const base = [], marks = [], dots = [], colors = new Map(), lineParts = new Map(), glyphInks = [];
     const lineInk = Array.isArray(st.lineInk) ? st.lineInk : null;
     t.spans.forEach((s, i) => {
       const r = ranges[i];
       if (!r || r[1] <= r[0]) return;
       const seg = cmds.slice(r[0], r[1]);
+      if (s.paint) {
+        const n = K.splitContours(t.cmds, s.i0, s.i1).length;
+        (inks ? readMarks(seg, n, inkBox[i]) : [{ path: seg, M: null }]).forEach((c, k) => glyphInks.push({ s, n, path: c.path, M: c.M, copy: String(k) }));
+        return;
+      }
       if (s.color) { if (!colors.has(s.color)) colors.set(s.color, []); pushAll(colors.get(s.color), seg); return; }
       if (s.mark && wantMarks) { pushAll(marks, seg); return; }
       // couleur propre à la ligne
@@ -281,7 +380,18 @@
     const colorKeys = Array.from(colors.keys()), lineKeys = Array.from(lineParts.keys());
     let parts = [base, marks, dots].concat(colorKeys.map(k => colors.get(k)), lineKeys.map(k => lineParts.get(k)));
     // 3. composition (miroir, rosace)
-    if (st.shape && SHP()) parts = SHP().compose(parts, st.shape);
+    let inkParts = glyphInks;
+    if (st.shape && SHP()) {
+      const np = parts.length, W = glyphInks.map(g => withMarks(g.path));
+      parts = SHP().compose(parts.concat(W.map(w => w.path)), st.shape);
+      inkParts = [];
+      // exemplaire par exemplaire, pour garder l'ordre des calques d'une même lettre
+      const C = glyphInks.map((g, i) => readMarks(parts[np + i], g.n, W[i].b).map((c, k) => Object.assign({}, g, { path: c.path, copy: g.copy + '/' + k, M: c.M && g.M ? K.matMul(c.M, g.M) : c.M || g.M })));
+      for (let k = 0; C.some(c => k < c.length); k++) for (const c of C) if (k < c.length) inkParts.push(c[k]);
+      parts = parts.slice(0, np);
+    }
+    const inkAt = parts.length;
+    parts = parts.concat(inkParts.map(g => g.path));
     // 4. épaisseur
     const fxReady = !!(FXL() && FXL().ready());
     let pending = false;
@@ -304,7 +414,8 @@
         if (cap.color && cap.color !== 'ink') { capPart = cmds; capColor = cap.color; } else pushAll(parts[0], cmds);
       }
     }
-    const textAll = parts.reduce((a, p) => pushAll(a, p), []);
+    // un dégradé posé sur une lettre déjà peinte ne compte pas deux fois dans le tracé (ombre, liseré, découpe)
+    const textAll = parts.reduce((a, p, i) => i >= inkAt && inkParts[i - inkAt].s.over ? a : pushAll(a, p), []);
     if (capPart) pushAll(textAll, capPart);
     const empty = !textAll.length;
     const tb = K.pathBBox(textAll);
@@ -360,6 +471,10 @@
     if (parts[1].length) L.push({ role: 'marks', path: body(parts[1]), fill: solid(fx.marks.color || '#c62828') });
     if (parts[2].length) L.push({ role: 'dots', path: body(parts[2]), fill: solid(fx.dots.color || '#c62828') });
     colorKeys.forEach((k, i) => { const p = parts[3 + i]; if (p && p.length) L.push({ role: 'color', path: body(p), fill: solid(k) }); });
+    inkParts.forEach((g, i) => {
+      const p = parts[inkAt + i];
+      if (p.length) L.push({ role: 'color', path: body(p), fill: glyphPaint(g.s.paint, g.M), grp: g.s.stack + '/' + g.copy, under: g.s.under });
+    });
     lineKeys.forEach((k, i) => { const p = parts[3 + colorKeys.length + i]; if (p && p.length) L.push({ role: 'text', path: body(p), fill: solid(k) }); });
     if (capPart && capPart.length) L.push({ role: 'caption', path: body(capPart), fill: solid(capColor) });
     // tuiles colorées de la forme (mosaïque), sous les effets et le texte
@@ -751,6 +866,13 @@
     if (!this.gsKey.has(k)) { this.gs.push(this.doc.add(`<< /Type /ExtGState /ca ${k} /CA ${k} >>`)); this.gsKey.set(k, this.gs.length); }
     return '/GS' + this.gsKey.get(k);
   };
+  // masque de transparence d'un dégradé de glyphe (opacité variable)
+  PdfRes.prototype.softMask = function (pt, b) {
+    const d = shadingDict(pt, null, true), sh = this.doc.add(d.dict), cs = (d.m ? shadeMat(d) + ' cm ' : '') + '/S sh';
+    const form = this.doc.add(`<< /Type /XObject /Subtype /Form /BBox [${f2(b.x - 1)} ${f2(b.y - 1)} ${f2(b.x + b.w + 1)} ${f2(b.y + b.h + 1)}] /Group << /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /S ${sh} 0 R >> >> /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    this.gs.push(this.doc.add(`<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G ${form} 0 R >> >>`));
+    return '/GS' + this.gs.length;
+  };
   PdfRes.prototype.image = function (im) {
     const n = this.doc.add(concat([latin1(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>\nstream\n`), im.jpeg, latin1('\nendstream')]));
     this.xo.push(n);
@@ -767,7 +889,7 @@
   };
   function pdfShade(pt, box, res) {
     const d = shadingDict(pt, box);
-    return (d.m ? matStr(d.m) + ' cm ' : '') + res.shading(d.dict) + ' sh';
+    return (d.m ? shadeMat(d) + ' cm ' : '') + res.shading(d.dict) + ' sh';
   }
   // calques d'une scène (repère en px de la scène déjà installé)
   /**
@@ -798,7 +920,7 @@
       if (l.dx || l.dy) cs += `1 0 0 1 ${f2(l.dx || 0)} ${f2(l.dy || 0)} cm\n`;
       if (l.stroke) cs += pdfColor(l.stroke.color, true) + `${f2(l.stroke.width)} w 1 j 1 J\n` + P + 'S\n';
       if (l.fill) {
-        if (isGrad(l.fill)) cs += 'q\n' + P + (l.evenodd ? 'W* n ' : 'W n ') + pdfShade(l.fill, l.box || { x: 0, y: 0, w: W, h: H }, res) + '\nQ\n';
+        if (isGrad(l.fill)) cs += 'q\n' + (hasAlpha(l.fill) ? res.softMask(l.fill, K.pathBBox(l.path)) + ' gs\n' : '') + P + (l.evenodd ? 'W* n ' : 'W n ') + pdfShade(l.fill, l.box || { x: 0, y: 0, w: W, h: H }, res) + '\nQ\n';
         else cs += pdfColor(l.fill.color) + P + (l.evenodd ? 'f*\n' : 'f\n');
       }
       cs += 'Q\n';
@@ -894,7 +1016,20 @@
   function psColor(h) { return rgbf(h).map(f3).join(' ') + ' setrgbcolor\n'; }
   function psShading(pt, box) {
     const d = shadingDict(pt, box);
-    return (d.m ? '[' + matStr(d.m) + '] concat\n' : '') + d.dict + ' shfill\n';
+    return (d.m ? '[' + shadeMat(d) + '] concat\n' : '') + d.dict + ' shfill\n';
+  }
+  // Dégradés translucides superposés sur une même lettre : le PostScript n'a pas de transparence,
+  // leur mélange est donc calculé sur une grille de couleurs, lissée à l'impression
+  function psBlend(list, under) {
+    const b = K.pathBBox(list[0].path), n = 24;
+    let hex = '';
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = b.x + b.w * i / (n - 1), y = b.y + b.h * j / (n - 1);
+      let c = under;
+      for (const l of list) { const g = gradAt(l.fill, x, y); c = mix(c, g.c, g.o); }
+      hex += c.slice(1) + (i % 12 === 11 ? '\n' : '');
+    }
+    return `<< /ShadingType 1 /ColorSpace /DeviceRGB /Domain [0 1 0 1] /Matrix [${f3(b.w || 1)} 0 0 ${f3(b.h || 1)} ${f3(b.x)} ${f3(b.y)}] /Function << /FunctionType 0 /Domain [0 1 0 1] /Range [0 1 0 1 0 1] /Size [${n} ${n}] /BitsPerSample 8 /DataSource <${hex}> >> >> shfill\n`;
   }
   function ascii85(bytes) {
     let out = '', line = 0;
@@ -933,6 +1068,20 @@
       '/m {moveto} bind def /l {lineto} bind def /c {curveto} bind def /h {closepath} bind def\n%%EndProlog\n%%Page: 1 1\n' +
       `save\n[${K.num(k, 6)} 0 0 ${K.num(-k, 6)} 0 ${f3(Hpt)}] concat\n`;
     const tint = (col, op) => op < 1 && solidBg ? mix(solidBg, col, op) : col;
+    const done = new Set(); // lettres dont les dégradés superposés sont déjà mélangés
+    // un dégradé mélangé est opaque : il ne doit pas déborder de la couleur unie qu'il recouvre (boucle du م…)
+    const bases = new Map();
+    const baseClip = color => {
+      const b = color && sc.layers.find(x => x.role === 'color' && x.grp == null && x.fill && x.fill.color === color);
+      if (!b) return '';
+      if (!bases.has(color)) {
+        const path = psPath(K.toCubic(b.path)), big = b.path.length > 40000; // taille limitée d'une procédure PostScript
+        bases.set(color, big ? path : '/U' + bases.size);
+        if (!big) s += bases.get(color) + ' {' + path + '} bind def\n';
+      }
+      const v = bases.get(color);
+      return (v[0] === '/' ? v.slice(1) + ' ' : v) + 'clip\n';
+    };
     for (const l of sc.layers) {
       if (l.image) {
         if (opt.image) {
@@ -946,6 +1095,7 @@
       if (!l.path || !l.path.length) continue;
       const op = l.opacity == null ? 1 : l.opacity;
       if (l.blur > 0 && l.fallback === 'skip') continue;
+      if (l.grp != null && done.has(l.grp)) continue;
       const P = psPath(K.toCubic(l.path));
       if (l.blur > 0 && l.fallback === 'rings') {
         if (!solidBg) continue;
@@ -963,7 +1113,9 @@
       if (l.dx || l.dy) s += `${f2(l.dx || 0)} ${f2(l.dy || 0)} translate\n`;
       if (l.stroke) s += `${f2(l.stroke.width)} setlinewidth 1 setlinejoin 1 setlinecap\n` + psColor(tint(l.stroke.color, op)) + P + 'stroke\n';
       if (l.fill) {
-        if (isGrad(l.fill)) s += 'gsave\n' + P + (l.evenodd ? 'eoclip\n' : 'clip\n') + psShading(l.fill, l.box || { x: 0, y: 0, w: W, h: H }) + 'grestore\n';
+        const same = l.grp == null ? [] : sc.layers.filter(x => x.grp === l.grp);
+        if (same.some(x => hasAlpha(x.fill))) { done.add(l.grp); const inside = baseClip(l.under); s += 'gsave\n' + P + 'clip\n' + inside + psBlend(same, l.under || solidBg || '#ffffff') + 'grestore\n'; }
+        else if (isGrad(l.fill)) s += 'gsave\n' + P + (l.evenodd ? 'eoclip\n' : 'clip\n') + psShading(l.fill, l.box || { x: 0, y: 0, w: W, h: H }) + 'grestore\n';
         else s += psColor(tint(l.fill.color, op)) + P + (l.evenodd ? 'eofill\n' : 'fill\n');
       }
       s += 'grestore\n';
@@ -1108,5 +1260,5 @@
     return bytes;
   }
 
-  root.KhattExport = { setPngDpi, setJpegDpi, cutPolygons, sceneToCutSVG, buildScene, wrapForShape, fitSize, sceneToSVG, drawScene, sceneToPDF, sheetToPDF, practiceToPDF, pagesToPDF, sceneToEPS, sceneToDXF, makeZip, gradLine, gradStops, sampleStops, isGrad, hex2rgb, mix, PX2PT, PX2MM };
+  root.KhattExport = { glyphPaint, svgGradient, setPngDpi, setJpegDpi, cutPolygons, sceneToCutSVG, buildScene, wrapForShape, fitSize, sceneToSVG, drawScene, sceneToPDF, sheetToPDF, practiceToPDF, pagesToPDF, sceneToEPS, sceneToDXF, makeZip, gradLine, gradStops, sampleStops, isGrad, hex2rgb, mix, PX2PT, PX2MM };
 })(typeof self !== 'undefined' ? self : globalThis);

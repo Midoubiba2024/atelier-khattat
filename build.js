@@ -93,7 +93,7 @@ function assemble(dev = false) {
 
   const manifest = JSON.stringify({
     id: './', name: 'Atelier Khattat — Calligraphie arabe', short_name: 'Khattat',
-    description: 'Créez des calligraphies arabes avec 305 styles et 242 modèles, même hors connexion.',
+    description: 'Créez des calligraphies arabes avec 341 styles et 242 modèles, même hors connexion.',
     lang: 'fr', dir: 'ltr', start_url: './', scope: './', display: 'standalone', orientation: 'any',
     background_color: '#101b3d', theme_color: '#101b3d', categories: ['productivity', 'utilities'],
     icons: [
